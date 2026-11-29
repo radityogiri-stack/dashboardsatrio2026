@@ -19,22 +19,24 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            toyota: {
-              red: '#D71920',
-              darkred: '#9B0000',
-              black: '#121212',
-              gray: '#1E293B',
-              card: '#0F172A',
-              border: '#334155'
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              toyota: {
+                red: '#D71920',
+                darkred: '#9B0000',
+                black: '#121212',
+                gray: '#1E293B',
+                card: '#0F172A',
+                border: '#334155'
+              }
             }
           }
         }
-      }
+      };
     }
   </script>
   
@@ -2926,6 +2928,20 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
+    const MONTHS_DISPLAY = [
+      { en: 'January', id: 'Januari' },
+      { en: 'February', id: 'Februari' },
+      { en: 'March', id: 'Maret' },
+      { en: 'April', id: 'April' },
+      { en: 'May', id: 'Mei' },
+      { en: 'June', id: 'Juni' },
+      { en: 'July', id: 'Juli' },
+      { en: 'August', id: 'Agustus' },
+      { en: 'September', id: 'September' },
+      { en: 'October', id: 'Oktober' },
+      { en: 'November', id: 'November' },
+      { en: 'December', id: 'Desember' }
+    ];
 
     // --- INITIALIZATION ---
     document.addEventListener('DOMContentLoaded', () => {
@@ -2961,16 +2977,16 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         console.warn('LocalStorage hydration error:', e);
       }
 
-      lucide.createIcons();
-      initPeriodDropdown();
-      loadSavedConfig();
-      applyFilters();
-      renderPolregTab();
-      if (typeof renderEncompareTab === 'function') renderEncompareTab();
-      setupAutoSync();
+      try { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); } catch (e) { console.warn('Lucide icons:', e); }
+      try { initPeriodDropdown(); } catch (e) { console.error('initPeriodDropdown error:', e); }
+      try { loadSavedConfig(); } catch (e) { console.error('loadSavedConfig error:', e); }
+      try { applyFilters(); } catch (e) { console.error('applyFilters error:', e); }
+      try { renderPolregTab(); } catch (e) { console.error('renderPolregTab error:', e); }
+      try { if (typeof renderEncompareTab === 'function') renderEncompareTab(); } catch (e) { console.error('renderEncompareTab error:', e); }
+      try { setupAutoSync(); } catch (e) { console.error('setupAutoSync error:', e); }
 
       // 2. Auto-trigger live sync from Google Sheets IMMEDIATELY upon opening
-      triggerSync();
+      try { triggerSync(); } catch (e) { console.warn('triggerSync error:', e); }
 
       // Auto-refresh when returning to tab (e.g. after editing Google Sheets in another tab)
       document.addEventListener('visibilitychange', () => {
@@ -3067,21 +3083,6 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       }
       return ['September'];
     }
-
-    const MONTHS_DISPLAY = [
-      { en: 'January', id: 'Januari' },
-      { en: 'February', id: 'Februari' },
-      { en: 'March', id: 'Maret' },
-      { en: 'April', id: 'April' },
-      { en: 'May', id: 'Mei' },
-      { en: 'June', id: 'Juni' },
-      { en: 'July', id: 'Juli' },
-      { en: 'August', id: 'Agustus' },
-      { en: 'September', id: 'September' },
-      { en: 'October', id: 'Oktober' },
-      { en: 'November', id: 'November' },
-      { en: 'December', id: 'Desember' }
-    ];
 
     function setPeriodMode(mode) {
       currentMode = mode;
@@ -3188,10 +3189,10 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const ytmStartEl = document.getElementById('filterYtmStart');
       if (ytmStartEl && ytmStartEl.value) currentYtmStart = ytmStartEl.value;
 
-      renderDashboardAchievement();
-      renderVehicleTab();
-      renderTradeInTab();
-      renderARTab();
+      try { renderDashboardAchievement(); } catch (e) { console.error('renderDashboardAchievement error:', e); }
+      try { renderVehicleTab(); } catch (e) { console.error('renderVehicleTab error:', e); }
+      try { renderTradeInTab(); } catch (e) { console.error('renderTradeInTab error:', e); }
+      try { renderARTab(); } catch (e) { console.error('renderARTab error:', e); }
     }
 
     // --- TAB 1: DASHBOARD ACHIEVEMENT (KONSOLIDASI KPI, PEMBAYARAN & FINANSIAL) ---
@@ -3342,7 +3343,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const barHoverColors = actuals.map((act, idx) => (act >= targets[idx]) ? '#059669' : '#DC2626');
 
       const ctxTrend = document.getElementById('chartTrendTargetActual')?.getContext('2d');
-      if (ctxTrend) {
+      if (ctxTrend && typeof Chart !== 'undefined') {
         if (chartTrend) chartTrend.destroy();
 
         const maxVal = Math.max(...actuals, ...targets, 1);
@@ -3445,7 +3446,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // Render MoM Growth Rate Line Chart
       const ctxMom = document.getElementById('chartMomGrowth')?.getContext('2d');
-      if (ctxMom) {
+      if (ctxMom && typeof Chart !== 'undefined') {
         if (chartMom) chartMom.destroy();
 
         chartMom = new Chart(ctxMom, {
@@ -3515,7 +3516,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // --- Chart 1: Cash vs Kredit (Stacked Bar with Numbers & Percentages) ---
       const ctxCC = document.getElementById('chartCashCredit')?.getContext('2d');
-      if (ctxCC) {
+      if (ctxCC && typeof Chart !== 'undefined') {
         if (chartCashCredit) chartCashCredit.destroy();
 
         chartCashCredit = new Chart(ctxCC, {
@@ -3634,7 +3635,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const maxLease = Math.max(...tvc, ...mtf, 25);
 
       const ctxLease = document.getElementById('chartLeasingShare')?.getContext('2d');
-      if (ctxLease) {
+      if (ctxLease && typeof Chart !== 'undefined') {
         if (chartLeasing) chartLeasing.destroy();
 
         chartLeasing = new Chart(ctxLease, {
@@ -3806,7 +3807,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // Revenue Chart
       const ctxRev = document.getElementById('chartFinancialRev')?.getContext('2d');
-      if (ctxRev) {
+      if (ctxRev && typeof Chart !== 'undefined') {
         if (chartRev) chartRev.destroy();
 
         chartRev = new Chart(ctxRev, {
@@ -3901,7 +3902,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // GP Chart
       const ctxGP = document.getElementById('chartFinancialGP')?.getContext('2d');
-      if (ctxGP) {
+      if (ctxGP && typeof Chart !== 'undefined') {
         if (chartGP) chartGP.destroy();
 
         chartGP = new Chart(ctxGP, {
@@ -4185,7 +4186,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // Horizontal Bar Chart with Numbers and Percentages
       const ctxVehBar = document.getElementById('chartVehicleBar')?.getContext('2d');
-      if (ctxVehBar) {
+      if (ctxVehBar && typeof Chart !== 'undefined') {
         if (chartVehBar) chartVehBar.destroy();
 
         const maxVal = topValues.length > 0 ? Math.max(...topValues.slice(0, 10)) : 1;
@@ -4268,7 +4269,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // Doughnut / Pie Chart
       const ctxVehPie = document.getElementById('chartVehiclePie')?.getContext('2d');
-      if (ctxVehPie) {
+      if (ctxVehPie && typeof Chart !== 'undefined') {
         if (chartVehPie) chartVehPie.destroy();
 
         chartVehPie = new Chart(ctxVehPie, {
@@ -4526,7 +4527,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // Diagram Lingkaran (Pie Chart) dengan Persentase Lengkap
       const ctxBrand = document.getElementById('chartTradeInBrands')?.getContext('2d');
-      if (ctxBrand) {
+      if (ctxBrand && typeof Chart !== 'undefined') {
         if (chartTradeInBrands) chartTradeInBrands.destroy();
 
         const sortedBrands = Object.entries(brandCounts).sort((a,b) => b[1] - a[1]);
@@ -4589,7 +4590,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // Status Bar Chart
       const ctxStat = document.getElementById('chartTradeInStatus')?.getContext('2d');
-      if (ctxStat) {
+      if (ctxStat && typeof Chart !== 'undefined') {
         if (chartTradeInStatus) chartTradeInStatus.destroy();
 
         chartTradeInStatus = new Chart(ctxStat, {
@@ -4916,7 +4917,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       });
 
       const ctxAR = document.getElementById('chartARBalance');
-      if (!ctxAR) return;
+      if (!ctxAR || typeof Chart === 'undefined') return;
       if (chartARBalance) chartARBalance.destroy();
 
       const labels = Object.keys(monthlyBalance);
@@ -5911,7 +5912,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       }
 
       document.getElementById('kecamatanModal').classList.remove('hidden');
-      lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function closeKecamatanModal() {
@@ -7141,7 +7142,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
     function renderCustomerCardTab() {
       initCustomerCard();
-      lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function onCustomerNopolChange(nopol) {
@@ -7466,7 +7467,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         }).join('') || '<tr><td colspan="7" class="p-3 text-center text-slate-400">Tidak ada riwayat servis</td></tr>';
       }
 
-      lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function switchAiSuggestTab(tab) {
@@ -7486,7 +7487,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         if (saContent) saContent.classList.remove('hidden');
         if (mraContent) mraContent.classList.add('hidden');
       }
-      lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function copyMraScript() {
@@ -7825,7 +7826,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           `;
         }).join('') || '<tr><td colspan="11" class="py-4 text-center text-slate-400">Tidak ada data pelanggan yang cocok dengan pencarian</td></tr>';
       }
-      lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function onCleansingSearch(val) {
@@ -8118,16 +8119,6 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           if (typeof renderEncompareTab === 'function') renderEncompareTab();
           if (typeof updatePolregView === 'function') updatePolregView();
         } else {
-          showToast('Data diperbarui menggunakan preloaded dataset lokal', 'info');
-          applyFilters();
-        }
-      } catch (err) {
-        console.warn('Live sync fallback to local preloaded:', err);
-        showToast('Mode Offline: Menggunakan dataset preloaded terbaru', 'info');
-        applyFilters();
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
-      }
           showToast('Data diperbarui menggunakan preloaded dataset lokal', 'info');
           applyFilters();
         }
