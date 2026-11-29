@@ -398,7 +398,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
             <span class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriks Perhitungan NCO &amp; Breakdown Biaya Operasional</span>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold">
+            <span id="ncoSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Formula Otomatis Sesuai Spreadsheet</span>
             </span>
@@ -467,9 +467,15 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
           </div>
 
           <!-- Highlight Pilihan Paling Ekonomis -->
-          <div class="p-4 rounded-xl bg-cyan-200/80 border-2 border-cyan-500 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-cyan-900 block mb-1">PILIHAN PALING EKONOMIS:</span>
-            <div id="aiMostEconomical" class="text-base md:text-lg font-black text-red-700">Toyota New Veloz Q Hybrid</div>
+          <div class="p-4 rounded-xl bg-cyan-200/80 border-2 border-cyan-500 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-900 block mb-1">PILIHAN PALING EKONOMIS:</span>
+              <div id="aiMostEconomical" class="text-base md:text-lg font-black text-red-700">Toyota New Veloz Q Hybrid</div>
+            </div>
+            <div class="sm:text-right">
+              <span class="text-[10px] font-bold uppercase text-cyan-800 block">Estimasi Penghematan:</span>
+              <span id="aiDailySavingsBadge" class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-sm">Hemat Harian</span>
+            </div>
           </div>
 
           <!-- Keunggulan Utama Toyota -->
@@ -2923,21 +2929,33 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
     // --- INITIALIZATION ---
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Hydrate cached live data from previous sync session if available
+      // 1. Hydrate cached live data from previous sync session ONLY if structurally valid
       try {
         const cachedStr = localStorage.getItem('tunas_live_app_data');
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
-          if (cached.rs_afi && cached.rs_afi.length > 0) appData.rs_afi = cached.rs_afi;
-          if (cached.dashboard_kpi) appData.dashboard_kpi = cached.dashboard_kpi;
-          if (cached.trade_in && cached.trade_in.length > 0) appData.trade_in = cached.trade_in;
-          if (cached.ar_data && cached.ar_data.length > 0) appData.ar_data = cached.ar_data;
-          if (cached.nco_data) appData.nco_data = cached.nco_data;
-          if (cached.nco_live_data) {
-            appData.nco_live_data = cached.nco_live_data;
-            window.encompareLiveData = cached.nco_live_data;
+          // Validasi ketat: data hanya di-hydrate jika strukturnya valid dan lengkap
+          const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
+          const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
+          
+          if (!isKpiValid || !isRsValid) {
+            console.warn('Terdeteksi cache lama tidak lengkap, membersihkan cache untuk memulihkan dataset penuh...');
+            localStorage.removeItem('tunas_live_app_data');
+            if (window.PRELOADED_DASHBOARD_DATA) {
+              appData = Object.assign({}, window.PRELOADED_DASHBOARD_DATA);
+            }
+          } else {
+            if (isRsValid) appData.rs_afi = cached.rs_afi;
+            if (isKpiValid) appData.dashboard_kpi = cached.dashboard_kpi;
+            if (Array.isArray(cached.trade_in) && cached.trade_in.length > 0) appData.trade_in = cached.trade_in;
+            if (Array.isArray(cached.ar_data) && cached.ar_data.length > 0) appData.ar_data = cached.ar_data;
+            if (cached.nco_data) appData.nco_data = cached.nco_data;
+            if (cached.nco_live_data) {
+              appData.nco_live_data = cached.nco_live_data;
+              window.encompareLiveData = cached.nco_live_data;
+            }
+            if (cached.data_nps && cached.data_nps.nps_branch) appData.data_nps = cached.data_nps;
           }
-          if (cached.data_nps) appData.data_nps = cached.data_nps;
         }
       } catch (e) {
         console.warn('LocalStorage hydration error:', e);
@@ -6111,7 +6129,11 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       if (selToyota && selToyota.options.length <= 1) {
         selToyota.innerHTML = '';
-        const toyModels = (ncoData && ncoData.toyota_models) ? Object.keys(ncoData.toyota_models) : ['NEW VELOZ Q HYBRID', 'YARIS CROSS HYBRID', 'INNOVA ZENIX HYBRID'];
+        const toyModels = (ncoData && ncoData.toyota_models) ? Object.keys(ncoData.toyota_models) : [
+          'INNOVA ZENIX V HYBRID', 'COROLLA CROSS HYBRID', 'COROLLA ALTIS HYBRID', 'CAMRY HYBRID',
+          'ALPHARD HYBRID', 'YARIS CROSS HYBRID', 'NEW AGYA GR', 'NEW VELOZ Q HYBRID',
+          'ALPHARD XE HV', 'VIOS HV', 'NEW VELOZ V HYBRID'
+        ];
         toyModels.forEach(name => {
           const opt = document.createElement('option');
           opt.value = name;
@@ -6123,7 +6145,11 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       if (selNonToyota && selNonToyota.options.length <= 1) {
         selNonToyota.innerHTML = '';
-        const nonToyModels = (ncoData && ncoData.non_toyota_models) ? Object.keys(ncoData.non_toyota_models) : ['BYD M6', 'HYUNDAI KONA EV', 'WULING BINGUO EV', 'CHERY OMODA E5'];
+        const nonToyModels = (ncoData && ncoData.non_toyota_models) ? Object.keys(ncoData.non_toyota_models) : [
+          'BYD M6', 'DENZA D9', 'BYD ATTO 3', 'BYD DOLPHIN', 'BYD SEAL', 'BYD SEALION 7',
+          'CHERY OMODA E5', 'HYUNDAI KONA Prime Long', 'BYD ATTO 1', 'WULING DARION',
+          'CHERY TIGGO 8 COMFORT', 'CHERY TIGGO 8 CSH'
+        ];
         nonToyModels.forEach(name => {
           const opt = document.createElement('option');
           opt.value = name;
@@ -6135,6 +6161,8 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       if (selUsage) selUsage.value = String(window.encompareState.usageYear);
       if (selMileage) selMileage.value = String(window.encompareState.mileageDay);
+      if (selToyota && window.encompareState.toyotaModel) selToyota.value = window.encompareState.toyotaModel;
+      if (selNonToyota && window.encompareState.nonToyotaModel) selNonToyota.value = window.encompareState.nonToyotaModel;
 
       recalculateEncompare();
       if (window.lucide) lucide.createIcons();
@@ -6167,11 +6195,21 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const years = parseInt(window.encompareState.usageYear) || 3;
       const kmDay = parseFloat(window.encompareState.mileageDay) || 60;
       const tKey = window.encompareState.toyotaModel || 'NEW VELOZ Q HYBRID';
-      const ntKey = window.encompareState.nonToyotaModel || 'BYD M6';
+      const ntKey = window.encompareState.nonToyotaModel || 'BYD ATTO 3';
 
-      const sheetUsage = live ? (live.usageYear || 3) : 3;
-      const sheetMileage = live ? (live.mileageDay || 60) : 60;
-      const isExactSheetMatch = (years === sheetUsage && kmDay === sheetMileage);
+      const sheetUsage = live ? (Number(live.usageYear) || 3) : 3;
+      const sheetMileage = live ? (Number(live.mileageDay) || 60) : 60;
+      const sheetToyota = live ? (String(live.toyotaModel || '').trim()) : '';
+      const sheetNonToyota = live ? (String(live.nonToyotaModel || '').trim()) : '';
+
+      // An exact match means the live calculation from the sheet corresponds to the currently selected parameters!
+      const isExactSheetMatch = Boolean(
+        live &&
+        years === sheetUsage &&
+        kmDay === sheetMileage &&
+        (!sheetToyota || sheetToyota.toLowerCase() === tKey.toLowerCase()) &&
+        (!sheetNonToyota || sheetNonToyota.toLowerCase() === ntKey.toLowerCase())
+      );
 
       const days = (live && live.daysCount && isExactSheetMatch) ? live.daysCount : (years * 365);
       const totalKm = (live && live.totalKm && isExactSheetMatch) ? live.totalKm : (days * kmDay);
@@ -6200,55 +6238,53 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       };
 
       const ntMod = (ncoData && ncoData.non_toyota_models && ncoData.non_toyota_models[ntKey]) || {
-        otr: 433000000,
+        otr: 415000000,
         power_source: 'Electric Motor',
-        tax_year: 27000000,
+        tax_year: 273000,
         range_km: 480,
-        maintenance: { 1: 0, 2: 0, 3: 16000000, 4: 16000000, 5: 16000000 },
-        resale_value: { 1: 346400000, 2: 303100000, 3: 259800000, 4: 216500000, 5: 173200000 },
-        own_risk: 3000000,
-        charging_cost_spreadsheet: 19162500
+        charging_cost: 175000,
+        maintenance: { 1: 0, 2: 0, 3: 10600000, 4: 10600000, 5: 10600000 },
+        resale_value: { 1: 352750000, 2: 298800000, 3: 249000000, 4: 199200000, 5: 166000000 },
+        own_risk: 3000000
       };
 
       const interestRates = (ncoData && ncoData.interest_rates) || { 1: 0.03, 2: 0.06, 3: 0.12, 4: 0.20, 5: 0.30 };
       const rate = (live && typeof live.leasingRate === 'number' && live.leasingRate > 0 && isExactSheetMatch)
         ? live.leasingRate
-        : (interestRates[years] || 0.12);
+        : (interestRates[years] || (years === 1 ? 0.03 : years === 2 ? 0.06 : years === 3 ? 0.12 : years === 4 ? 0.20 : 0.30));
 
-      // Baseline values directly updated from live spreadsheet when available
       let tOtr, ntOtr, tMaint, ntMaint, tTax, ntTax, tTaxYr, ntTaxYr, tFuelTotal, ntCharging;
       let tFuelCostPerL, tFuelCons, ntChargingCostPerFull, ntRange, tDpLeasing, ntDpLeasing;
       let tLeasing, ntLeasing, tOwnRisk, ntOwnRisk, tCoe, ntCoe, tRv, ntRv, tDeprec, ntDeprec;
       let tNco, ntNco, tNcoYr, ntNcoYr, tNcoMo, ntNcoMo, tNcoDay, ntNcoDay;
 
       if (live && isExactSheetMatch) {
-        // --- 100% DIRECT FROM SPREADSHEET NUMBERS ---
-        tOtr = (live.otrToyota !== null) ? live.otrToyota : tMod.otr;
-        ntOtr = (live.otrNonToyota !== null) ? live.otrNonToyota : ntMod.otr;
-        tMaint = (live.maintToyota !== null) ? live.maintToyota : 10000000;
-        ntMaint = (live.maintNonToyota !== null) ? live.maintNonToyota : 16000000;
-        tTax = (live.taxToyota !== null) ? live.taxToyota : (5529000 * years);
-        ntTax = (live.taxNonToyota !== null) ? live.taxNonToyota : (143000 * years);
+        // --- 100% DIRECT FROM LIVE SPREADSHEET EVALUATION ---
+        tOtr = (live.otrToyota !== null && live.otrToyota > 0) ? live.otrToyota : tMod.otr;
+        ntOtr = (live.otrNonToyota !== null && live.otrNonToyota > 0) ? live.otrNonToyota : ntMod.otr;
+        tMaint = (live.maintToyota !== null) ? live.maintToyota : ((tMod.maintenance && tMod.maintenance[years] !== undefined) ? tMod.maintenance[years] : 10000000);
+        ntMaint = (live.maintNonToyota !== null) ? live.maintNonToyota : ((ntMod.maintenance && ntMod.maintenance[years] !== undefined) ? ntMod.maintenance[years] : 10600000);
+        tTax = (live.taxToyota !== null) ? live.taxToyota : ((tMod.tax_year || 5529000) * years);
+        ntTax = (live.taxNonToyota !== null) ? live.taxNonToyota : ((ntMod.tax_year || 273000) * years);
         tTaxYr = (live.taxToyotaYr !== null) ? live.taxToyotaYr : Math.round(tTax / years);
         ntTaxYr = (live.taxNonToyotaYr !== null) ? live.taxNonToyotaYr : Math.round(ntTax / years);
-        tFuelTotal = (live.fuelToyota !== null) ? live.fuelToyota : Math.round((totalKm / 22) * 12300);
-        ntCharging = (live.fuelNonToyota !== null) ? live.fuelNonToyota : 19162500;
-        tFuelCostPerL = (live.gasolineCost !== null) ? live.gasolineCost : 12300;
-        tFuelCons = (live.fuelCons !== null) ? live.fuelCons : 22;
-        ntChargingCostPerFull = (live.chargingCost !== null) ? live.chargingCost : 140000;
-        ntRange = (live.rangeKm !== null) ? live.rangeKm : 480;
-        tDpLeasing = (live.dpToyota !== null) ? live.dpToyota : Math.round(tOtr * 0.2);
-        ntDpLeasing = (live.dpNonToyota !== null) ? live.dpNonToyota : Math.round(ntOtr * 0.2);
-        tLeasing = (live.leasingToyota !== null) ? live.leasingToyota : Math.round((tOtr * 0.8) * rate);
-        ntLeasing = (live.leasingNonToyota !== null) ? live.leasingNonToyota : Math.round((ntOtr * 0.8) * rate);
+        tFuelTotal = (live.fuelToyota !== null) ? live.fuelToyota : Math.round((totalKm / (tMod.fuel_consumption || 22)) * (tMod.gasoline_cost || 12300));
+        ntCharging = (live.fuelNonToyota !== null) ? live.fuelNonToyota : Math.round((totalKm / (ntMod.range_km || 480)) * (ntMod.charging_cost || 175000));
+        tFuelCostPerL = (live.gasolineCost !== null) ? live.gasolineCost : (tMod.gasoline_cost || 12300);
+        tFuelCons = (live.fuelCons !== null) ? live.fuelCons : (tMod.fuel_consumption || 22);
+        ntChargingCostPerFull = (live.chargingCost !== null) ? live.chargingCost : (ntMod.charging_cost || 175000);
+        ntRange = (live.rangeKm !== null) ? live.rangeKm : (ntMod.range_km || 480);
+        tDpLeasing = (live.dpToyota !== null && live.dpToyota > 0) ? live.dpToyota : Math.round(tOtr * 0.2);
+        ntDpLeasing = (live.dpNonToyota !== null && live.dpNonToyota > 0) ? live.dpNonToyota : Math.round(ntOtr * 0.2);
+        tLeasing = (live.leasingToyota !== null) ? live.leasingToyota : Math.round((tOtr - tDpLeasing) * rate);
+        ntLeasing = (live.leasingNonToyota !== null) ? live.leasingNonToyota : Math.round((ntOtr - ntDpLeasing) * rate);
         tOwnRisk = (live.ownRiskToyota !== null) ? live.ownRiskToyota : 3000000;
         ntOwnRisk = (live.ownRiskNonToyota !== null) ? live.ownRiskNonToyota : 3000000;
         tCoe = (live.coeToyota !== null) ? live.coeToyota : (tOtr + tMaint + tTax + tFuelTotal + tLeasing + tOwnRisk);
         ntCoe = (live.coeNonToyota !== null) ? live.coeNonToyota : (ntOtr + ntMaint + ntTax + ntCharging + ntLeasing + ntOwnRisk);
-        tRv = (live.rvToyota !== null) ? live.rvToyota : Math.round(tOtr * 0.84);
-        ntRv = (live.rvNonToyota !== null) ? live.rvNonToyota : Math.round(ntOtr * 0.60);
+        tRv = (live.rvToyota !== null && live.rvToyota > 0) ? live.rvToyota : ((tMod.resale_value && tMod.resale_value[years] !== undefined) ? tMod.resale_value[years] : Math.round(tOtr * 0.84));
+        ntRv = (live.rvNonToyota !== null && live.rvNonToyota > 0) ? live.rvNonToyota : ((ntMod.resale_value && ntMod.resale_value[years] !== undefined) ? ntMod.resale_value[years] : Math.round(ntOtr * 0.60));
         
-        // Depreciation calculation from spreadsheet
         if (live.deprecToyota !== null) {
           const raw = live.deprecToyota;
           tDeprec = Math.abs(raw) <= 1 ? (raw * 100) : raw;
@@ -6272,34 +6308,32 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         tNcoDay = (live.ncoDayToyota !== null) ? live.ncoDayToyota : Math.round(tNcoMo / 31);
         ntNcoDay = (live.ncoDayNonToyota !== null) ? live.ncoDayNonToyota : Math.round(ntNcoMo / 31);
       } else {
-        // --- DYNAMIC SIMULATION SCALED FROM LATEST SPREADSHEET BASELINES ---
-        tOtr = (live && live.otrToyota) || tMod.otr;
-        ntOtr = (live && live.otrNonToyota) || ntMod.otr;
-        tTaxYr = (live && live.taxToyotaYr) || tMod.tax_year || 5529000;
-        ntTaxYr = (live && live.taxNonToyotaYr) || 143000;
+        // --- FORMULA RECALCULATION SESUAI PERSIS LOGIKA RUMUS SPREADSHEET ---
+        tOtr = tMod.otr || 325000000;
+        ntOtr = ntMod.otr || 415000000;
+        tTaxYr = tMod.tax_year || 5529000;
+        ntTaxYr = ntMod.tax_year || 273000;
         tTax = tTaxYr * years;
         ntTax = ntTaxYr * years;
-        tFuelCons = (live && live.fuelCons) || tMod.fuel_consumption || 22;
-        tFuelCostPerL = (live && live.gasolineCost) || tMod.gasoline_cost || 12300;
+        tFuelCons = tMod.fuel_consumption || 22;
+        tFuelCostPerL = tMod.gasoline_cost || 12300;
         tFuelTotal = Math.round((totalKm / tFuelCons) * tFuelCostPerL);
-        ntRange = (live && live.rangeKm) || ntMod.range_km || 480;
-        ntChargingCostPerFull = (live && live.chargingCost) || 140000;
+        ntRange = ntMod.range_km || 480;
+        ntChargingCostPerFull = ntMod.charging_cost || 175000;
         ntCharging = Math.round((totalKm / ntRange) * ntChargingCostPerFull);
-        tMaint = (live && live.maintToyota && live.usageYear) ? Math.round(live.maintToyota * (years / live.usageYear)) : 10000000;
-        ntMaint = (live && live.maintNonToyota && live.usageYear) ? Math.round(live.maintNonToyota * (years / live.usageYear)) : 16000000;
+        tMaint = (tMod.maintenance && tMod.maintenance[years] !== undefined) ? tMod.maintenance[years] : (years >= 3 ? 10000000 : 0);
+        ntMaint = (ntMod.maintenance && ntMod.maintenance[years] !== undefined) ? ntMod.maintenance[years] : (years >= 3 ? 10600000 : 0);
         tDpLeasing = Math.round(tOtr * 0.2);
         ntDpLeasing = Math.round(ntOtr * 0.2);
-        tLeasing = Math.round((tOtr * 0.8) * rate);
-        ntLeasing = Math.round((ntOtr * 0.8) * rate);
-        tOwnRisk = (live && live.ownRiskToyota) || tMod.own_risk || 3000000;
-        ntOwnRisk = (live && live.ownRiskNonToyota) || ntMod.own_risk || 3000000;
+        tLeasing = Math.round((tOtr - tDpLeasing) * rate);
+        ntLeasing = Math.round((ntOtr - ntDpLeasing) * rate);
+        tOwnRisk = tMod.own_risk || 3000000;
+        ntOwnRisk = ntMod.own_risk || 3000000;
         tCoe = tOtr + tMaint + tTax + tFuelTotal + tLeasing + tOwnRisk;
         ntCoe = ntOtr + ntMaint + ntTax + ntCharging + ntLeasing + ntOwnRisk;
         
-        const rvBaseRateToyota = (live && live.deprecToyota !== null) ? (1 + (live.deprecToyota < 0 ? live.deprecToyota : -live.deprecToyota) / 3 * years) : (1 - (0.16 / 3 * years));
-        const rvBaseRateNonToyota = (live && live.deprecNonToyota !== null) ? (1 + (live.deprecNonToyota < 0 ? live.deprecNonToyota : -live.deprecNonToyota) / 3 * years) : (1 - (0.40 / 3 * years));
-        tRv = Math.round(tOtr * Math.max(0.4, rvBaseRateToyota));
-        ntRv = Math.round(ntOtr * Math.max(0.2, rvBaseRateNonToyota));
+        tRv = (tMod.resale_value && tMod.resale_value[years] !== undefined) ? tMod.resale_value[years] : Math.round(tOtr * Math.max(0.4, 1 - (0.16 / 3 * years)));
+        ntRv = (ntMod.resale_value && ntMod.resale_value[years] !== undefined) ? ntMod.resale_value[years] : Math.round(ntOtr * Math.max(0.2, 1 - (0.40 / 3 * years)));
         tDeprec = tOtr > 0 ? (((tRv - tOtr) / tOtr) * 100) : -16.0;
         ntDeprec = ntOtr > 0 ? (((ntRv - ntOtr) / ntOtr) * 100) : -40.0;
         tNco = tCoe - tRv;
@@ -6694,6 +6728,48 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
           }
         });
 
+        const ncoData = appData.nco_data || (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_data);
+        
+        // Resolve Toyota model if not directly in cell (due to GViz column number typing)
+        if (!live.toyotaModel) {
+          if (live.otrToyota && ncoData && ncoData.toyota_models) {
+            for (const [mName, mData] of Object.entries(ncoData.toyota_models)) {
+              if (Math.abs(mData.otr - live.otrToyota) < 1000) {
+                live.toyotaModel = mName;
+                break;
+              }
+            }
+          }
+          if (!live.toyotaModel && live.insightText && ncoData && ncoData.toyota_models) {
+            for (const mName of Object.keys(ncoData.toyota_models)) {
+              if (live.insightText.toLowerCase().includes(mName.toLowerCase())) {
+                live.toyotaModel = mName;
+                break;
+              }
+            }
+          }
+        }
+
+        // Resolve Non-Toyota model if not directly in cell
+        if (!live.nonToyotaModel) {
+          if (live.otrNonToyota && ncoData && ncoData.non_toyota_models) {
+            for (const [mName, mData] of Object.entries(ncoData.non_toyota_models)) {
+              if (Math.abs(mData.otr - live.otrNonToyota) < 1000) {
+                live.nonToyotaModel = mName;
+                break;
+              }
+            }
+          }
+          if (!live.nonToyotaModel && live.insightText && ncoData && ncoData.non_toyota_models) {
+            for (const mName of Object.keys(ncoData.non_toyota_models)) {
+              if (live.insightText.toLowerCase().includes(mName.toLowerCase())) {
+                live.nonToyotaModel = mName;
+                break;
+              }
+            }
+          }
+        }
+
         if (live.otrToyota !== null || live.ncoToyota !== null || live.usageYear !== null) {
           appData.nco_live_data = live;
           window.encompareLiveData = live;
@@ -6704,11 +6780,21 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
           if (live.mileageDay && live.mileageDay > 0) {
             window.encompareState.mileageDay = live.mileageDay;
           }
+          if (live.toyotaModel) {
+            window.encompareState.toyotaModel = live.toyotaModel;
+          }
+          if (live.nonToyotaModel) {
+            window.encompareState.nonToyotaModel = live.nonToyotaModel;
+          }
 
           const selUsage = document.getElementById('ncoUsageYear');
           const selMileage = document.getElementById('ncoMileageDay');
+          const selToyota = document.getElementById('ncoToyotaSelect');
+          const selNonToyota = document.getElementById('ncoNonToyotaSelect');
           if (selUsage && live.usageYear) selUsage.value = String(live.usageYear);
           if (selMileage && live.mileageDay) selMileage.value = String(live.mileageDay);
+          if (selToyota && live.toyotaModel) selToyota.value = live.toyotaModel;
+          if (selNonToyota && live.nonToyotaModel) selNonToyota.value = live.nonToyotaModel;
 
           recalculateEncompare();
           return true;
@@ -6753,23 +6839,70 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     // Alias global agar backward-compatible
     window.renderEncompare = renderEncompareTab;
 
+    // Global callback untuk respon update dari Google Apps Script
+    window.__handleEncompareSyncResponse = function(res) {
+      if (res && res.status === 'success' && res.data) {
+        console.log('eNCOmpare Two-Way Sync received evaluated data from Google Sheets:', res.data);
+        appData.nco_live_data = res.data;
+        window.encompareLiveData = res.data;
+        recalculateEncompare();
+        try {
+          const cached = JSON.parse(localStorage.getItem('tunas_live_app_data') || '{}');
+          cached.nco_live_data = res.data;
+          localStorage.setItem('tunas_live_app_data', JSON.stringify(cached));
+        } catch (e) {}
+        
+        const badge = document.getElementById('ncoSyncBadge');
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Tersinkronisasi dengan Spreadsheet</span>';
+        }
+      }
+    };
+
     // Sinkronisasi pilihan web kembali ke Google Sheets via Apps Script Web App (Two-Way Sync)
     async function syncEncompareBackToSheet(usage, mileage, toyota, nonToyota) {
       const customUrl = localStorage.getItem('tunas_sheets_sync_url');
+      const badge = document.getElementById('ncoSyncBadge');
+      if (badge) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-300 font-bold';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span><span>Menyinkronkan ke Spreadsheet...</span>';
+      }
+
       if (!customUrl) {
         console.log('Info: Masukkan URL Google Apps Script pada menu Pengaturan Sync untuk mengaktifkan sync 2-arah ke spreadsheet.');
+        setTimeout(() => {
+          if (badge) {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold';
+            badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Formula Otomatis Sesuai Spreadsheet</span>';
+          }
+        }, 1500);
         return;
       }
 
+      const cleanUrl = customUrl.trim();
+      const params = `action=update_encompare&usage=${encodeURIComponent(usage)}&mileage=${encodeURIComponent(mileage)}&toyota=${encodeURIComponent(toyota)}&non_toyota=${encodeURIComponent(nonToyota)}&_t=${Date.now()}`;
+      
       try {
-        const queryUrl = `${customUrl}?action=update_encompare&usage=${encodeURIComponent(usage)}&mileage=${encodeURIComponent(mileage)}&toyota=${encodeURIComponent(toyota)}&non_toyota=${encodeURIComponent(nonToyota)}&_t=${Date.now()}`;
-        await fetch(queryUrl, { mode: 'no-cors' });
-        console.log('eNCOmpare sync to spreadsheet triggered successfully.');
-        
-        // Refresh kalkulasi formula Google Sheets setelah delay 1.2s
+        // Transport 1: JSONP callback via script tag (Bypass CORS, direct evaluated data reception)
+        const scriptId = 'encompare_jsonp_sync';
+        const oldScript = document.getElementById(scriptId);
+        if (oldScript) oldScript.remove();
+
+        const script = document.createElement('script');
+        script.id = scriptId;
+        script.src = `${cleanUrl}?${params}&callback=__handleEncompareSyncResponse`;
+        script.onload = () => { setTimeout(() => script.remove(), 2500); };
+        script.onerror = () => { script.remove(); };
+        document.head.appendChild(script);
+
+        // Transport 2: Fetch no-cors fallback
+        fetch(`${cleanUrl}?${params}`, { mode: 'no-cors' }).catch(() => {});
+
+        // Transport 3: Re-fetch live sheet after 1.5s to ensure GViz cache updated
         setTimeout(() => {
           fetchLiveEncompareSheet();
-        }, 1200);
+        }, 1500);
       } catch (err) {
         console.warn('Sync back to Google Sheets error:', err);
       }
@@ -7839,7 +7972,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
     }
 
 
-    // --- REAL-TIME GOOGLE SHEETS SYNC ENGINE (HYBRID: GVIZ JSONP + APPS SCRIPT) ---
+    // --- REAL-TIME GOOGLE SHEETS SYNC ENGINE (HYBRID: GVIZ JSONP + APPS SCRIPT 2-WAY) ---
     async function triggerSync() {
       const customUrl = localStorage.getItem('tunas_sheets_sync_url');
       const icon = document.getElementById('syncIcon');
@@ -7847,38 +7980,41 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       const badgeEl = document.getElementById('syncStatusText');
       if (badgeEl) badgeEl.textContent = 'Menyinkronkan Google Sheets...';
 
-      // Method 1: Jika user mengatur Google Apps Script Web App
+      let hasAppsScript = false;
+
+      // 1. Cek koneksi Apps Script Web App untuk komunikasi 2-arah (jika dikonfigurasi)
       if (customUrl) {
         try {
-          const res = await fetch(customUrl);
-          const remote = await res.json();
-          if (remote && remote.data) {
-            if (remote.data.rs_afi && remote.data.rs_afi.length > 0) appData.rs_afi = remote.data.rs_afi;
-            if (remote.data.dashboard_kpi) appData.dashboard_kpi = remote.data.dashboard_kpi;
-            if (remote.data.trade_in && remote.data.trade_in.length > 0) appData.trade_in = remote.data.trade_in;
-            if (remote.data.ar && remote.data.ar.length > 0) appData.ar_data = remote.data.ar;
-            if (remote.data.encompare && remote.data.encompare.rawGrid) {
-              parseRawGridToEncompare(remote.data.encompare.rawGrid);
-            } else {
-              await fetchLiveEncompareSheet();
+          const pingRes = await fetch(`${customUrl}?action=ping&_t=${Date.now()}`);
+          if (pingRes.ok) {
+            hasAppsScript = true;
+            const pingData = await pingRes.json().catch(() => null);
+            if (pingData && pingData.encompare) {
+              appData.nco_live_data = pingData.encompare;
+              window.encompareLiveData = pingData.encompare;
+              if (pingData.encompare.toyotaModel) window.encompareState.toyotaModel = pingData.encompare.toyotaModel;
+              if (pingData.encompare.nonToyotaModel) window.encompareState.nonToyotaModel = pingData.encompare.nonToyotaModel;
+              if (pingData.encompare.usageYear) window.encompareState.usageYear = pingData.encompare.usageYear;
+              if (pingData.encompare.mileageDay) window.encompareState.mileageDay = pingData.encompare.mileageDay;
+
+              const selToyota = document.getElementById('ncoToyotaSelect');
+              const selNonToyota = document.getElementById('ncoNonToyotaSelect');
+              const selUsage = document.getElementById('ncoUsageYear');
+              const selMileage = document.getElementById('ncoMileageDay');
+              if (selToyota && pingData.encompare.toyotaModel) selToyota.value = pingData.encompare.toyotaModel;
+              if (selNonToyota && pingData.encompare.nonToyotaModel) selNonToyota.value = pingData.encompare.nonToyotaModel;
+              if (selUsage && pingData.encompare.usageYear) selUsage.value = String(pingData.encompare.usageYear);
+              if (selMileage && pingData.encompare.mileageDay) selMileage.value = String(pingData.encompare.mileageDay);
+
+              recalculateEncompare();
             }
-            
-            showToast('Live Sync Apps Script: Seluruh Data Berhasil Terupdate!', 'success');
-            const badgeEl = document.getElementById('syncStatusText');
-            if (badgeEl) badgeEl.textContent = 'Live Terhubung ke Apps Script';
-            const timeEl = document.getElementById('syncLastTime');
-            if (timeEl) timeEl.textContent = new Date().toLocaleTimeString('id-ID');
-            applyFilters();
-            if (typeof renderEncompareTab === 'function') renderEncompareTab();
-            if (icon) icon.classList.remove('animate-spin');
-            return;
           }
         } catch (err) {
-          console.warn('Apps Script failed, falling back to direct GSheets GViz...', err);
+          console.warn('Apps Script 2-Way Ping notice:', err);
         }
       }
 
-      // Method 2: Direct Live Google Sheets GViz via JSONP (No CORS, Zero Config)
+      // 2. Direct Live Google Sheets GViz via JSONP (No CORS, Zero Config, Semua Tab Terbaca Realtime)
       try {
         const [dashTable, rsTable, tradeInTable, arTable, encTable, ccTable, npsTable] = await Promise.all([
           fetchGvizJsonp('Dashboard Achievement').catch(err => { console.warn('Sync Dash err:', err); return null; }),
@@ -7894,7 +8030,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
         if (dashTable) {
           const liveKpi = parseGvizToKpi(dashTable);
-          if (liveKpi && Object.keys(liveKpi.kpi_cabang).length > 0) {
+          if (liveKpi && liveKpi.kpi_cabang && Object.keys(liveKpi.kpi_cabang).length > 0) {
             appData.dashboard_kpi = Object.assign(appData.dashboard_kpi || {}, liveKpi);
             hasAnyUpdate = true;
           }
@@ -7902,7 +8038,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
         if (rsTable) {
           const liveRs = parseGvizToRsAfi(rsTable);
-          if (liveRs && liveRs.length > 0) {
+          if (liveRs && liveRs.length > 50 && liveRs[0].spv) {
             appData.rs_afi = liveRs;
             hasAnyUpdate = true;
           }
@@ -7951,29 +8087,47 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         }
 
         if (hasAnyUpdate) {
-          try {
-            localStorage.setItem('tunas_live_app_data', JSON.stringify({
-              rs_afi: appData.rs_afi,
-              dashboard_kpi: appData.dashboard_kpi,
-              trade_in: appData.trade_in,
-              ar_data: appData.ar_data,
-              nco_data: appData.nco_data,
-              nco_live_data: appData.nco_live_data,
-              data_nps: appData.data_nps,
-              timestamp: Date.now()
-            }));
-          } catch (e) {
-            console.warn('LocalStorage quota exceeded or disabled', e);
+          const isKpiSafe = appData.dashboard_kpi && appData.dashboard_kpi.kpi_cabang && Object.keys(appData.dashboard_kpi.kpi_cabang).length > 0;
+          const isRsSafe = Array.isArray(appData.rs_afi) && appData.rs_afi.length > 50 && Boolean(appData.rs_afi[0].spv);
+          
+          if (isKpiSafe && isRsSafe) {
+            try {
+              localStorage.setItem('tunas_live_app_data', JSON.stringify({
+                rs_afi: appData.rs_afi,
+                dashboard_kpi: appData.dashboard_kpi,
+                trade_in: appData.trade_in,
+                ar_data: appData.ar_data,
+                nco_data: appData.nco_data,
+                nco_live_data: appData.nco_live_data,
+                data_nps: appData.data_nps,
+                timestamp: Date.now()
+              }));
+            } catch (e) {
+              console.warn('LocalStorage quota exceeded or disabled', e);
+            }
           }
-          showToast('Live Sync: Seluruh Data Otomatis Terupdate dari Google Sheets!', 'success');
+
+          showToast('Live Sync: Seluruh Tab & Data Otomatis Terupdate dari Google Sheets!', 'success');
           const badgeEl = document.getElementById('syncStatusText');
-          if (badgeEl) badgeEl.textContent = 'Live Terhubung ke Google Sheets';
+          if (badgeEl) {
+            badgeEl.textContent = hasAppsScript ? 'Live Terhubung: Google Sheets + 2-Way Sync' : 'Live Terhubung ke Google Sheets';
+          }
           const timeEl = document.getElementById('syncLastTime');
           if (timeEl) timeEl.textContent = new Date().toLocaleTimeString('id-ID');
           applyFilters();
           if (typeof renderEncompareTab === 'function') renderEncompareTab();
           if (typeof updatePolregView === 'function') updatePolregView();
         } else {
+          showToast('Data diperbarui menggunakan preloaded dataset lokal', 'info');
+          applyFilters();
+        }
+      } catch (err) {
+        console.warn('Live sync fallback to local preloaded:', err);
+        showToast('Mode Offline: Menggunakan dataset preloaded terbaru', 'info');
+        applyFilters();
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
           showToast('Data diperbarui menggunakan preloaded dataset lokal', 'info');
           applyFilters();
         }

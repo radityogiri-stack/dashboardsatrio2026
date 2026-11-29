@@ -3,17 +3,20 @@
  * GOOGLE APPS SCRIPT - TUNAS TOYOTA DASHBOARD AUTO-SYNC ENGINE (TWO-WAY SYNC)
  * ==============================================================================
  * Petunjuk Pemasangan:
- * 1. Buka Google Sheets Anda (https://docs.google.com/spreadsheets/d/18xqd8Y0P6USeSdvWehKKEFa6UExCrTAvW12RaRVZTuc/)
+ * 1. Buka Google Sheets Anda:
+ *    https://docs.google.com/spreadsheets/d/18xqd8Y0P6USeSdvWehKKEFa6UExCrTAvW12RaRVZTuc/
  * 2. Klik menu: Extensions (Ekstensi) -> Apps Script.
  * 3. Hapus seluruh kode lama yang ada di editor, lalu paste seluruh script ini.
  * 4. Klik tombol "Save" (ikon disket / Ctrl+S).
- * 5. Klik tombol "Deploy" (di pojok kanan atas) -> "New deployment" (atau "Manage deployments" -> Edit -> New version).
+ * 5. Klik tombol "Deploy" (di pojok kanan atas) -> "New deployment" 
+ *    (atau "Manage deployments" -> Edit -> Version: "New version").
  * 6. Pilih type: "Web app".
- *    - Description: "Tunas Toyota Dashboard API v2 (Two-Way Sync)"
+ *    - Description: "Tunas Toyota Dashboard Two-Way Sync API v2.0"
  *    - Execute as: "Me" (email Anda)
  *    - Who has access: "Anyone" (Siapa saja, agar web dashboard bisa membaca & menulis data)
  * 7. Klik "Deploy", lalu salin Web App URL (contoh: https://script.google.com/macros/s/.../exec).
- * 8. Buka Web Dashboard (https://dashboardsatrio2026.vercel.app/) -> klik ikon Pengaturan di kanan atas -> Paste URL ke kolom "Google Apps Script Web App URL" -> Simpan!
+ * 8. Buka Web Dashboard (https://dashboardsatrio2026.vercel.app/) -> klik ikon Pengaturan di kanan atas 
+ *    -> Paste URL ke kolom "Google Apps Script Web App URL" -> Simpan!
  * ==============================================================================
  */
 
@@ -29,110 +32,174 @@ function handleRequest(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const params = (e && e.parameter) ? e.parameter : {};
-    const action = params.action || 'getData';
+    const action = params.action || 'ping';
+    const callback = params.callback || null;
 
-    // 1. Ping Check
-    if (action === 'ping') {
-      return createJsonResponse({
-        status: 'success',
-        message: 'Tunas Toyota Sync Engine Active (Two-Way Ready)',
-        timestamp: new Date().toISOString()
-      });
-    }
+    const encSheet = findEncompareSheet(ss);
 
-    // 2. Action: update_encompare (KOMUNIKASI 2-ARAH DARI WEB KE SPREADSHEET)
+    // 1. Action: UPDATE ENCOMPARE (KOMUNIKASI 2-ARAH DARI WEB KE GOOGLE SPREADSHEET)
     if (action === 'update_encompare') {
-      const encSheet = findEncompareSheet(ss);
       if (encSheet) {
+        // Tulis parameter ke koordinat sel yang tepat di sheet eNCOmpare:
+        // C3: Estimated Usage (Tahun: 1, 2, 3, 4, 5)
         if (params.usage !== undefined && params.usage !== '') {
-          encSheet.getRange('C2').setValue(Number(params.usage));
+          encSheet.getRange('C3').setValue(Number(params.usage));
         }
+        // C4: Mileage Estimation (KM/Hari: 20, 30, ... 60, ...)
         if (params.mileage !== undefined && params.mileage !== '') {
-          encSheet.getRange('C3').setValue(Number(params.mileage));
+          encSheet.getRange('C4').setValue(Number(params.mileage));
         }
+        // C7: Model Toyota (HEV)
         if (params.toyota) {
-          encSheet.getRange('C4').setValue(String(params.toyota));
+          encSheet.getRange('C7').setValue(String(params.toyota).trim());
         }
+        // D7: Model Non Toyota (BEV)
         if (params.non_toyota) {
-          encSheet.getRange('D4').setValue(String(params.non_toyota));
+          encSheet.getRange('D7').setValue(String(params.non_toyota).trim());
         }
-        
-        // Paksa Google Sheets segera mengkalkulasi ulang seluruh rumus (E2, E3, COE, NCO, dll)
+
+        // Paksa Google Sheets segera mengkalkulasi ulang seluruh formula (E3, E4, C8:D21, B23)
         SpreadsheetApp.flush();
+
+        // Baca hasil perhitungan aktual dari sheet yang sudah dievaluasi
+        const liveCalc = extractEncompareData(encSheet);
 
         return createJsonResponse({
           status: 'success',
-          message: 'Parameter eNCOmpare berhasil disinkronkan ke Spreadsheet!',
+          message: 'Parameter eNCOmpare berhasil disinkronkan ke Spreadsheet dan dievaluasi!',
           updated: {
             usage: params.usage,
             mileage: params.mileage,
             toyota: params.toyota,
             non_toyota: params.non_toyota
           },
+          data: liveCalc,
           timestamp: new Date().toISOString()
-        });
+        }, callback);
       } else {
         return createJsonResponse({
           status: 'error',
           message: 'Sheet eNCOmpare (gid 2049550297) tidak ditemukan di Spreadsheet!'
-        });
+        }, callback);
       }
     }
 
-    // 3. Action: getData (BACA SELURUH DATA DARI SPREADSHEET KE WEB)
-    const payload = {
+    // 2. Action: GET ENCOMPARE (Ambil Data Live eNCOmpare dari Spreadsheet)
+    if (action === 'get_encompare') {
+      if (encSheet) {
+        const liveCalc = extractEncompareData(encSheet);
+        return createJsonResponse({
+          status: 'success',
+          message: 'Data eNCOmpare live berhasil diambil',
+          data: liveCalc,
+          timestamp: new Date().toISOString()
+        }, callback);
+      } else {
+        return createJsonResponse({
+          status: 'error',
+          message: 'Sheet eNCOmpare tidak ditemukan'
+        }, callback);
+      }
+    }
+
+    // 3. Action: PING & DEFAULT (Cek Status Koneksi + Sertakan State eNCOmpare Saat Ini)
+    const sheetsList = ss.getSheets().map(s => ({
+      name: s.getName(),
+      gid: s.getSheetId(),
+      rows: s.getLastRow(),
+      cols: s.getLastColumn()
+    }));
+
+    let currentEncompare = null;
+    if (encSheet) {
+      try {
+        currentEncompare = extractEncompareData(encSheet);
+      } catch (err) {}
+    }
+
+    return createJsonResponse({
       status: 'success',
-      timestamp: new Date().toISOString(),
-      sheetsFound: [],
-      data: {}
-    };
-
-    const allSheets = ss.getSheets();
-    allSheets.forEach(sheet => {
-      const name = sheet.getName();
-      const sheetId = sheet.getSheetId();
-      payload.sheetsFound.push({ name: name, gid: sheetId });
-
-      const nLower = name.toLowerCase().trim();
-
-      // Sheet RS AFI / Sheet1
-      if (nLower.includes('rs afi') || nLower === 'sheet1') {
-        payload.data.rs_afi = parseTableSheet(sheet);
-      }
-
-      // Sheet Dashboard KPI / SATRIO
-      if (nLower.includes('satrio') || nLower.includes('dashboard achievement') || (nLower.includes('kpi') && !nLower.includes('encompare'))) {
-        payload.data.dashboard_kpi = parseKpiSheet(sheet);
-      }
-
-      // Sheet Trade In / Prospect Monitoring
-      if (nLower.includes('prospect') || nLower.includes('trade in')) {
-        payload.data.trade_in = parseTableSheet(sheet);
-      }
-
-      // Sheet AR (Bulan-bulan atau tab AR)
-      if (nLower.includes('ar') || ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'].includes(nLower)) {
-        if (!payload.data.ar) payload.data.ar = [];
-        const arRows = parseTableSheet(sheet);
-        arRows.forEach(r => { r._sheetMonth = name; });
-        payload.data.ar = payload.data.ar.concat(arRows);
-      }
-
-      // Sheet eNCOmpare (berdasarkan GID 2049550297 atau nama sheet)
-      if (sheetId === 2049550297 || nLower.includes('encompare') || nLower.includes('nco')) {
-        payload.data.encompare = parseKpiSheet(sheet);
-      }
-    });
-
-    return createJsonResponse(payload);
+      message: 'Tunas Toyota Sync Engine Active (Two-Way Ready)',
+      spreadsheetName: ss.getName(),
+      sheets: sheetsList,
+      encompare: currentEncompare,
+      timestamp: new Date().toISOString()
+    }, callback);
 
   } catch (err) {
     return createJsonResponse({
       status: 'error',
-      message: err.toString(),
-      stack: err.stack
-    });
+      message: err.toString()
+    }, (e && e.parameter) ? e.parameter.callback : null);
   }
+}
+
+/**
+ * Ekstraksi lengkap seluruh nilai sel eNCOmpare dari Spreadsheet
+ */
+function extractEncompareData(sheet) {
+  const getNum = (r, c) => {
+    const v = sheet.getRange(r, c).getValue();
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      const clean = v.trim().replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+      const parsed = parseFloat(clean);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+    return 0;
+  };
+
+  const getStr = (r, c) => {
+    const v = sheet.getRange(r, c).getValue();
+    return v !== null && v !== undefined ? String(v).trim() : '';
+  };
+
+  return {
+    usageYear: getNum(3, 3) || 3,             // C3: Estimated Usage (Tahun)
+    mileageDay: getNum(4, 3) || 60,           // C4: Mileage Estimation (Km/Hari)
+    daysCount: getNum(3, 5) || 1095,          // E3: Hari (Days)
+    totalKm: getNum(4, 5) || 65700,           // E4: Total KM
+    toyotaModel: getStr(7, 3),                // C7: Nama Model Toyota HEV
+    nonToyotaModel: getStr(7, 4),             // D7: Nama Model Non Toyota BEV
+    powerSourceToyota: getStr(8, 3),          // C8: Power Source Toyota
+    powerSourceNonToyota: getStr(8, 4),       // D8: Power Source Non Toyota
+    otrToyota: getNum(9, 3),                  // C9: OTR Toyota
+    otrNonToyota: getNum(9, 4),               // D9: OTR Non Toyota
+    maintToyota: getNum(10, 3),               // C10: Maintenance Toyota
+    maintNonToyota: getNum(10, 4),             // D10: Maintenance Non Toyota
+    taxToyota: getNum(11, 3),                 // C11: Tax Toyota
+    taxNonToyota: getNum(11, 4),              // D11: Tax Non Toyota
+    taxToyotaYr: getNum(11, 6),               // F11: Tax/Tahun Toyota
+    taxNonToyotaYr: getNum(11, 7),            // G11: Tax/Tahun Non Toyota
+    fuelToyota: getNum(12, 3),                // C12: Bensin Toyota
+    fuelNonToyota: getNum(12, 4),             // D12: Charging Non Toyota
+    gasolineCost: getNum(12, 5) || 12300,     // E12: Biaya Bensin per Liter
+    fuelCons: getNum(12, 6) || 22,            // F12: Konsumsi Bensin (km/l)
+    chargingCost: getNum(12, 7) || 140000,    // G12: Biaya Sekali Charging
+    rangeKm: getNum(12, 8) || 480,            // H12: Jarak Tempuh Sekali Charge (km)
+    leasingToyota: getNum(13, 3),             // C13: Leasing Rates Toyota
+    leasingNonToyota: getNum(13, 4),          // D13: Leasing Rates Non Toyota
+    dpToyota: getNum(13, 5),                  // E13: DP Toyota
+    dpNonToyota: getNum(13, 7),               // G13: DP Non Toyota
+    ownRiskToyota: getNum(14, 3) || 3000000,  // C14: Own Risk Toyota
+    ownRiskNonToyota: getNum(14, 4) || 3000000,// D14: Own Risk Non Toyota
+    coeToyota: getNum(15, 3),                 // C15: COE Toyota
+    coeNonToyota: getNum(15, 4),              // D15: COE Non Toyota
+    leasingRate: getNum(15, 6) || 0.12,       // F15: Bunga Leasing
+    rvToyota: getNum(16, 3),                  // C16: Resale Value Toyota
+    rvNonToyota: getNum(16, 4),               // D16: Resale Value Non Toyota
+    deprecToyota: getNum(17, 3),              // C17: % Depresiasi Toyota
+    deprecNonToyota: getNum(17, 4),           // D17: % Depresiasi Non Toyota
+    ncoToyota: getNum(18, 3),                 // C18: NCO Toyota
+    ncoNonToyota: getNum(18, 4),              // D18: NCO Non Toyota
+    ncoYrToyota: getNum(19, 3),               // C19: NCO/Year Toyota
+    ncoYrNonToyota: getNum(19, 4),            // D19: NCO/Year Non Toyota
+    ncoMoToyota: getNum(20, 3),               // C20: NCO/Month Toyota
+    ncoMoNonToyota: getNum(20, 4),            // D20: NCO/Month Non Toyota
+    ncoDayToyota: getNum(21, 3),              // C21: NCO/Day Toyota
+    ncoDayNonToyota: getNum(21, 4),           // D21: NCO/Day Non Toyota
+    insightText: getStr(23, 2)                // B23: AI Insight & Rekomendasi
+  };
 }
 
 /**
@@ -152,61 +219,14 @@ function findEncompareSheet(ss) {
 }
 
 /**
- * Helper mengubah range tabular menjadi array of objects JSON
+ * Output respon JSON / JSONP ramah CORS untuk browser
  */
-function parseTableSheet(sheet) {
-  const data = sheet.getDataRange().getValues();
-  if (data.length < 2) return [];
-
-  let headerRowIdx = 0;
-  for (let i = 0; i < Math.min(data.length, 5); i++) {
-    const rowStr = data[i].join(' ').toLowerCase();
-    if (rowStr.includes('spk') || rowStr.includes('model') || rowStr.includes('sales') || rowStr.includes('invoice') || rowStr.includes('merek')) {
-      headerRowIdx = i;
-      break;
-    }
+function createJsonResponse(data, callback) {
+  const jsonStr = JSON.stringify(data);
+  if (callback && typeof callback === 'string' && /^[a-zA-Z0-9_$.]+$/.test(callback)) {
+    return ContentService.createTextOutput(callback + '(' + jsonStr + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-
-  const headers = data[headerRowIdx];
-  const results = [];
-
-  for (let i = headerRowIdx + 1; i < data.length; i++) {
-    const row = data[i];
-    const item = {};
-    let hasVal = false;
-    for (let j = 0; j < headers.length; j++) {
-      const key = String(headers[j]).trim();
-      if (key) {
-        let val = row[j];
-        if (val instanceof Date) {
-          val = Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-        }
-        item[key] = val;
-        if (val !== '' && val !== null) hasVal = true;
-      }
-    }
-    if (hasVal) {
-      results.push(item);
-    }
-  }
-
-  return results;
-}
-
-/**
- * Helper membaca tabel KPI / eNCOmpare (matrix raw row x col)
- */
-function parseKpiSheet(sheet) {
-  const data = sheet.getDataRange().getValues();
-  return {
-    rawGrid: data
-  };
-}
-
-/**
- * Output respon JSON yang ramah CORS untuk browser
- */
-function createJsonResponse(data) {
-  return ContentService.createTextOutput(JSON.stringify(data))
+  return ContentService.createTextOutput(jsonStr)
     .setMimeType(ContentService.MimeType.JSON);
 }
