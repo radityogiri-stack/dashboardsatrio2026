@@ -3043,6 +3043,9 @@
             if (isKpiValid) appData.dashboard_kpi = cached.dashboard_kpi;
             if (Array.isArray(cached.trade_in) && cached.trade_in.length > 0) appData.trade_in = cached.trade_in;
             if (Array.isArray(cached.ar_data) && cached.ar_data.length > 0) appData.ar_data = cached.ar_data;
+            if (cached.polreg_summary && cached.polreg_summary.ALL_ALL) {
+              appData.polreg_summary = Object.assign({}, appData.polreg_summary || {}, cached.polreg_summary);
+            }
             if (cached.nco_data) appData.nco_data = cached.nco_data;
             if (cached.nco_live_data) {
               appData.nco_live_data = cached.nco_live_data;
@@ -3069,12 +3072,7 @@
       // Auto-refresh when returning to tab (e.g. after editing Google Sheets in another tab)
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          const activeTab = document.querySelector('.tab-pane:not(.hidden)');
-          if (activeTab && activeTab.id === 'tabEncompare') {
-            if (typeof fetchLiveEncompareSheet === 'function') fetchLiveEncompareSheet();
-          } else {
-            triggerSync();
-          }
+          triggerSync();
         }
       });
     });
@@ -6332,8 +6330,10 @@
         };
 
         // Cache-busting: add unique reqId and timestamp to bypass Google CDN cache
-        const cacheBuster = `&tq=select%20*&reqId=${Date.now()}&_nocache=${Math.random()}`;
-        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}${extraParams}${cacheBuster}`;
+        const reqBuster = `&reqId=${Date.now()}&_nocache=${Math.random()}`;
+        const hasTq = (extraParams && (extraParams.includes('&tq=') || extraParams.includes('?tq=')));
+        const defaultTq = hasTq ? '' : '&tq=select%20*';
+        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}${extraParams}${defaultTq}${reqBuster}`;
         document.body.appendChild(script);
       });
     }
@@ -6488,6 +6488,170 @@
       });
 
       return kpi;
+    }
+
+    // Helper parse GViz table to Market Share & Polreg 2026 Summary
+    function parseGvizToPolreg(table) {
+      if (!table || !table.rows || table.rows.length === 0) return null;
+
+      const KECAMATAN_KOTA_BEKASI = [
+        'Bekasi Barat', 'Bekasi Selatan', 'Bekasi Timur', 'Bekasi Utara',
+        'Bantar Gebang', 'Jatiasih', 'Jati Sampurna', 'Medan Satria',
+        'Mustika Jaya', 'Pondok Gede', 'Pondok Melati', 'Rawa Lumbu'
+      ];
+
+      const KEC_COORDS = {
+        'Bekasi Barat': { lat: -6.2361, lng: 106.9744, desc: 'Kranji, Kota Baru, Bintara, Jakasampurna' },
+        'Bekasi Selatan': { lat: -6.2575, lng: 106.9856, desc: 'Pekayon Jaya, Jaka Mulya, Jaka Setia, Kayuringin' },
+        'Bekasi Timur': { lat: -6.2528, lng: 107.0167, desc: 'Duren Jaya, Aren Jaya, Margahayu' },
+        'Bekasi Utara': { lat: -6.2083, lng: 107.0000, desc: 'Harapan Baru, Teluk Pucung, Perwira, Kaliabang' },
+        'Bantar Gebang': { lat: -6.3194, lng: 106.9917, desc: 'Cikiwul, Ciketing Udik, Sumur Batu' },
+        'Jatiasih': { lat: -6.2972, lng: 106.9639, desc: 'Jatikramat, Jatiluhur, Jatisari, Jatirasa' },
+        'Jati Sampurna': { lat: -6.3500, lng: 106.9278, desc: 'Jatiraden, Jatikarya, Jatirangga' },
+        'Medan Satria': { lat: -6.1833, lng: 106.9833, desc: 'Pejuang, Harapan Mulya, Kali Baru' },
+        'Mustika Jaya': { lat: -6.2861, lng: 107.0278, desc: 'Pedurenan, Mustikasari, Cimuning' },
+        'Pondok Gede': { lat: -6.2778, lng: 106.9139, desc: 'Jatiwaringin, Jatibening, Jaticempaka' },
+        'Pondok Melati': { lat: -6.3139, lng: 106.9278, desc: 'Jatirahayu, Jatimelati, Jatiwarna' },
+        'Rawa Lumbu': { lat: -6.2722, lng: 107.0000, desc: 'Bojong Rawalumbu, Pengasinan, Sepanjang Jaya' }
+      };
+
+      const kecTotals = {};
+      const kecBrands = {};
+      const kecGroups = {};
+      const kecSegments = {};
+      const kecSegGroups = {};
+      const kecGrpBrand = {};
+      const brandTotals = {};
+      const brandModels = {};
+
+      KECAMATAN_KOTA_BEKASI.forEach(k => {
+        kecTotals[k] = 0;
+        kecBrands[k] = {};
+        kecGroups[k] = {};
+        kecSegments[k] = {};
+        kecSegGroups[k] = {};
+        kecGrpBrand[k] = {};
+      });
+
+      let totalMarketBekasi = 0;
+
+      table.rows.forEach(row => {
+        if (!row || !row.c) return;
+        const rawKec = row.c[0] ? String(row.c[0].v !== null && row.c[0].v !== undefined ? row.c[0].v : (row.c[0].f || '')).trim() : '';
+        let matchedKec = null;
+        for (let j = 0; j < KECAMATAN_KOTA_BEKASI.length; j++) {
+          const k = KECAMATAN_KOTA_BEKASI[j];
+          if (k.toLowerCase() === rawKec.toLowerCase() || rawKec.toLowerCase().includes(k.toLowerCase())) {
+            matchedKec = k;
+            break;
+          }
+        }
+        if (!matchedKec) return;
+
+        const brand = row.c[1] ? String(row.c[1].v !== null && row.c[1].v !== undefined ? row.c[1].v : (row.c[1].f || '')).trim() || 'Unknown' : 'Unknown';
+        const segment = row.c[2] ? String(row.c[2].v !== null && row.c[2].v !== undefined ? row.c[2].v : (row.c[2].f || '')).trim() || 'Unknown' : 'Unknown';
+        const group = row.c[3] ? String(row.c[3].v !== null && row.c[3].v !== undefined ? row.c[3].v : (row.c[3].f || '')).trim() || 'Unknown' : 'Unknown';
+        let qtyVal = 1;
+        if (row.c[4]) {
+          const rawQ = row.c[4].v !== null && row.c[4].v !== undefined ? row.c[4].v : row.c[4].f;
+          qtyVal = Number(rawQ);
+          if (isNaN(qtyVal) || qtyVal <= 0) qtyVal = 1;
+        }
+
+        kecTotals[matchedKec] += qtyVal;
+        kecBrands[matchedKec][brand] = (kecBrands[matchedKec][brand] || 0) + qtyVal;
+        kecGroups[matchedKec][group] = (kecGroups[matchedKec][group] || 0) + qtyVal;
+        kecSegments[matchedKec][segment] = (kecSegments[matchedKec][segment] || 0) + qtyVal;
+
+        if (!kecSegGroups[matchedKec][segment]) kecSegGroups[matchedKec][segment] = {};
+        kecSegGroups[matchedKec][segment][group] = (kecSegGroups[matchedKec][segment][group] || 0) + qtyVal;
+        kecGrpBrand[matchedKec][group] = brand;
+
+        totalMarketBekasi += qtyVal;
+        brandTotals[brand] = (brandTotals[brand] || 0) + qtyVal;
+        if (!brandModels[brand]) brandModels[brand] = {};
+        brandModels[brand][group] = (brandModels[brand][group] || 0) + qtyVal;
+      });
+
+      if (totalMarketBekasi === 0) return null;
+
+      // Top 10 Brands
+      const sortedBrands = Object.keys(brandTotals).map(b => [b, brandTotals[b]]).sort((a,b) => b[1] - a[1]).slice(0, 10);
+      const top10Brands = sortedBrands.map((item, idx) => {
+        const bName = item[0];
+        const bQty = item[1];
+        const mShare = totalMarketBekasi > 0 ? (bQty / totalMarketBekasi * 100) : 0;
+        const sortedModels = Object.keys(brandModels[bName] || {}).map(m => [m, brandModels[bName][m]]).sort((a,b) => b[1] - a[1]).slice(0, 3);
+        return {
+          rank: idx + 1,
+          brand: bName,
+          qty: bQty,
+          market_share: Number(mShare.toFixed(1)),
+          top_models: sortedModels.map(sm => sm[0])
+        };
+      });
+
+      // Rank Kecamatan
+      const sortedKecs = KECAMATAN_KOTA_BEKASI.slice().sort((a,b) => kecTotals[b] - kecTotals[a]);
+      const kecRanks = {};
+      sortedKecs.forEach((k, idx) => { kecRanks[k] = idx + 1; });
+
+      const kecData = {};
+      KECAMATAN_KOTA_BEKASI.forEach(k => {
+        const kQty = kecTotals[k];
+        const rank = kecRanks[k];
+        const tier = rank <= 3 ? 1 : (rank <= 6 ? 2 : (rank <= 9 ? 3 : 4));
+
+        const sB = Object.keys(kecBrands[k]).map(b => [b, kecBrands[k][b]]).sort((a,b) => b[1] - a[1]);
+        const sG = Object.keys(kecGroups[k]).map(g => [g, kecGroups[k][g]]).sort((a,b) => b[1] - a[1]);
+        const sS = Object.keys(kecSegments[k]).map(s => [s, kecSegments[k][s]]).sort((a,b) => b[1] - a[1]);
+
+        const topSegments = sS.slice(0, 10).map(item => {
+          const segName = item[0];
+          const segQty = item[1];
+          const segPct = kQty > 0 ? Number((segQty / kQty * 100).toFixed(1)) : 0;
+          const sortedSegModels = Object.keys(kecSegGroups[k][segName] || {}).map(g => [g, kecSegGroups[k][segName][g]]).sort((a,b) => b[1] - a[1]);
+          const topSegGroups = sortedSegModels.slice(0, 8).map(sm => ({
+            group: sm[0],
+            brand: kecGrpBrand[k][sm[0]] || '',
+            qty: sm[1],
+            pct: segQty > 0 ? Number((sm[1] / segQty * 100).toFixed(1)) : 0
+          }));
+          return {
+            segment: segName,
+            qty: segQty,
+            pct: segPct,
+            top_groups: topSegGroups
+          };
+        });
+
+        const topGroups = sG.slice(0, 10).map(item => ({
+          group: item[0],
+          brand: kecGrpBrand[k][item[0]] || '',
+          qty: item[1],
+          pct: kQty > 0 ? Number((item[1] / kQty * 100).toFixed(1)) : 0
+        }));
+
+        kecData[k] = {
+          qty: kQty,
+          rank: rank,
+          tier: tier,
+          is_bekasi_city: true,
+          coords: KEC_COORDS[k] || { lat: -6.24, lng: 106.99, desc: '' },
+          top_brands: sB.slice(0, 8).map(x => ({ brand: x[0], qty: x[1], pct: kQty > 0 ? Number((x[1]/kQty*100).toFixed(1)) : 0 })),
+          top_segments: topSegments,
+          top_groups: topGroups
+        };
+      });
+
+      return {
+        'ALL_ALL': {
+          total_market_bekasi: totalMarketBekasi,
+          total_market_all: totalMarketBekasi * 5,
+          top10_brands: top10Brands,
+          kecamatan_data: kecData
+        }
+      };
     }
 
     // Helper parse GViz table to Trade In records
@@ -8363,52 +8527,87 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       if (badgeEl) badgeEl.textContent = 'Menyinkronkan Google Sheets...';
 
       let hasAppsScript = false;
+      let hasAnyUpdate = false;
 
-      // 1. Cek koneksi Apps Script Web App untuk komunikasi 2-arah (jika dikonfigurasi)
+      // 1. Cek koneksi Apps Script Web App untuk komunikasi 2-arah dan server-side sync (jika dikonfigurasi)
       if (customUrl) {
         try {
-          const pingRes = await fetch(`${customUrl}?action=ping&_t=${Date.now()}`);
+          const syncUrl = `${customUrl}?action=sync_all&_t=${Date.now()}`;
+          const pingRes = await fetch(syncUrl);
           if (pingRes.ok) {
             hasAppsScript = true;
-            const pingData = await pingRes.json().catch(() => null);
-            if (pingData && pingData.encompare) {
-              appData.nco_live_data = pingData.encompare;
-              window.encompareLiveData = pingData.encompare;
-              if (pingData.encompare.toyotaModel) window.encompareState.toyotaModel = pingData.encompare.toyotaModel;
-              if (pingData.encompare.nonToyotaModel) window.encompareState.nonToyotaModel = pingData.encompare.nonToyotaModel;
-              if (pingData.encompare.usageYear) window.encompareState.usageYear = pingData.encompare.usageYear;
-              if (pingData.encompare.mileageDay) window.encompareState.mileageDay = pingData.encompare.mileageDay;
+            const liveData = await pingRes.json().catch(() => null);
+            if (liveData && (liveData.status === 'success' || liveData.encompare || liveData.polreg)) {
+              if (liveData.encompare) {
+                appData.nco_live_data = liveData.encompare;
+                window.encompareLiveData = liveData.encompare;
+                if (liveData.encompare.toyotaModel) window.encompareState.toyotaModel = liveData.encompare.toyotaModel;
+                if (liveData.encompare.nonToyotaModel) window.encompareState.nonToyotaModel = liveData.encompare.nonToyotaModel;
+                if (liveData.encompare.usageYear) window.encompareState.usageYear = liveData.encompare.usageYear;
+                if (liveData.encompare.mileageDay) window.encompareState.mileageDay = liveData.encompare.mileageDay;
 
-              const selToyota = document.getElementById('ncoToyotaSelect');
-              const selNonToyota = document.getElementById('ncoNonToyotaSelect');
-              const selUsage = document.getElementById('ncoUsageYear');
-              const selMileage = document.getElementById('ncoMileageDay');
-              if (selToyota && pingData.encompare.toyotaModel) selToyota.value = pingData.encompare.toyotaModel;
-              if (selNonToyota && pingData.encompare.nonToyotaModel) selNonToyota.value = pingData.encompare.nonToyotaModel;
-              if (selUsage && pingData.encompare.usageYear) selUsage.value = String(pingData.encompare.usageYear);
-              if (selMileage && pingData.encompare.mileageDay) selMileage.value = String(pingData.encompare.mileageDay);
+                const selToyota = document.getElementById('ncoToyotaSelect');
+                const selNonToyota = document.getElementById('ncoNonToyotaSelect');
+                const selUsage = document.getElementById('ncoUsageYear');
+                const selMileage = document.getElementById('ncoMileageDay');
+                if (selToyota && liveData.encompare.toyotaModel) selToyota.value = liveData.encompare.toyotaModel;
+                if (selNonToyota && liveData.encompare.nonToyotaModel) selNonToyota.value = liveData.encompare.nonToyotaModel;
+                if (selUsage && liveData.encompare.usageYear) selUsage.value = String(liveData.encompare.usageYear);
+                if (selMileage && liveData.encompare.mileageDay) selMileage.value = String(liveData.encompare.mileageDay);
 
-              recalculateEncompare();
+                recalculateEncompare();
+                hasAnyUpdate = true;
+              }
+
+              if (liveData.polreg && liveData.polreg.ALL_ALL) {
+                appData.polreg_summary = Object.assign({}, appData.polreg_summary || {}, liveData.polreg);
+                hasAnyUpdate = true;
+              }
+
+              if (liveData.kpi && liveData.kpi.kpi_cabang && Object.keys(liveData.kpi.kpi_cabang).length > 0) {
+                appData.dashboard_kpi = Object.assign(appData.dashboard_kpi || {}, liveData.kpi);
+                hasAnyUpdate = true;
+              }
+
+              if (liveData.nps && Object.keys(liveData.nps).length > 0) {
+                appData.data_nps = liveData.nps;
+                hasAnyUpdate = true;
+              }
+
+              if (Array.isArray(liveData.rs_afi) && liveData.rs_afi.length > 50) {
+                appData.rs_afi = liveData.rs_afi;
+                hasAnyUpdate = true;
+              }
+
+              if (Array.isArray(liveData.trade_in) && liveData.trade_in.length > 0) {
+                appData.trade_in = liveData.trade_in;
+                hasAnyUpdate = true;
+              }
+
+              if (Array.isArray(liveData.ar_data) && liveData.ar_data.length > 0) {
+                appData.ar_data = liveData.ar_data;
+                hasAnyUpdate = true;
+              }
             }
           }
         } catch (err) {
-          console.warn('Apps Script 2-Way Ping notice:', err);
+          console.warn('Apps Script 2-Way Sync notice:', err);
         }
       }
 
       // 2. Direct Live Google Sheets GViz via JSONP (No CORS, Zero Config, Semua Tab Terbaca Realtime)
       try {
-        const [dashTable, rsTable, tradeInTable, arTable, encTable, ccTable, npsTable] = await Promise.all([
+        const polregQuery = encodeURIComponent("SELECT J, A, D, C, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C");
+        const [dashTable, rsTable, tradeInTable, arTable, encTable, ccTable, npsTable, polregTable] = await Promise.all([
           fetchGvizJsonp('Dashboard Achievement').catch(err => { console.warn('Sync Dash err:', err); return null; }),
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR').catch(err => { console.warn('Sync AR err:', err); return null; }),
           fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
           fetchCustomerCardLive().catch(err => { console.warn('Sync Customer Card err:', err); return null; }),
-          fetchGvizJsonp('Data NPS').catch(err => { console.warn('Sync NPS err:', err); return null; })
+          fetchGvizJsonp('Data NPS').catch(err => { console.warn('Sync NPS err:', err); return null; }),
+          fetchGvizJsonp('Polreg', '&tq=' + polregQuery).catch(err => { console.warn('Sync Polreg err:', err); return null; })
         ]);
-
-        let hasAnyUpdate = false;
 
         if (dashTable) {
           const liveKpi = parseGvizToKpi(dashTable);
@@ -8468,6 +8667,14 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           }
         }
 
+        if (polregTable) {
+          const livePolreg = parseGvizToPolreg(polregTable);
+          if (livePolreg && livePolreg.ALL_ALL && livePolreg.ALL_ALL.total_market_bekasi > 0) {
+            appData.polreg_summary = Object.assign({}, appData.polreg_summary || {}, livePolreg);
+            hasAnyUpdate = true;
+          }
+        }
+
         if (hasAnyUpdate) {
           const isKpiSafe = appData.dashboard_kpi && appData.dashboard_kpi.kpi_cabang && Object.keys(appData.dashboard_kpi.kpi_cabang).length > 0;
           const isRsSafe = Array.isArray(appData.rs_afi) && appData.rs_afi.length > 50 && Boolean(appData.rs_afi[0].spv);
@@ -8479,6 +8686,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
                 dashboard_kpi: appData.dashboard_kpi,
                 trade_in: appData.trade_in,
                 ar_data: appData.ar_data,
+                polreg_summary: appData.polreg_summary,
                 nco_data: appData.nco_data,
                 nco_live_data: appData.nco_live_data,
                 data_nps: appData.data_nps,
@@ -8499,6 +8707,12 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           applyFilters();
           if (typeof renderEncompareTab === 'function') renderEncompareTab();
           if (typeof updatePolregView === 'function') updatePolregView();
+
+          // Refresh modal kecamatan jika sedang terbuka
+          const modalKec = document.getElementById('kecamatanModal');
+          if (modalKec && !modalKec.classList.contains('hidden') && window.currentSelectedKecName) {
+            openKecamatanModal(window.currentSelectedKecName);
+          }
         } else {
           showToast('Data diperbarui menggunakan preloaded dataset lokal', 'info');
           applyFilters();
