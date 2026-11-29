@@ -6346,8 +6346,8 @@
 
       const formatRp = (num) => 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
       const formatPct = (num) => {
-        const n = Number(num) || 0;
-        return (n > 0 ? '+' : '') + n.toFixed(2).replace('.', ',') + '%';
+        const n = Math.abs(Number(num) || 0);
+        return n.toFixed(2).replace('.', ',') + '%';
       };
 
       // --- RENDER TABLE ROWS (EXACT MATRIX DARI SPREADSHEET) ---
@@ -6407,8 +6407,8 @@
           label: 'COE (Cost of Ownership Experience)',
           toyota: formatRp(tCoe),
           nonToyota: formatRp(ntCoe),
-          bkToyota: `Bunga: ${Math.round(rate * 100)}%`,
-          bkNonToyota: `Bunga: ${Math.round(rate * 100)}%`,
+          bkToyota: '',
+          bkNonToyota: '',
           cls: 'bg-slate-100 font-bold text-slate-900 border-y border-slate-200'
         },
         {
