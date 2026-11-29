@@ -478,7 +478,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
               <span>KEUNGGULAN UTAMA TOYOTA</span>
             </h3>
-            <p class="text-xs md:text-sm text-slate-800 italic leading-relaxed text-justify">
+            <p id="aiKeunggulanToyota" class="text-xs md:text-sm text-slate-800 italic leading-relaxed text-justify">
               Toyota bukan sekadar kendaraan, melainkan ketenangan pikiran (Peace of Mind). Dengan teknologi Hybrid yang matang, Anda mendapatkan efisiensi bahan bakar maksimal tanpa kekhawatiran infrastruktur pengisian daya. Didukung oleh jaringan servis terluas di Indonesia dan nilai jual kembali yang legendaris, Toyota adalah investasi paling aman dan terpercaya bagi mobilitas keluarga Anda. Cerdas pilihannya, terjaga nilainya.
             </p>
           </div>
@@ -2953,6 +2953,18 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       // 2. Auto-trigger live sync from Google Sheets IMMEDIATELY upon opening
       triggerSync();
+
+      // Auto-refresh when returning to tab (e.g. after editing Google Sheets in another tab)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const activeTab = document.querySelector('.tab-pane:not(.hidden)');
+          if (activeTab && activeTab.id === 'tabEncompare') {
+            if (typeof fetchLiveEncompareSheet === 'function') fetchLiveEncompareSheet();
+          } else {
+            triggerSync();
+          }
+        }
+      });
     });
 
     // --- TAB SWITCHING ---
@@ -6444,46 +6456,68 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       if (badgeEl) badgeEl.textContent = `${formatRp(savingsPerDay)} / Hari`;
 
       // Render Insight from live spreadsheet if available and matching
-      if (live && live.insightText && live.insightText.length > 30 && isExactSheetMatch) {
+      if (live && live.insightText && live.insightText.length > 20 && isExactSheetMatch) {
         const text = live.insightText;
-        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-        const bulletItems = [];
-        let econFound = '';
-        let readingBullets = false;
+        
+        // 1. Separate Keunggulan Utama Toyota if present
+        let insightPart = text;
+        let keunggulanPart = '';
 
-        lines.forEach(line => {
-          if (line.toUpperCase().includes('INSIGHT DAN REKOMENDASI') || line.toUpperCase().includes('INSIGHT & REKOMENDASI')) {
-            readingBullets = true;
-            return;
+        const keunggulanMatch = text.match(/(?:Keunggulan\s+Utama\s+Toyota\s*:\s*)([\s\S]+)/i);
+        if (keunggulanMatch) {
+          keunggulanPart = keunggulanMatch[1].trim();
+          insightPart = text.substring(0, keunggulanMatch.index).trim();
+        }
+
+        // Clean any leading label like "Insight & Rekomendasi:" or "Insight dan Rekomendasi:"
+        insightPart = insightPart.replace(/^(Insight\s*(?:&|dan|\/)\s*Rekomendasi\s*:\s*)/i, '').trim();
+
+        // 2. Extract Most Economical vehicle if present
+        let econFound = '';
+        const econExplicit = text.match(/PILIHAN\s+PALING\s+EKONOMIS\s*:\s*([^\n\r]+)/i);
+        if (econExplicit) {
+          econFound = econExplicit[1].trim();
+        } else {
+          const econInline = insightPart.match(/(?:(?:adalah\s+)?pilihan\s+paling\s+ekonomis(?:.*?:|\s+adalah)?\s*)([A-Za-z0-9\s]+?)(?=\s+(?:adalah|dengan|karena|,|\.))/i)
+            || insightPart.match(/^([A-Za-z0-9\s]+?)\s+adalah\s+pilihan\s+paling\s+ekonomis/i);
+          if (econInline && econInline[1]) {
+            econFound = econInline[1].trim();
           }
-          if (line.toUpperCase().startsWith('PILIHAN PALING EKONOMIS:')) {
-            econFound = line.replace(/PILIHAN PALING EKONOMIS:\s*/i, '').trim();
-            readingBullets = false;
-            return;
-          }
-          if (line.toUpperCase().includes('KEUNGGULAN UTAMA TOYOTA')) {
-            readingBullets = false;
-            return;
-          }
-          if (/^\d+\./.test(line)) {
-            const match = line.match(/^(\d+\.\s*[^:]+:)(.*)$/);
-            if (match) {
-              bulletItems.push(`<p><strong>${match[1]}</strong>${match[2]}</p>`);
+        }
+
+        // 3. Format insight paragraphs/bullets
+        const rawParagraphs = insightPart.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        const formattedBullets = [];
+
+        rawParagraphs.forEach(p => {
+          if (/^\d+\./.test(p)) {
+            const m = p.match(/^(\d+\.\s*[^:]+:?)(.*)$/);
+            if (m) {
+              formattedBullets.push(`<p class="leading-relaxed"><strong>${m[1]}</strong>${m[2]}</p>`);
             } else {
-              bulletItems.push(`<p>${line}</p>`);
+              formattedBullets.push(`<p class="leading-relaxed">${p}</p>`);
             }
-          } else if (readingBullets && line.length > 10) {
-            bulletItems.push(`<p>${line}</p>`);
+          } else {
+            formattedBullets.push(`<p class="leading-relaxed"><strong>Insight & Analisis:</strong> ${p}</p>`);
           }
         });
 
-        if (bulletItems.length > 0 && bulletList) {
-          bulletList.innerHTML = `<div class="space-y-2.5">${bulletItems.join('')}</div>`;
+        if (formattedBullets.length > 0 && bulletList) {
+          bulletList.innerHTML = `<div class="space-y-3">${formattedBullets.join('')}</div>`;
         }
-        if (econFound && econEl) {
-          econEl.textContent = econFound;
-        } else if (econEl) {
-          econEl.textContent = `Toyota ${tKey}`;
+
+        // Update Keunggulan Utama Toyota if present in sheet
+        const keunggulanEl = document.getElementById('aiKeunggulanToyota');
+        if (keunggulanEl && keunggulanPart) {
+          keunggulanEl.textContent = keunggulanPart;
+        }
+
+        if (econEl) {
+          if (econFound) {
+            econEl.textContent = econFound;
+          } else {
+            econEl.textContent = `Toyota ${tKey}`;
+          }
         }
       } else if (bulletList) {
         // Dynamic formula-based fallback
@@ -6595,7 +6629,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
           const u = label.toUpperCase();
 
           // Full text block for AI Insight & Rekomendasi
-          if (u.includes('INSIGHT DAN REKOMENDASI') || u.includes('INSIGHT & REKOMENDASI') || (u.includes('INSIGHT') && label.length > 60)) {
+          if (u.includes('INSIGHT DAN REKOMENDASI') || u.includes('INSIGHT & REKOMENDASI') || (u.includes('INSIGHT') && label.length > 40) || (label.length > 80 && !u.includes('DASHBOARD'))) {
             live.insightText = label;
             return;
           }
@@ -6696,10 +6730,10 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       return parseGvizToEncompare(gvizFormatted);
     }
 
-    // Direct live fetcher khusus untuk sheet eNCOmpare dengan cache-busting
+    // Direct live fetcher khusus untuk sheet eNCOmpare dengan cache-busting & gid eksplisit
     async function fetchLiveEncompareSheet() {
       try {
-        const encTable = await fetchGvizJsonp('eNCOmpare', '&headers=0');
+        const encTable = await fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0');
         if (encTable) {
           const updated = parseGvizToEncompare(encTable);
           if (updated) {
@@ -6719,15 +6753,23 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     // Alias global agar backward-compatible
     window.renderEncompare = renderEncompareTab;
 
-    // Sinkronisasi pilihan web kembali ke Google Sheets via Apps Script Web App
+    // Sinkronisasi pilihan web kembali ke Google Sheets via Apps Script Web App (Two-Way Sync)
     async function syncEncompareBackToSheet(usage, mileage, toyota, nonToyota) {
       const customUrl = localStorage.getItem('tunas_sheets_sync_url');
-      if (!customUrl) return;
+      if (!customUrl) {
+        console.log('Info: Masukkan URL Google Apps Script pada menu Pengaturan Sync untuk mengaktifkan sync 2-arah ke spreadsheet.');
+        return;
+      }
 
       try {
-        const queryUrl = `${customUrl}?action=update_encompare&usage=${encodeURIComponent(usage)}&mileage=${encodeURIComponent(mileage)}&toyota=${encodeURIComponent(toyota)}&non_toyota=${encodeURIComponent(nonToyota)}`;
+        const queryUrl = `${customUrl}?action=update_encompare&usage=${encodeURIComponent(usage)}&mileage=${encodeURIComponent(mileage)}&toyota=${encodeURIComponent(toyota)}&non_toyota=${encodeURIComponent(nonToyota)}&_t=${Date.now()}`;
         await fetch(queryUrl, { mode: 'no-cors' });
         console.log('eNCOmpare sync to spreadsheet triggered successfully.');
+        
+        // Refresh kalkulasi formula Google Sheets setelah delay 1.2s
+        setTimeout(() => {
+          fetchLiveEncompareSheet();
+        }, 1200);
       } catch (err) {
         console.warn('Sync back to Google Sheets error:', err);
       }
@@ -7817,6 +7859,8 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
             if (remote.data.ar && remote.data.ar.length > 0) appData.ar_data = remote.data.ar;
             if (remote.data.encompare && remote.data.encompare.rawGrid) {
               parseRawGridToEncompare(remote.data.encompare.rawGrid);
+            } else {
+              await fetchLiveEncompareSheet();
             }
             
             showToast('Live Sync Apps Script: Seluruh Data Berhasil Terupdate!', 'success');
@@ -7841,7 +7885,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR').catch(err => { console.warn('Sync AR err:', err); return null; }),
-          fetchGvizJsonp('eNCOmpare', '&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
+          fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
           fetchCustomerCardLive().catch(err => { console.warn('Sync Customer Card err:', err); return null; }),
           fetchGvizJsonp('Data NPS').catch(err => { console.warn('Sync NPS err:', err); return null; })
         ]);

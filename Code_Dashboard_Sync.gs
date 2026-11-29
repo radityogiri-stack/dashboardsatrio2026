@@ -1,45 +1,85 @@
 /**
  * ==============================================================================
- * GOOGLE APPS SCRIPT - TUNAS TOYOTA DASHBOARD AUTO-SYNC ENGINE
+ * GOOGLE APPS SCRIPT - TUNAS TOYOTA DASHBOARD AUTO-SYNC ENGINE (TWO-WAY SYNC)
  * ==============================================================================
  * Petunjuk Pemasangan:
- * 1. Buka Google Sheets Anda (yang berisi data RS AFI, Dashboard KPI, Trade In, AR).
+ * 1. Buka Google Sheets Anda (https://docs.google.com/spreadsheets/d/18xqd8Y0P6USeSdvWehKKEFa6UExCrTAvW12RaRVZTuc/)
  * 2. Klik menu: Extensions (Ekstensi) -> Apps Script.
- * 3. Hapus kode yang ada, lalu paste seluruh script ini.
- * 4. Klik tombol "Save" (ikon disket).
- * 5. Klik tombol "Deploy" (di pojok kanan atas) -> "New deployment".
+ * 3. Hapus seluruh kode lama yang ada di editor, lalu paste seluruh script ini.
+ * 4. Klik tombol "Save" (ikon disket / Ctrl+S).
+ * 5. Klik tombol "Deploy" (di pojok kanan atas) -> "New deployment" (atau "Manage deployments" -> Edit -> New version).
  * 6. Pilih type: "Web app".
- *    - Description: "Tunas Toyota Dashboard API"
- *    - Execute as: "Me"
- *    - Who has access: "Anyone" (Siapa saja, agar web dashboard bisa membaca data)
+ *    - Description: "Tunas Toyota Dashboard API v2 (Two-Way Sync)"
+ *    - Execute as: "Me" (email Anda)
+ *    - Who has access: "Anyone" (Siapa saja, agar web dashboard bisa membaca & menulis data)
  * 7. Klik "Deploy", lalu salin Web App URL (contoh: https://script.google.com/macros/s/.../exec).
- * 8. Masukkan Web App URL tersebut ke menu "Pengaturan Sync" di Web Dashboard!
+ * 8. Buka Web Dashboard (https://dashboardsatrio2026.vercel.app/) -> klik ikon Pengaturan di kanan atas -> Paste URL ke kolom "Google Apps Script Web App URL" -> Simpan!
  * ==============================================================================
  */
 
 function doGet(e) {
+  return handleRequest(e);
+}
+
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getData';
+    const params = (e && e.parameter) ? e.parameter : {};
+    const action = params.action || 'getData';
 
-    // Ping check
+    // 1. Ping Check
     if (action === 'ping') {
-      return createJsonResponse({ status: 'success', message: 'Tunas Toyota Sync Engine Active', timestamp: new Date() });
+      return createJsonResponse({
+        status: 'success',
+        message: 'Tunas Toyota Sync Engine Active (Two-Way Ready)',
+        timestamp: new Date().toISOString()
+      });
     }
 
-    // Update eNCOmpare selection directly in spreadsheet (Two-Way Sync)
+    // 2. Action: update_encompare (KOMUNIKASI 2-ARAH DARI WEB KE SPREADSHEET)
     if (action === 'update_encompare') {
-      const encSheet = ss.getSheetByName('eNCOmpare') || ss.getSheetByName('encompare');
+      const encSheet = findEncompareSheet(ss);
       if (encSheet) {
-        if (e.parameter.usage) encSheet.getRange('C2').setValue(Number(e.parameter.usage));
-        if (e.parameter.mileage) encSheet.getRange('C3').setValue(Number(e.parameter.mileage));
-        if (e.parameter.toyota) encSheet.getRange('C4').setValue(e.parameter.toyota);
-        if (e.parameter.non_toyota) encSheet.getRange('D4').setValue(e.parameter.non_toyota);
-        return createJsonResponse({ status: 'success', message: 'eNCOmpare updated in spreadsheet successfully' });
+        if (params.usage !== undefined && params.usage !== '') {
+          encSheet.getRange('C2').setValue(Number(params.usage));
+        }
+        if (params.mileage !== undefined && params.mileage !== '') {
+          encSheet.getRange('C3').setValue(Number(params.mileage));
+        }
+        if (params.toyota) {
+          encSheet.getRange('C4').setValue(String(params.toyota));
+        }
+        if (params.non_toyota) {
+          encSheet.getRange('D4').setValue(String(params.non_toyota));
+        }
+        
+        // Paksa Google Sheets segera mengkalkulasi ulang seluruh rumus (E2, E3, COE, NCO, dll)
+        SpreadsheetApp.flush();
+
+        return createJsonResponse({
+          status: 'success',
+          message: 'Parameter eNCOmpare berhasil disinkronkan ke Spreadsheet!',
+          updated: {
+            usage: params.usage,
+            mileage: params.mileage,
+            toyota: params.toyota,
+            non_toyota: params.non_toyota
+          },
+          timestamp: new Date().toISOString()
+        });
+      } else {
+        return createJsonResponse({
+          status: 'error',
+          message: 'Sheet eNCOmpare (gid 2049550297) tidak ditemukan di Spreadsheet!'
+        });
       }
     }
 
-    // Ambil data dari seluruh sheet terkait
+    // 3. Action: getData (BACA SELURUH DATA DARI SPREADSHEET KE WEB)
     const payload = {
       status: 'success',
       timestamp: new Date().toISOString(),
@@ -50,33 +90,36 @@ function doGet(e) {
     const allSheets = ss.getSheets();
     allSheets.forEach(sheet => {
       const name = sheet.getName();
-      payload.sheetsFound.push(name);
-      
-      // Ambil sheet RS AFI / Sheet1
-      if (name.toLowerCase().includes('rs afi') || name.toLowerCase() === 'sheet1') {
+      const sheetId = sheet.getSheetId();
+      payload.sheetsFound.push({ name: name, gid: sheetId });
+
+      const nLower = name.toLowerCase().trim();
+
+      // Sheet RS AFI / Sheet1
+      if (nLower.includes('rs afi') || nLower === 'sheet1') {
         payload.data.rs_afi = parseTableSheet(sheet);
       }
-      
-      // Ambil sheet Dashboard / SATRIO
-      if (name.toLowerCase().includes('satrio') || name.toLowerCase().includes('dashboard')) {
+
+      // Sheet Dashboard KPI / SATRIO
+      if (nLower.includes('satrio') || nLower.includes('dashboard achievement') || (nLower.includes('kpi') && !nLower.includes('encompare'))) {
         payload.data.dashboard_kpi = parseKpiSheet(sheet);
       }
 
-      // Ambil sheet Trade In / Prospect Monitoring
-      if (name.toLowerCase().includes('prospect') || name.toLowerCase().includes('trade in')) {
+      // Sheet Trade In / Prospect Monitoring
+      if (nLower.includes('prospect') || nLower.includes('trade in')) {
         payload.data.trade_in = parseTableSheet(sheet);
       }
 
-      // Ambil AR
-      if (name.toLowerCase().includes('ar') || ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober'].includes(name.toLowerCase())) {
+      // Sheet AR (Bulan-bulan atau tab AR)
+      if (nLower.includes('ar') || ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'].includes(nLower)) {
         if (!payload.data.ar) payload.data.ar = [];
         const arRows = parseTableSheet(sheet);
         arRows.forEach(r => { r._sheetMonth = name; });
         payload.data.ar = payload.data.ar.concat(arRows);
       }
 
-      // Ambil sheet eNCOmpare
-      if (name.toLowerCase().includes('encompare') || name.toLowerCase().includes('nco')) {
+      // Sheet eNCOmpare (berdasarkan GID 2049550297 atau nama sheet)
+      if (sheetId === 2049550297 || nLower.includes('encompare') || nLower.includes('nco')) {
         payload.data.encompare = parseKpiSheet(sheet);
       }
     });
@@ -84,8 +127,28 @@ function doGet(e) {
     return createJsonResponse(payload);
 
   } catch (err) {
-    return createJsonResponse({ status: 'error', message: err.toString() });
+    return createJsonResponse({
+      status: 'error',
+      message: err.toString(),
+      stack: err.stack
+    });
   }
+}
+
+/**
+ * Helper mencari sheet eNCOmpare berdasarkan GID 2049550297 atau nama
+ */
+function findEncompareSheet(ss) {
+  let sheet = ss.getSheetByName('eNCOmpare') || ss.getSheetByName('encompare') || ss.getSheetByName('ENCOMPARE');
+  if (!sheet) {
+    const sheets = ss.getSheets();
+    for (let i = 0; i < sheets.length; i++) {
+      if (sheets[i].getSheetId() === 2049550297 || sheets[i].getName().toLowerCase().includes('encompare') || sheets[i].getName().toLowerCase().includes('nco')) {
+        return sheets[i];
+      }
+    }
+  }
+  return sheet;
 }
 
 /**
@@ -95,7 +158,6 @@ function parseTableSheet(sheet) {
   const data = sheet.getDataRange().getValues();
   if (data.length < 2) return [];
 
-  // Cari baris header sebenarnya (biasanya baris 0, 1, atau 2)
   let headerRowIdx = 0;
   for (let i = 0; i < Math.min(data.length, 5); i++) {
     const rowStr = data[i].join(' ').toLowerCase();
@@ -132,7 +194,7 @@ function parseTableSheet(sheet) {
 }
 
 /**
- * Helper membaca tabel KPI (matrix row x month)
+ * Helper membaca tabel KPI / eNCOmpare (matrix raw row x col)
  */
 function parseKpiSheet(sheet) {
   const data = sheet.getDataRange().getValues();
@@ -141,6 +203,9 @@ function parseKpiSheet(sheet) {
   };
 }
 
+/**
+ * Output respon JSON yang ramah CORS untuk browser
+ */
 function createJsonResponse(data) {
   return ContentService.createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
