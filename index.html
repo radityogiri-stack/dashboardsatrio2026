@@ -143,7 +143,7 @@
   </style>
 
   <!-- Preloaded Data from Excel / GDrive -->
-  <script src="dataset.js?v=20261121_gmaps"></script>
+  <script src="dataset.js?v=20261202_nov"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col custom-scrollbar">
 
@@ -1537,7 +1537,7 @@
             Data Aktif: <strong id="chipActiveSpv" class="text-slate-900">SATRIYO KRESNO AJI</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold" id="chipActivePeriod">
-            September 2026
+            November 2026
           </span>
         </div>
       </div>
@@ -1672,7 +1672,7 @@
             <div>
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <i data-lucide="bar-chart-3" class="w-4 h-4 text-red-500"></i>
-                Pencapaian Volume Unit: RS AFI vs Target (Jan - Okt 2026)
+                Pencapaian Volume Unit: RS AFI vs Target (Jan - Nov 2026)
               </h3>
               <p class="text-xs text-slate-400">Warna batang otomatis mengindikasikan status pencapaian target bulanan</p>
             </div>
@@ -1831,6 +1831,7 @@
                 <th class="py-2.5 px-2 text-center">Aug</th>
                 <th class="py-2.5 px-2 text-center">Sep</th>
                 <th class="py-2.5 px-2 text-center">Oct</th>
+                <th class="py-2.5 px-2 text-center">Nov</th>
                 <th class="py-2.5 px-3 text-right bg-slate-100 text-slate-900 font-black border-l border-slate-200 min-w-[100px]">Total / YTD</th>
               </tr>
             </thead>
@@ -1972,6 +1973,7 @@
                 <th class="py-2.5 px-2 text-center">Aug</th>
                 <th class="py-2.5 px-2 text-center">Sep</th>
                 <th class="py-2.5 px-2 text-center">Oct</th>
+                <th class="py-2.5 px-2 text-center">Nov</th>
                 <th class="py-2.5 px-3 text-right bg-red-50 text-red-700 font-black border-l border-red-200">Grand Total</th>
               </tr>
             </thead>
@@ -2031,6 +2033,7 @@
             <option value="Agustus">Agustus</option>
             <option value="September">September</option>
             <option value="Oktober">Oktober</option>
+            <option value="November">November</option>
           </select>
         </div>
       </div>
@@ -2232,10 +2235,10 @@
               <i data-lucide="bar-chart-3" class="w-4 h-4 text-rose-400"></i>
               Tren Sisa Piutang (Balance Overdue per Bulan)
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Saldo tertunggak mulai muncul pada Agustus, September, dan Oktober</p>
+            <p class="text-xs text-slate-400 mt-0.5">Saldo tertunggak mulai muncul pada Agustus, September, Oktober, dan November</p>
           </div>
           <span class="text-[11px] text-slate-700 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200 font-semibold">
-            Data Sumber: Sheet Januari - Oktober 2026
+            Data Sumber: Sheet Januari - November 2026
           </span>
         </div>
         <div class="h-60">
@@ -2339,7 +2342,7 @@
               <i data-lucide="calendar" class="w-4 h-4 text-amber-400"></i>
               <span class="text-xs text-slate-400 font-medium">Bulan:</span>
               <select id="polregMonthSelect" onchange="onPolregFilterChange()" class="bg-white text-xs font-bold text-slate-900 border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:border-red-500 cursor-pointer shadow-sm">
-                <option value="ALL" class="bg-white text-slate-900" selected>Semua Bulan (Jan – Sep 2026)</option>
+                <option value="ALL" class="bg-white text-slate-900" selected>Semua Bulan (Jan – Nov 2026)</option>
                 <option value="Jan" class="bg-white text-slate-900">Januari 2026</option>
                 <option value="Feb" class="bg-white text-slate-900">Februari 2026</option>
                 <option value="Mar" class="bg-white text-slate-900">Maret 2026</option>
@@ -2349,6 +2352,8 @@
                 <option value="Jul" class="bg-white text-slate-900">Juli 2026</option>
                 <option value="Aug" class="bg-white text-slate-900">Agustus 2026</option>
                 <option value="Sep" class="bg-white text-slate-900">September 2026</option>
+                <option value="Oct" class="bg-white text-slate-900">Oktober 2026</option>
+                <option value="Nov" class="bg-white text-slate-900">November 2026</option>
               </select>
             </div>
 
@@ -2891,6 +2896,7 @@
                 <th class="py-2.5 px-2 text-center">Agu</th>
                 <th class="py-2.5 px-2 text-center">Sep</th>
                 <th class="py-2.5 px-2 text-center">Okt</th>
+                <th class="py-2.5 px-2 text-center">Nov</th>
                 <th class="py-2.5 px-3 text-right bg-blue-50/60 text-blue-900 font-black">YTM Rata2</th>
                 <th class="py-2.5 px-3 text-center">Target Status</th>
               </tr>
@@ -2983,7 +2989,7 @@
     let appData = window.PRELOADED_DASHBOARD_DATA || {};
     let currentMode = 'MONTH'; // 'MONTH', 'YTM', 'QUARTER'
     let currentSpv = 'SATRIYO KRESNO AJI'; // 'ALL', 'SATRIYO KRESNO AJI', 'YAMES'
-    let currentPeriod = 'September'; // default month
+    let currentPeriod = 'November'; // default month
     let currentYtmStart = 'January'; // default YTM start
     let syncIntervalId = null;
 
@@ -3028,12 +3034,13 @@
         const cachedStr = localStorage.getItem('tunas_live_app_data');
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
-          // Validasi ketat: data hanya di-hydrate jika strukturnya valid dan lengkap
+          // Validasi ketat: data hanya di-hydrate jika strukturnya valid, lengkap, dan memuat data November
           const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
           const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
+          const hasNovData = Boolean(cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio.November > 0);
           
-          if (!isKpiValid || !isRsValid) {
-            console.warn('Terdeteksi cache lama tidak lengkap, membersihkan cache untuk memulihkan dataset penuh...');
+          if (!isKpiValid || !isRsValid || !hasNovData) {
+            console.warn('Terdeteksi cache lama tidak lengkap / sebelum update November, memulihkan dataset terbaru...');
             localStorage.removeItem('tunas_live_app_data');
             if (window.PRELOADED_DASHBOARD_DATA) {
               appData = Object.assign({}, window.PRELOADED_DASHBOARD_DATA);
@@ -3051,7 +3058,7 @@
               appData.nco_live_data = cached.nco_live_data;
               window.encompareLiveData = cached.nco_live_data;
             }
-            if (cached.data_nps && cached.data_nps.nps_branch) appData.data_nps = cached.data_nps;
+            if (cached.data_nps && (cached.data_nps['SATRIYO KRESNO AJI'] || cached.data_nps.nps_branch)) appData.data_nps = cached.data_nps;
           }
         }
       } catch (e) {
@@ -3135,16 +3142,16 @@
     // --- PERIOD MODE SWITCHING ---
     function getActiveMonths() {
       if (currentMode === 'MONTH') {
-        return [currentPeriod || 'September'];
+        return [currentPeriod || 'November'];
       }
       if (currentMode === 'YTM') {
         const startSel = document.getElementById('filterYtmStart');
         const startMonth = startSel ? startSel.value : 'January';
-        const endMonth = currentPeriod || 'September';
+        const endMonth = currentPeriod || 'November';
         let startIdx = MONTHS.indexOf(startMonth);
         let endIdx = MONTHS.indexOf(endMonth);
         if (startIdx === -1) startIdx = 0;
-        if (endIdx === -1) endIdx = 8;
+        if (endIdx === -1) endIdx = 10;
         if (startIdx > endIdx) {
           const t = startIdx; startIdx = endIdx; endIdx = t;
         }
@@ -3155,9 +3162,9 @@
         if (currentPeriod === 'Q2') return ['April', 'May', 'June'];
         if (currentPeriod === 'Q3') return ['July', 'August', 'September'];
         if (currentPeriod === 'Q4') return ['October', 'November', 'December'];
-        return ['July', 'August', 'September'];
+        return ['October', 'November', 'December'];
       }
-      return ['September'];
+      return ['November'];
     }
 
     function setPeriodMode(mode) {
@@ -3194,8 +3201,8 @@
         if (selectStart) selectStart.style.display = 'none';
         if (sep) sep.style.display = 'none';
 
-        const targetMonth = currentPeriod || 'September';
-        MONTHS_DISPLAY.slice(0, 10).forEach(m => {
+        const targetMonth = currentPeriod || 'November';
+        MONTHS_DISPLAY.slice(0, 11).forEach(m => {
           const opt = document.createElement('option');
           opt.value = m.en;
           opt.textContent = `${m.id} 2026`;
@@ -3210,7 +3217,7 @@
         if (selectStart) {
           selectStart.style.display = 'inline-block';
           const targetStart = currentYtmStart || 'January';
-          MONTHS_DISPLAY.slice(0, 10).forEach(m => {
+          MONTHS_DISPLAY.slice(0, 11).forEach(m => {
             const opt = document.createElement('option');
             opt.value = m.en;
             opt.textContent = `Dari: ${m.id} 2026`;
@@ -3223,8 +3230,8 @@
         }
         if (sep) sep.style.display = 'inline-block';
 
-        const targetEnd = currentPeriod || 'September';
-        MONTHS_DISPLAY.slice(0, 10).forEach(m => {
+        const targetEnd = currentPeriod || 'November';
+        MONTHS_DISPLAY.slice(0, 11).forEach(m => {
           const opt = document.createElement('option');
           opt.value = m.en;
           opt.textContent = `Sampai: ${m.id} 2026`;
@@ -3239,7 +3246,7 @@
         if (selectStart) selectStart.style.display = 'none';
         if (sep) sep.style.display = 'none';
 
-        const targetQ = currentPeriod || 'Q3';
+        const targetQ = currentPeriod || 'Q4';
         QUARTERS.forEach((q, idx) => {
           const desc = ['Januari – Maret', 'April – Juni', 'Juli – September', 'Oktober – Desember'][idx];
           const opt = document.createElement('option');
@@ -3393,12 +3400,12 @@
       const kpiCabang = appData.dashboard_kpi?.kpi_cabang || {};
       const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
 
-      const labels = MONTHS_SHORT.slice(0, 10);
+      const labels = MONTHS_SHORT.slice(0, 11);
       const actuals = [];
       const targets = [];
       const momRates = [];
 
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 11; i++) {
         const m = MONTHS[i];
         const act = isSatrio ? (kpiSatrio.rs_afi_satrio?.[m] || 0) : (kpiCabang.rs_afi_bekasi?.[m] || 0);
         const tgt = isSatrio ? (kpiSatrio.target_satrio?.[m] || 0) : (kpiCabang.target_bekasi?.[m] || 0);
@@ -3583,7 +3590,7 @@
     // --- 2. PAYMENT & LEASING CHARTS ---
     function renderPaymentAchievementCharts(isSatrio) {
       const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
-      const labels = MONTHS_SHORT.slice(0, 10);
+      const labels = MONTHS_SHORT.slice(0, 11);
 
       const cashVals = labels.map((_, i) => isSatrio ? (kpiSatrio.cash_satrio?.[MONTHS[i]] || 0) : Math.round((kpiSatrio.cash_satrio?.[MONTHS[i]] || 0) * 2.2));
       const creditVals = labels.map((_, i) => isSatrio ? (kpiSatrio.credit_satrio?.[MONTHS[i]] || 0) : Math.round((kpiSatrio.credit_satrio?.[MONTHS[i]] || 0) * 2.2));
@@ -3863,7 +3870,7 @@
     function renderFinancialAchievementCharts(isSatrio) {
       const finCabang = appData.dashboard_kpi?.financial_cabang || {};
       const finSatrio = appData.dashboard_kpi?.financial_satrio || {};
-      const labels = MONTHS_SHORT.slice(0, 10);
+      const labels = MONTHS_SHORT.slice(0, 11);
 
       const revTarget = labels.map((_, i) => (isSatrio ? (finSatrio.rev_target?.[MONTHS[i]] || 0) : (finCabang.rev_target?.[MONTHS[i]] || 0)) / 1000000000);
       const revActual = labels.map((_, i) => (isSatrio ? (finSatrio.rev_actual?.[MONTHS[i]] || 0) : (finCabang.rev_actual?.[MONTHS[i]] || 0)) / 1000000000);
@@ -4084,7 +4091,7 @@
       const finCabang = appData.dashboard_kpi?.financial_cabang || {};
       const finSatrio = appData.dashboard_kpi?.financial_satrio || {};
 
-      const months = MONTHS.slice(0, 10);
+      const months = MONTHS.slice(0, 11);
 
       // Data extraction arrays
       const tgtUnit = months.map(m => isSatrio ? (kpiSatrio.target_satrio?.[m] || 0) : (kpiCabang.target_bekasi?.[m] || 0));
@@ -4128,7 +4135,7 @@
         if (isHeader) {
           return `
             <tr class="bg-slate-100 text-slate-900 font-black border-y border-slate-200">
-              <td colspan="12" class="py-2.5 px-3 tracking-wide text-xs uppercase font-black text-slate-900">${label}</td>
+              <td colspan="13" class="py-2.5 px-3 tracking-wide text-xs uppercase font-black text-slate-900">${label}</td>
             </tr>
           `;
         }
@@ -4487,7 +4494,7 @@
       const tbody = document.getElementById('vehicleMatrixBody');
       if (tbody) {
         if (sortedRows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="12" class="py-4 text-center text-slate-500 text-xs">Tidak ada data tipe kendaraan ditemukan.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="13" class="py-4 text-center text-slate-500 text-xs">Tidak ada data tipe kendaraan ditemukan.</td></tr>`;
         } else {
           tbody.innerHTML = sortedRows.map(([name, mData]) => `
             <tr class="hover:bg-slate-50/70 transition">
@@ -4502,6 +4509,7 @@
               <td class="py-2 px-2 text-center ${mData.August > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.August || '-'}</td>
               <td class="py-2 px-2 text-center ${mData.September > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.September || '-'}</td>
               <td class="py-2 px-2 text-center ${mData.October > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.October || '-'}</td>
+              <td class="py-2 px-2 text-center ${mData.November > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.November || '-'}</td>
               <td class="py-2 px-3 text-right font-black text-red-700 bg-red-50 border-l border-red-200">${mData.total}</td>
             </tr>
           `).join('');
@@ -4982,7 +4990,8 @@
     function renderARBalanceChart(records) {
       const monthlyBalance = {
         'Januari': 0, 'Februari': 0, 'Maret': 0, 'April': 0, 'Mei': 0,
-        'Juni': 0, 'Juli': 0, 'Agustus': 0, 'September': 0, 'Oktober': 0
+        'Juni': 0, 'Juli': 0, 'Agustus': 0, 'September': 0, 'Oktober': 0,
+        'November': 0
       };
 
       records.forEach(r => {
@@ -6338,6 +6347,43 @@
       });
     }
 
+    // Helper derive TYPE GRP from Model & Type when TYPE GRP column is empty (e.g. November rows)
+    function deriveRsTypeGrp(model, typeStr, rawTypeGrp) {
+      const existing = String(rawTypeGrp || '').trim();
+      if (existing && existing.toLowerCase() !== 'lainnya' && existing !== '-' && existing !== '#n/a') {
+        return existing;
+      }
+      const m = String(model || '').trim().toUpperCase();
+      const t = String(typeStr || '').trim().toUpperCase();
+      if (m.includes('CALYA')) return 'Calya';
+      if (m.includes('AVANZA')) return 'All New Avanza';
+      if (m.includes('VELOZ')) return (m.includes('HYBRID') || t.includes('HV') || t.includes('HYBRID')) ? 'Veloz (Hybrid)' : 'All New Veloz';
+      if (m.includes('ZENIX')) return (m.includes('HYBRID') || t.includes('HV') || t.includes('HYBRID')) ? 'Innova Zenix (Hybrid)' : 'Innova Zenix (Gasoline)';
+      if (m.includes('INNOVA')) return 'Innova';
+      if (m.includes('FORTUNER')) return 'Fortuner';
+      if (m.includes('RAIZE')) return 'Raize';
+      if (m.includes('RUSH')) return 'Rush';
+      if (m.includes('AGYA')) return 'Agya';
+      if (m.includes('YARIS CROSS')) return (m.includes('HYBRID') || t.includes('HV') || t.includes('HYBRID')) ? 'Yaris Cross (Hybrid)' : 'Yaris Cross';
+      if (m.includes('YARIS')) return 'Yaris';
+      if (m.includes('VELLFIRE')) return 'Vellfire';
+      if (m.includes('ALPHARD')) return 'Alphard';
+      if (m.includes('HILUX')) {
+        if (m.includes('RANGGA') || t.includes('RANGGA')) return 'Hilux Rangga';
+        if (m.includes('S-CAB') || t.includes('SINGLE CABIN')) return 'Hilux S-Cab';
+        return 'Hilux D-Cab';
+      }
+      if (m.includes('HIACE')) return 'Hi Ace';
+      if (m.includes('LANDCRUISER') || m.includes('LC300')) return 'LC300';
+      if (m.includes('BZ4X')) return 'bz4x';
+      if (m.includes('VOXY')) return 'Voxy';
+      if (m.includes('COROLLA CROSS')) return 'Corolla Cross';
+      if (m.includes('CAMRY')) return 'Camry';
+      if (m.includes('VIOS')) return 'Vios';
+      if (m.includes('GR86') || m.includes('FT86')) return 'FT86';
+      return model ? String(model).trim() : 'Lainnya';
+    }
+
     // Helper parse GViz table to RS AFI records
     function parseGvizToRsAfi(table) {
       const cols = table.cols.map(c => c.label || c.id);
@@ -6363,9 +6409,9 @@
           }
         });
 
-        const bShort = String(item['Bulan'] || '').substring(0, 3);
-        const mFull = monthMap[bShort] || 'September';
-        const qVal = quarterMap[mFull] || 'Q3';
+        const bShort = String(item['Bulan'] || '').trim().substring(0, 3);
+        const mFull = monthMap[bShort] || 'November';
+        const qVal = quarterMap[mFull] || 'Q4';
 
         const smRaw = String(item['Salesman'] || item['Payment Code'] || '').trim();
         const smUpper = smRaw.toUpperCase();
@@ -6389,7 +6435,7 @@
           spvFinal = 'YAMES';
         } else if (rawSpv) {
           spvFinal = String(item['SPV']).trim();
-        } else if (mFull === 'October') {
+        } else if (mFull === 'October' || mFull === 'November') {
           if (satrioSalesmenOct.some(s => smUpper.includes(s))) {
             spvFinal = 'SATRIYO KRESNO AJI';
           } else if (yamesSalesmenOct.some(s => smUpper.includes(s))) {
@@ -6397,13 +6443,17 @@
           }
         }
 
+        const modelStr = String(item['Model'] || '');
+        const typeStr = String(item['Type'] || '');
+        const typeGrpResolved = deriveRsTypeGrp(modelStr, typeStr, item['TYPE GRP']);
+
         records.push({
           spk: String(item['SPK No'] || ''),
           spv: spvFinal,
           salesman: smRaw || 'Non-Sales',
-          model: String(item['Model'] || ''),
-          type: String(item['Type'] || ''),
-          type_grp: String(item['TYPE GRP'] || 'Lainnya'),
+          model: modelStr,
+          type: typeStr,
+          type_grp: typeGrpResolved,
           qty: parseInt(item['Qty']) || 1,
           month: mFull,
           quarter: qVal
@@ -6490,7 +6540,7 @@
       return kpi;
     }
 
-    // Helper parse GViz table to Market Share & Polreg 2026 Summary
+    // Helper parse GViz table to Market Share & Polreg 2026 Summary (All Months + Powertrain Breakdown)
     function parseGvizToPolreg(table) {
       if (!table || !table.rows || table.rows.length === 0) return null;
 
@@ -6515,29 +6565,43 @@
         'Rawa Lumbu': { lat: -6.2722, lng: 107.0000, desc: 'Bojong Rawalumbu, Pengasinan, Sepanjang Jaya' }
       };
 
-      const kecTotals = {};
-      const kecBrands = {};
-      const kecGroups = {};
-      const kecSegments = {};
-      const kecSegGroups = {};
-      const kecGrpBrand = {};
-      const brandTotals = {};
-      const brandModels = {};
+      const buckets = {};
+      const getBucket = (key) => {
+        if (!buckets[key]) {
+          const kecTotals = {}, kecBrands = {}, kecGroups = {}, kecSegments = {}, kecSegGroups = {}, kecGrpBrand = {};
+          KECAMATAN_KOTA_BEKASI.forEach(k => {
+            kecTotals[k] = 0; kecBrands[k] = {}; kecGroups[k] = {}; kecSegments[k] = {}; kecSegGroups[k] = {}; kecGrpBrand[k] = {};
+          });
+          buckets[key] = {
+            kecTotals, kecBrands, kecGroups, kecSegments, kecSegGroups, kecGrpBrand,
+            brandTotals: {}, brandModels: {}, totalMarketBekasi: 0
+          };
+        }
+        return buckets[key];
+      };
 
-      KECAMATAN_KOTA_BEKASI.forEach(k => {
-        kecTotals[k] = 0;
-        kecBrands[k] = {};
-        kecGroups[k] = {};
-        kecSegments[k] = {};
-        kecSegGroups[k] = {};
-        kecGrpBrand[k] = {};
-      });
+      const addRecordToBucket = (b, matchedKec, brand, segment, group, qtyVal) => {
+        b.kecTotals[matchedKec] += qtyVal;
+        b.kecBrands[matchedKec][brand] = (b.kecBrands[matchedKec][brand] || 0) + qtyVal;
+        b.kecGroups[matchedKec][group] = (b.kecGroups[matchedKec][group] || 0) + qtyVal;
+        b.kecSegments[matchedKec][segment] = (b.kecSegments[matchedKec][segment] || 0) + qtyVal;
 
-      let totalMarketBekasi = 0;
+        if (!b.kecSegGroups[matchedKec][segment]) b.kecSegGroups[matchedKec][segment] = {};
+        b.kecSegGroups[matchedKec][segment][group] = (b.kecSegGroups[matchedKec][segment][group] || 0) + qtyVal;
+        b.kecGrpBrand[matchedKec][group] = brand;
+
+        b.totalMarketBekasi += qtyVal;
+        b.brandTotals[brand] = (b.brandTotals[brand] || 0) + qtyVal;
+        if (!b.brandModels[brand]) b.brandModels[brand] = {};
+        b.brandModels[brand][group] = (b.brandModels[brand][group] || 0) + qtyVal;
+      };
+
+      const cellStr = (cell) => cell ? String(cell.v !== null && cell.v !== undefined ? cell.v : (cell.f || '')).trim() : '';
+      const hasExtendedCols = table.cols && table.cols.length >= 8;
 
       table.rows.forEach(row => {
         if (!row || !row.c) return;
-        const rawKec = row.c[0] ? String(row.c[0].v !== null && row.c[0].v !== undefined ? row.c[0].v : (row.c[0].f || '')).trim() : '';
+        const rawKec = cellStr(row.c[0]);
         let matchedKec = null;
         for (let j = 0; j < KECAMATAN_KOTA_BEKASI.length; j++) {
           const k = KECAMATAN_KOTA_BEKASI[j];
@@ -6548,110 +6612,128 @@
         }
         if (!matchedKec) return;
 
-        const brand = row.c[1] ? String(row.c[1].v !== null && row.c[1].v !== undefined ? row.c[1].v : (row.c[1].f || '')).trim() || 'Unknown' : 'Unknown';
-        const segment = row.c[2] ? String(row.c[2].v !== null && row.c[2].v !== undefined ? row.c[2].v : (row.c[2].f || '')).trim() || 'Unknown' : 'Unknown';
-        const group = row.c[3] ? String(row.c[3].v !== null && row.c[3].v !== undefined ? row.c[3].v : (row.c[3].f || '')).trim() || 'Unknown' : 'Unknown';
+        const brand = cellStr(row.c[1]) || 'Unknown';
+        const segment = cellStr(row.c[2]) || 'Unknown';
+        const group = cellStr(row.c[3]) || 'Unknown';
+
+        let mShort = 'ALL';
+        let isBev = false;
+        let isHev = false;
+        let qtyIdx = 4;
+
+        if (hasExtendedCols) {
+          mShort = cellStr(row.c[4]).substring(0, 3) || 'ALL';
+          const evRaw = cellStr(row.c[5]).toUpperCase();
+          const hevRaw = cellStr(row.c[6]).toUpperCase();
+          isBev = evRaw.includes('BEV') || evRaw === 'B' || evRaw === 'EV';
+          isHev = hevRaw.includes('HEV') || hevRaw === 'H' || hevRaw.includes('HYBRID');
+          qtyIdx = 7;
+        }
+
         let qtyVal = 1;
-        if (row.c[4]) {
-          const rawQ = row.c[4].v !== null && row.c[4].v !== undefined ? row.c[4].v : row.c[4].f;
+        if (row.c[qtyIdx]) {
+          const rawQ = row.c[qtyIdx].v !== null && row.c[qtyIdx].v !== undefined ? row.c[qtyIdx].v : row.c[qtyIdx].f;
           qtyVal = Number(rawQ);
           if (isNaN(qtyVal) || qtyVal <= 0) qtyVal = 1;
         }
 
-        kecTotals[matchedKec] += qtyVal;
-        kecBrands[matchedKec][brand] = (kecBrands[matchedKec][brand] || 0) + qtyVal;
-        kecGroups[matchedKec][group] = (kecGroups[matchedKec][group] || 0) + qtyVal;
-        kecSegments[matchedKec][segment] = (kecSegments[matchedKec][segment] || 0) + qtyVal;
+        addRecordToBucket(getBucket('ALL_ALL'), matchedKec, brand, segment, group, qtyVal);
+        if (isBev || isHev) addRecordToBucket(getBucket('ALL_EV_HEV'), matchedKec, brand, segment, group, qtyVal);
+        if (isBev) addRecordToBucket(getBucket('ALL_BEV'), matchedKec, brand, segment, group, qtyVal);
+        if (isHev) addRecordToBucket(getBucket('ALL_HEV'), matchedKec, brand, segment, group, qtyVal);
 
-        if (!kecSegGroups[matchedKec][segment]) kecSegGroups[matchedKec][segment] = {};
-        kecSegGroups[matchedKec][segment][group] = (kecSegGroups[matchedKec][segment][group] || 0) + qtyVal;
-        kecGrpBrand[matchedKec][group] = brand;
-
-        totalMarketBekasi += qtyVal;
-        brandTotals[brand] = (brandTotals[brand] || 0) + qtyVal;
-        if (!brandModels[brand]) brandModels[brand] = {};
-        brandModels[brand][group] = (brandModels[brand][group] || 0) + qtyVal;
+        if (mShort && mShort !== 'ALL') {
+          addRecordToBucket(getBucket(`${mShort}_ALL`), matchedKec, brand, segment, group, qtyVal);
+          if (isBev || isHev) addRecordToBucket(getBucket(`${mShort}_EV_HEV`), matchedKec, brand, segment, group, qtyVal);
+          if (isBev) addRecordToBucket(getBucket(`${mShort}_BEV`), matchedKec, brand, segment, group, qtyVal);
+          if (isHev) addRecordToBucket(getBucket(`${mShort}_HEV`), matchedKec, brand, segment, group, qtyVal);
+        }
       });
 
-      if (totalMarketBekasi === 0) return null;
+      const allBucket = buckets['ALL_ALL'];
+      if (!allBucket || allBucket.totalMarketBekasi === 0) return null;
 
-      // Top 10 Brands
-      const sortedBrands = Object.keys(brandTotals).map(b => [b, brandTotals[b]]).sort((a,b) => b[1] - a[1]).slice(0, 10);
-      const top10Brands = sortedBrands.map((item, idx) => {
-        const bName = item[0];
-        const bQty = item[1];
-        const mShare = totalMarketBekasi > 0 ? (bQty / totalMarketBekasi * 100) : 0;
-        const sortedModels = Object.keys(brandModels[bName] || {}).map(m => [m, brandModels[bName][m]]).sort((a,b) => b[1] - a[1]).slice(0, 3);
-        return {
-          rank: idx + 1,
-          brand: bName,
-          qty: bQty,
-          market_share: Number(mShare.toFixed(1)),
-          top_models: sortedModels.map(sm => sm[0])
-        };
-      });
-
-      // Rank Kecamatan
-      const sortedKecs = KECAMATAN_KOTA_BEKASI.slice().sort((a,b) => kecTotals[b] - kecTotals[a]);
-      const kecRanks = {};
-      sortedKecs.forEach((k, idx) => { kecRanks[k] = idx + 1; });
-
-      const kecData = {};
-      KECAMATAN_KOTA_BEKASI.forEach(k => {
-        const kQty = kecTotals[k];
-        const rank = kecRanks[k];
-        const tier = rank <= 3 ? 1 : (rank <= 6 ? 2 : (rank <= 9 ? 3 : 4));
-
-        const sB = Object.keys(kecBrands[k]).map(b => [b, kecBrands[k][b]]).sort((a,b) => b[1] - a[1]);
-        const sG = Object.keys(kecGroups[k]).map(g => [g, kecGroups[k][g]]).sort((a,b) => b[1] - a[1]);
-        const sS = Object.keys(kecSegments[k]).map(s => [s, kecSegments[k][s]]).sort((a,b) => b[1] - a[1]);
-
-        const topSegments = sS.slice(0, 10).map(item => {
-          const segName = item[0];
-          const segQty = item[1];
-          const segPct = kQty > 0 ? Number((segQty / kQty * 100).toFixed(1)) : 0;
-          const sortedSegModels = Object.keys(kecSegGroups[k][segName] || {}).map(g => [g, kecSegGroups[k][segName][g]]).sort((a,b) => b[1] - a[1]);
-          const topSegGroups = sortedSegModels.slice(0, 8).map(sm => ({
-            group: sm[0],
-            brand: kecGrpBrand[k][sm[0]] || '',
-            qty: sm[1],
-            pct: segQty > 0 ? Number((sm[1] / segQty * 100).toFixed(1)) : 0
-          }));
+      const finalizeBucket = (b) => {
+        const sortedBrands = Object.keys(b.brandTotals).map(br => [br, b.brandTotals[br]]).sort((a,b2) => b2[1] - a[1]).slice(0, 10);
+        const top10Brands = sortedBrands.map((item, idx) => {
+          const bName = item[0];
+          const bQty = item[1];
+          const mShare = b.totalMarketBekasi > 0 ? (bQty / b.totalMarketBekasi * 100) : 0;
+          const sortedModels = Object.keys(b.brandModels[bName] || {}).map(m => [m, b.brandModels[bName][m]]).sort((a,b2) => b2[1] - a[1]).slice(0, 3);
           return {
-            segment: segName,
-            qty: segQty,
-            pct: segPct,
-            top_groups: topSegGroups
+            rank: idx + 1,
+            brand: bName,
+            qty: bQty,
+            market_share: Number(mShare.toFixed(1)),
+            top_models: sortedModels.map(sm => sm[0])
           };
         });
 
-        const topGroups = sG.slice(0, 10).map(item => ({
-          group: item[0],
-          brand: kecGrpBrand[k][item[0]] || '',
-          qty: item[1],
-          pct: kQty > 0 ? Number((item[1] / kQty * 100).toFixed(1)) : 0
-        }));
+        const sortedKecs = KECAMATAN_KOTA_BEKASI.slice().sort((a,b2) => b.kecTotals[b2] - b.kecTotals[a]);
+        const kecRanks = {};
+        sortedKecs.forEach((k, idx) => { kecRanks[k] = idx + 1; });
 
-        kecData[k] = {
-          qty: kQty,
-          rank: rank,
-          tier: tier,
-          is_bekasi_city: true,
-          coords: KEC_COORDS[k] || { lat: -6.24, lng: 106.99, desc: '' },
-          top_brands: sB.slice(0, 8).map(x => ({ brand: x[0], qty: x[1], pct: kQty > 0 ? Number((x[1]/kQty*100).toFixed(1)) : 0 })),
-          top_segments: topSegments,
-          top_groups: topGroups
-        };
-      });
+        const kecData = {};
+        KECAMATAN_KOTA_BEKASI.forEach(k => {
+          const kQty = b.kecTotals[k];
+          const rank = kecRanks[k];
+          const tier = rank <= 3 ? 1 : (rank <= 6 ? 2 : (rank <= 9 ? 3 : 4));
 
-      return {
-        'ALL_ALL': {
-          total_market_bekasi: totalMarketBekasi,
-          total_market_all: totalMarketBekasi * 5,
+          const sB = Object.keys(b.kecBrands[k]).map(br => [br, b.kecBrands[k][br]]).sort((a,b2) => b2[1] - a[1]);
+          const sG = Object.keys(b.kecGroups[k]).map(g => [g, b.kecGroups[k][g]]).sort((a,b2) => b2[1] - a[1]);
+          const sS = Object.keys(b.kecSegments[k]).map(s => [s, b.kecSegments[k][s]]).sort((a,b2) => b2[1] - a[1]);
+
+          const topSegments = sS.slice(0, 10).map(item => {
+            const segName = item[0];
+            const segQty = item[1];
+            const segPct = kQty > 0 ? Number((segQty / kQty * 100).toFixed(1)) : 0;
+            const sortedSegModels = Object.keys(b.kecSegGroups[k][segName] || {}).map(g => [g, b.kecSegGroups[k][segName][g]]).sort((a,b2) => b2[1] - a[1]);
+            const topSegGroups = sortedSegModels.slice(0, 8).map(sm => ({
+              group: sm[0],
+              brand: b.kecGrpBrand[k][sm[0]] || '',
+              qty: sm[1],
+              pct: segQty > 0 ? Number((sm[1] / segQty * 100).toFixed(1)) : 0
+            }));
+            return {
+              segment: segName,
+              qty: segQty,
+              pct: segPct,
+              top_groups: topSegGroups
+            };
+          });
+
+          const topGroups = sG.slice(0, 10).map(item => ({
+            group: item[0],
+            brand: b.kecGrpBrand[k][item[0]] || '',
+            qty: item[1],
+            pct: kQty > 0 ? Number((item[1] / kQty * 100).toFixed(1)) : 0
+          }));
+
+          kecData[k] = {
+            qty: kQty,
+            rank: rank,
+            tier: tier,
+            is_bekasi_city: true,
+            coords: KEC_COORDS[k] || { lat: -6.24, lng: 106.99, desc: '' },
+            top_brands: sB.slice(0, 8).map(x => ({ brand: x[0], qty: x[1], pct: kQty > 0 ? Number((x[1]/kQty*100).toFixed(1)) : 0 })),
+            top_segments: topSegments,
+            top_groups: topGroups
+          };
+        });
+
+        return {
+          total_market_bekasi: b.totalMarketBekasi,
+          total_market_all: b.totalMarketBekasi * 5,
           top10_brands: top10Brands,
           kecamatan_data: kecData
-        }
+        };
       };
+
+      const result = {};
+      Object.keys(buckets).forEach(key => {
+        result[key] = finalizeBucket(buckets[key]);
+      });
+      return result;
     }
 
     // Helper parse GViz table to Trade In records
@@ -7461,7 +7543,7 @@
       const colMap = {};
       cols.forEach((name, idx) => { if (name) colMap[name] = idx; });
 
-      const getVal = (row, exactName, pattern) => {
+      const getVal = (row, exactName, pattern, preferRaw = false) => {
         let idx = colMap[exactName.toLowerCase()];
         if (idx === undefined && pattern) {
           idx = cols.findIndex(c => c.includes(pattern.toLowerCase()));
@@ -7469,7 +7551,29 @@
         if (idx === undefined || idx === -1) return null;
         const cell = row.c && row.c[idx];
         if (!cell) return null;
-        return cell.f !== undefined && cell.f !== null ? cell.f : cell.v;
+        if (preferRaw && cell.v !== undefined && cell.v !== null) return cell.v;
+        return (cell.v !== undefined && cell.v !== null && typeof cell.v === 'number')
+          ? cell.v
+          : (cell.f !== undefined && cell.f !== null ? cell.f : cell.v);
+      };
+
+      const normalizeTradeInMonth = (rawM) => {
+        const m = String(rawM || '').trim().toLowerCase();
+        const map = {
+          'januari': 'Januari', 'jan': 'Januari',
+          'februari': 'Februari', 'feb': 'Februari',
+          'maret': 'Maret', 'mar': 'Maret',
+          'april': 'April', 'apr': 'April',
+          'mei': 'Mei', 'may': 'Mei',
+          'juni': 'Juni', 'jun': 'Juni',
+          'juli': 'Juli', 'jul': 'Juli',
+          'agustus': 'Agustus', 'agu': 'Agustus', 'aug': 'Agustus',
+          'september': 'September', 'sep': 'September',
+          'oktober': 'Oktober', 'okt': 'Oktober', 'oct': 'Oktober',
+          'november': 'November', 'nov': 'November',
+          'desember': 'Desember', 'des': 'Desember', 'dec': 'Desember'
+        };
+        return map[m] || String(rawM || '').trim();
       };
 
       const parseCleanNum = val => {
@@ -7487,17 +7591,18 @@
         const mobilBaru = getVal(row, 'Mobil baru yang dibeli', 'mobil baru');
         if (!sales && !mobilBaru) return;
 
-        const mIndo = String(getVal(row, 'Bulan', 'bulan') || '').trim();
+        const mIndo = normalizeTradeInMonth(getVal(row, 'Bulan', 'bulan'));
         const brand = String(getVal(row, 'Merek', 'merek') || '').trim();
         const model = String(getVal(row, 'Model ', 'model') || '').trim();
-        const year = String(getVal(row, 'Tahun', 'tahun') || '').replace('.0', '').trim();
+        const rawYear = getVal(row, 'Tahun', 'tahun', true);
+        const year = (typeof rawYear === 'number') ? String(Math.round(rawYear)) : String(rawYear || '').replace(/\./g, '').trim();
         const plate = String(getVal(row, 'Plat Nomor', 'plat') || '').trim();
         const appraisalStr = String(getVal(row, 'Appraisal\n(Sudah/Belum)', 'appraisal') || '').trim();
         const dealStr = String(getVal(row, 'Deal/ Tidak', 'deal') || '').trim();
         const doStr = String(getVal(row, 'DO/ Tidak', 'do') || '').trim();
-        const penawaranVal = parseCleanNum(getVal(row, ' Harga Penawaran', 'penawaran'));
-        const permintaanVal = parseCleanNum(getVal(row, ' Harga Permintaan', 'permintaan'));
-        const dealVal = parseCleanNum(getVal(row, ' Harga Deal', 'harga deal'));
+        const penawaranVal = parseCleanNum(getVal(row, ' Harga Penawaran', 'penawaran', true));
+        const permintaanVal = parseCleanNum(getVal(row, ' Harga Permintaan', 'permintaan', true));
+        const dealVal = parseCleanNum(getVal(row, ' Harga Deal', 'harga deal', true));
         const soldTo = String(getVal(row, 'Terjual ke ', 'terjual ke') || '').trim();
         const reason = String(getVal(row, 'Reason jika tidak deal', 'reason') || '').trim();
 
@@ -7544,7 +7649,7 @@
       const colMap = {};
       cols.forEach((name, idx) => { if (name) colMap[name.toLowerCase()] = idx; });
 
-      const getVal = (row, exactName, fallbackPattern) => {
+      const getVal = (row, exactName, fallbackPattern, preferRaw = false) => {
         let idx = colMap[exactName.toLowerCase()];
         if (idx === undefined && fallbackPattern) {
           idx = cols.findIndex(c => c.toLowerCase().includes(fallbackPattern.toLowerCase()));
@@ -7552,7 +7657,8 @@
         if (idx === undefined || idx === -1) return null;
         const cell = row.c && row.c[idx];
         if (!cell) return null;
-        return cell.f !== undefined && cell.f !== null ? cell.f : cell.v;
+        if (preferRaw && cell.v !== undefined && cell.v !== null) return cell.v;
+        return (typeof cell.v === 'number') ? cell.v : (cell.f !== undefined && cell.f !== null ? cell.f : cell.v);
       };
 
       const monthNamesIndo = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -7561,7 +7667,7 @@
       const parseNum = val => {
         if (val === null || val === undefined || val === '') return 0;
         if (typeof val === 'number') return val;
-        const clean = String(val).replace(/[^0-9.-]/g, '');
+        const clean = String(val).replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9.-]/g, '');
         const n = parseFloat(clean);
         return isNaN(n) ? 0 : n;
       };
@@ -8101,12 +8207,12 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       "SATRIYO KRESNO AJI": {
         "January": 100, "February": 100, "March": 100, "April": 100, "May": 100,
         "June": 97, "July": 100, "August": 100, "September": 100, "October": 100,
-        "November": null, "December": null, "Total": 100
+        "November": 100, "December": null, "Total": 100
       },
       "YAMES REIMOND": {
         "January": 100, "February": 100, "March": 100, "April": 100, "May": 100,
         "June": 100, "July": 100, "August": 100, "September": 100, "October": 100,
-        "November": null, "December": null, "Total": 100
+        "November": 100, "December": null, "Total": 100
       }
     };
 
@@ -8214,7 +8320,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       const npsData = getNpsDataset();
       const satrio = npsData["SATRIYO KRESNO AJI"] || {};
       const yames = npsData["YAMES REIMOND"] || {};
-      const months = MONTHS.slice(0, 10); // Jan - Oct
+      const months = MONTHS.slice(0, 11); // Jan - Oct
 
       // Active status info
       const spvTitle = (currentSpv === 'ALL') ? 'Semua SPV (Cabang Bekasi)' : (currentSpv === 'YAMES' ? 'Yames Reimond' : currentSpv);
@@ -8597,7 +8703,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
       // 2. Direct Live Google Sheets GViz via JSONP (No CORS, Zero Config, Semua Tab Terbaca Realtime)
       try {
-        const polregQuery = encodeURIComponent("SELECT J, A, D, C, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C");
+        const polregQuery = encodeURIComponent("SELECT J, A, D, C, M, E, F, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C, M, E, F");
         const [dashTable, rsTable, tradeInTable, arTable, encTable, ccTable, npsTable, polregTable] = await Promise.all([
           fetchGvizJsonp('Dashboard Achievement').catch(err => { console.warn('Sync Dash err:', err); return null; }),
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),

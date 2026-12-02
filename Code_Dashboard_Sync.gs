@@ -220,7 +220,7 @@ function extractPolregSummary(ss, polregSheet, forceRefresh) {
   const header = data[0].map(h => String(h).trim().toUpperCase());
   const colMerk = header.indexOf('MERK');
   const colGrp = header.indexOf('TIPE GROUP');
-  const colSeg = header.indexOf('SEGMEN');
+  const colSeg = header.indexOf('SEGMENT') >= 0 ? header.indexOf('SEGMENT') : header.indexOf('SEGMEN');
   const colEv = header.indexOf('EV VEHICLE');
   const colHev = header.indexOf('HEV VEHICLE');
   const colKec = header.indexOf('KECAMATAN');
@@ -443,28 +443,76 @@ function extractEncompareData(sheet) {
 }
 
 /**
- * Ekstraksi KPI Dashboard
+ * Ekstraksi KPI Dashboard & Financial lengkap (KPI Cabang, KPI Satrio, Financial Cabang, Financial Satrio)
  */
 function extractKpiData(sheet) {
   const data = sheet.getDataRange().getValues();
   if (!data || data.length < 5) return null;
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const res = { kpi_cabang: {}, kpi_satrio: {} };
-  
-  data.forEach(row => {
-    const title = String(row[0] || '').trim();
-    if (!title) return;
-    const vals = {};
+  const kpi = {
+    kpi_cabang: {},
+    kpi_satrio: {},
+    financial_cabang: {},
+    financial_satrio: {}
+  };
+
+  let currentSection = 'kpi_cabang';
+
+  for (let rIdx = 1; rIdx < data.length; rIdx++) {
+    const row = data[rIdx];
+    const c0 = String(row[0] || '').trim().toLowerCase();
+    const c1 = String(row[1] || '').trim().toLowerCase();
+
+    if (c0.indexOf('kpi cabang') !== -1) currentSection = 'kpi_cabang';
+    else if (c0.indexOf('kpi satrio') !== -1) currentSection = 'kpi_satrio';
+    else if (c0.indexOf('financial cabang') !== -1) currentSection = 'financial_cabang';
+    else if (c0.indexOf('financial satrio') !== -1) currentSection = 'financial_satrio';
+
+    if (!c1) continue;
+
+    const mDict = {};
     months.forEach((m, idx) => {
-      const v = row[idx + 1];
-      vals[m] = typeof v === 'number' ? v : 0;
+      const raw = row[idx + 2];
+      let val = 0.0;
+      if (typeof raw === 'number') {
+        val = raw;
+      } else if (typeof raw === 'string' && raw.trim() !== '') {
+        const cleaned = raw.trim().replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9.-]/g, '');
+        val = parseFloat(cleaned) || 0.0;
+      }
+      mDict[m] = val;
     });
-    if (title.includes('Target Bekasi')) res.kpi_cabang.target_bekasi = vals;
-    else if (title.includes('RS AFI Bekasi')) res.kpi_cabang.rs_afi_bekasi = vals;
-    else if (title.includes('Target Satrio')) res.kpi_satrio.target_satrio = vals;
-    else if (title.includes('RS AFI Satrio')) res.kpi_satrio.rs_afi_satrio = vals;
-  });
-  return res;
+
+    if (currentSection === 'kpi_cabang') {
+      if (c1.indexOf('target') !== -1) kpi.kpi_cabang.target_bekasi = mDict;
+      else if (c1.indexOf('rs afi') !== -1) kpi.kpi_cabang.rs_afi_bekasi = mDict;
+      else if (c1.indexOf('ach') !== -1) kpi.kpi_cabang.ach_bekasi = mDict;
+    } else if (currentSection === 'kpi_satrio') {
+      if (c1.indexOf('target') !== -1) kpi.kpi_satrio.target_satrio = mDict;
+      else if (c1.indexOf('rs afi') !== -1) kpi.kpi_satrio.rs_afi_satrio = mDict;
+      else if (c1.indexOf('ach') !== -1) kpi.kpi_satrio.ach_satrio = mDict;
+      else if (c1.indexOf('cash satrio') !== -1) kpi.kpi_satrio.cash_satrio = mDict;
+      else if (c1.indexOf('credit satrio') !== -1) kpi.kpi_satrio.credit_satrio = mDict;
+      else if (c1.indexOf('tvc') !== -1 && (c1.indexOf('unit') !== -1 || c1.indexOf('comp') === -1)) kpi.kpi_satrio.tvc_unit = mDict;
+      else if (c1.indexOf('mtf') !== -1 && (c1.indexOf('unit') !== -1 || c1.indexOf('comp') === -1)) kpi.kpi_satrio.mtf_unit = mDict;
+      else if (c1.indexOf('others') !== -1 && (c1.indexOf('unit') !== -1 || c1.indexOf('comp') === -1)) kpi.kpi_satrio.others_unit = mDict;
+    } else if (currentSection === 'financial_cabang') {
+      if (c1.indexOf('revenue') !== -1 && c1.indexOf('target') !== -1) kpi.financial_cabang.rev_target = mDict;
+      else if (c1.indexOf('revenue') !== -1 && c1.indexOf('actual') !== -1) kpi.financial_cabang.rev_actual = mDict;
+      else if (c1.indexOf('gp') !== -1 && c1.indexOf('target') !== -1) kpi.financial_cabang.gp_target = mDict;
+      else if (c1.indexOf('gp') !== -1 && c1.indexOf('actual') !== -1) kpi.financial_cabang.gp_actual = mDict;
+      else if (c1.indexOf('opex') !== -1 && c1.indexOf('target') !== -1) kpi.financial_cabang.opex_target = mDict;
+      else if (c1.indexOf('opex') !== -1 && c1.indexOf('actual') !== -1) kpi.financial_cabang.opex_actual = mDict;
+      else if (c1.indexOf('pbt') !== -1 && c1.indexOf('target') !== -1) kpi.financial_cabang.pbt_target = mDict;
+      else if (c1.indexOf('pbt') !== -1 && c1.indexOf('actual') !== -1) kpi.financial_cabang.pbt_actual = mDict;
+    } else if (currentSection === 'financial_satrio') {
+      if (c1.indexOf('revenue') !== -1 && c1.indexOf('target') !== -1) kpi.financial_satrio.rev_target = mDict;
+      else if (c1.indexOf('revenue') !== -1 && c1.indexOf('actual') !== -1) kpi.financial_satrio.rev_actual = mDict;
+      else if (c1.indexOf('gp') !== -1 && c1.indexOf('target') !== -1) kpi.financial_satrio.gp_target = mDict;
+      else if (c1.indexOf('gp') !== -1 && c1.indexOf('actual') !== -1) kpi.financial_satrio.gp_actual = mDict;
+    }
+  }
+  return kpi;
 }
 
 /**
@@ -494,6 +542,42 @@ function extractNpsData(sheet) {
   return npsObj;
 }
 
+function deriveRsTypeGrp(model, typeStr, rawTypeGrp) {
+  const existing = String(rawTypeGrp || '').trim();
+  if (existing && existing.toLowerCase() !== 'lainnya' && existing !== '-' && existing !== '#n/a') {
+    return existing;
+  }
+  const m = String(model || '').trim().toUpperCase();
+  const t = String(typeStr || '').trim().toUpperCase();
+  if (m.indexOf('CALYA') !== -1) return 'Calya';
+  if (m.indexOf('AVANZA') !== -1) return 'All New Avanza';
+  if (m.indexOf('VELOZ') !== -1) return (m.indexOf('HYBRID') !== -1 || t.indexOf('HV') !== -1 || t.indexOf('HYBRID') !== -1) ? 'Veloz (Hybrid)' : 'All New Veloz';
+  if (m.indexOf('ZENIX') !== -1) return (m.indexOf('HYBRID') !== -1 || t.indexOf('HV') !== -1 || t.indexOf('HYBRID') !== -1) ? 'Innova Zenix (Hybrid)' : 'Innova Zenix (Gasoline)';
+  if (m.indexOf('INNOVA') !== -1) return 'Innova';
+  if (m.indexOf('FORTUNER') !== -1) return 'Fortuner';
+  if (m.indexOf('RAIZE') !== -1) return 'Raize';
+  if (m.indexOf('RUSH') !== -1) return 'Rush';
+  if (m.indexOf('AGYA') !== -1) return 'Agya';
+  if (m.indexOf('YARIS CROSS') !== -1) return (m.indexOf('HYBRID') !== -1 || t.indexOf('HV') !== -1 || t.indexOf('HYBRID') !== -1) ? 'Yaris Cross (Hybrid)' : 'Yaris Cross';
+  if (m.indexOf('YARIS') !== -1) return 'Yaris';
+  if (m.indexOf('VELLFIRE') !== -1) return 'Vellfire';
+  if (m.indexOf('ALPHARD') !== -1) return 'Alphard';
+  if (m.indexOf('HILUX') !== -1) {
+    if (m.indexOf('RANGGA') !== -1 || t.indexOf('RANGGA') !== -1) return 'Hilux Rangga';
+    if (m.indexOf('S-CAB') !== -1 || t.indexOf('SINGLE CABIN') !== -1) return 'Hilux S-Cab';
+    return 'Hilux D-Cab';
+  }
+  if (m.indexOf('HIACE') !== -1) return 'Hi Ace';
+  if (m.indexOf('LANDCRUISER') !== -1 || m.indexOf('LC300') !== -1) return 'LC300';
+  if (m.indexOf('BZ4X') !== -1) return 'bz4x';
+  if (m.indexOf('VOXY') !== -1) return 'Voxy';
+  if (m.indexOf('COROLLA CROSS') !== -1) return 'Corolla Cross';
+  if (m.indexOf('CAMRY') !== -1) return 'Camry';
+  if (m.indexOf('VIOS') !== -1) return 'Vios';
+  if (m.indexOf('GR86') !== -1 || m.indexOf('FT86') !== -1) return 'FT86';
+  return model ? String(model).trim() : 'Lainnya';
+}
+
 /**
  * Ekstraksi Data RS AFI dari sheet 'RS Bekasi'
  */
@@ -501,14 +585,15 @@ function extractRsAfiData(sheet) {
   const data = sheet.getDataRange().getValues();
   if (!data || data.length < 2) return null;
   const header = data[0].map(h => String(h).trim().toLowerCase());
-  const colSpk = header.findIndex(h => h.includes('spk'));
+  const colSpk = header.findIndex(h => h.indexOf('spk no') !== -1 || h === 'spk');
   const colSpv = header.findIndex(h => h === 'spv');
-  const colSales = header.findIndex(h => h.includes('salesman') || h.includes('sales'));
+  const colSales = header.findIndex(h => h.indexOf('salesman') !== -1);
+  const colPay = header.findIndex(h => h.indexOf('payment code') !== -1);
   const colModel = header.findIndex(h => h === 'model');
   const colType = header.findIndex(h => h === 'type' || h === 'tipe');
-  const colGrp = header.findIndex(h => h.includes('grp') || h.includes('group'));
+  const colGrp = header.findIndex(h => h.indexOf('grp') !== -1 || h.indexOf('group') !== -1);
   const colQty = header.findIndex(h => h === 'qty' || h === 'jumlah');
-  const colBulan = header.findIndex(h => h.includes('bulan'));
+  const colBulan = header.findIndex(h => h.indexOf('bulan') !== -1);
 
   const monthMap = {
     'jan': 'January', 'feb': 'February', 'mar': 'March',
@@ -523,26 +608,50 @@ function extractRsAfiData(sheet) {
     'October': 'Q4', 'November': 'Q4', 'December': 'Q4'
   };
 
+  const satrioSalesmen = [
+    'ALEX IWANI', 'RHISNA EKA KURNIAWATY', 'RIKI', 'DESVIANA', 'DEFIE',
+    'RAFNIE ARIZTIANI', 'RATRIE FERIANIE', 'DASUKI ADNAN', 'ADITYO FIRMANSYAH',
+    'SUHENDRO IRWANSYAH', 'WACHYUDIN', 'SHERLY MUHARI', 'WIDO PRASETYO',
+    'FRANS MUHAMMAD SYAHRIAL'
+  ];
+  const yamesSalesmen = [
+    'LUKAS MICHAEL', 'MALVIN OSMOND', 'EDHY SUHARDIMAN HERMAWAN',
+    'LINGGA IMAN DAYA WAHYU WIJAYA', 'LINGGA IMAN DAYA', 'YAYAN KURNIAWAN',
+    'ASIH FITRIANA', 'AGENG PRAMONO', 'MUADAM', 'ARIF HIDAYAT', 'ARI UTOMO'
+  ];
+
   const records = [];
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
     const spk = colSpk >= 0 ? String(row[colSpk] || '') : '';
     const rawBulan = colBulan >= 0 ? String(row[colBulan] || '').trim().toLowerCase().substring(0, 3) : '';
-    const mFull = monthMap[rawBulan] || 'September';
-    const qVal = quarterMap[mFull] || 'Q3';
+    const mFull = monthMap[rawBulan] || 'November';
+    const qVal = quarterMap[mFull] || 'Q4';
+
+    const smRaw = String((colSales >= 0 ? row[colSales] : '') || (colPay >= 0 ? row[colPay] : '') || '').trim();
+    const smUpper = smRaw.toUpperCase();
+
     const rawSpv = colSpv >= 0 ? String(row[colSpv] || '').trim().toUpperCase() : '';
     let spvFinal = 'LAINNYA';
-    if (rawSpv.includes('SATRIYO') || rawSpv.includes('SATRIO')) spvFinal = 'SATRIYO KRESNO AJI';
-    else if (rawSpv.includes('YAMES')) spvFinal = 'YAMES';
+    if (rawSpv.indexOf('SATRIYO') !== -1 || rawSpv.indexOf('SATRIO') !== -1) spvFinal = 'SATRIYO KRESNO AJI';
+    else if (rawSpv.indexOf('YAMES') !== -1) spvFinal = 'YAMES';
     else if (rawSpv) spvFinal = rawSpv;
+    else if (mFull === 'October' || mFull === 'November') {
+      if (satrioSalesmen.some(s => smUpper.indexOf(s) !== -1)) spvFinal = 'SATRIYO KRESNO AJI';
+      else if (yamesSalesmen.some(s => smUpper.indexOf(s) !== -1)) spvFinal = 'YAMES';
+    }
+
+    const modelStr = colModel >= 0 ? String(row[colModel] || '') : '';
+    const typeStr = colType >= 0 ? String(row[colType] || '') : '';
+    const typeGrp = deriveRsTypeGrp(modelStr, typeStr, colGrp >= 0 ? row[colGrp] : '');
 
     records.push({
       spk: spk,
       spv: spvFinal,
-      salesman: colSales >= 0 ? String(row[colSales] || 'Non-Sales').trim() : 'Non-Sales',
-      model: colModel >= 0 ? String(row[colModel] || '') : '',
-      type: colType >= 0 ? String(row[colType] || '') : '',
-      type_grp: colGrp >= 0 ? String(row[colGrp] || 'Lainnya') : 'Lainnya',
+      salesman: smRaw || 'Non-Sales',
+      model: modelStr,
+      type: typeStr,
+      type_grp: typeGrp,
       qty: colQty >= 0 ? (Number(row[colQty]) || 1) : 1,
       month: mFull,
       quarter: qVal
@@ -560,18 +669,36 @@ function extractTradeInData(sheet) {
   const header = data[0].map(h => String(h).trim().toLowerCase());
   const colSales = header.findIndex(h => h === 'sales');
   const colSpv = header.findIndex(h => h === 'spv');
-  const colNewCar = header.findIndex(h => h.includes('mobil baru'));
-  const colBrand = header.findIndex(h => h.includes('merek') || h.includes('brand'));
+  const colNewCar = header.findIndex(h => h.indexOf('mobil baru') !== -1);
+  const colBrand = header.findIndex(h => h.indexOf('merek') !== -1 || h.indexOf('brand') !== -1);
   const colModel = header.findIndex(h => h === 'model');
-  const colYear = header.findIndex(h => h.includes('tahun'));
-  const colPlate = header.findIndex(h => h.includes('plat'));
-  const colAppraisal = header.findIndex(h => h.includes('appraisal'));
-  const colDeal = header.findIndex(h => h.includes('deal/'));
-  const colDo = header.findIndex(h => h.includes('do/'));
-  const colPenawaran = header.findIndex(h => h.includes('penawaran'));
-  const colPermintaan = header.findIndex(h => h.includes('permintaan'));
-  const colHargaDeal = header.findIndex(h => h.includes('harga deal'));
-  const colBulan = header.findIndex(h => h.includes('bulan'));
+  const colVarian = header.findIndex(h => h.indexOf('varian') !== -1);
+  const colTrans = header.findIndex(h => h.indexOf('transmisi') !== -1);
+  const colFuel = header.findIndex(h => h.indexOf('bahan bakar') !== -1);
+  const colYear = header.findIndex(h => h.indexOf('tahun') !== -1);
+  const colPlate = header.findIndex(h => h.indexOf('plat') !== -1);
+  const colAppraisal = header.findIndex(h => h.indexOf('appraisal') !== -1);
+  const colDeal = header.findIndex(h => h.indexOf('deal/') !== -1);
+  const colDo = header.findIndex(h => h.indexOf('do/') !== -1);
+  const colPenawaran = header.findIndex(h => h.indexOf('penawaran') !== -1);
+  const colPermintaan = header.findIndex(h => h.indexOf('permintaan') !== -1);
+  const colHargaDeal = header.findIndex(h => h.indexOf('harga deal') !== -1);
+  const colSoldTo = header.findIndex(h => h.indexOf('terjual ke') !== -1);
+  const colReason = header.findIndex(h => h.indexOf('reason') !== -1);
+  const colBulan = header.findIndex(h => h.indexOf('bulan') !== -1);
+
+  const normalizeMonth = (rawM) => {
+    const m = String(rawM || '').trim().toLowerCase();
+    const map = {
+      'januari': 'Januari', 'jan': 'Januari', 'februari': 'Februari', 'feb': 'Februari',
+      'maret': 'Maret', 'mar': 'Maret', 'april': 'April', 'apr': 'April',
+      'mei': 'Mei', 'may': 'Mei', 'juni': 'Juni', 'jun': 'Juni',
+      'juli': 'Juli', 'jul': 'Juli', 'agustus': 'Agustus', 'agu': 'Agustus', 'aug': 'Agustus',
+      'september': 'September', 'sep': 'September', 'oktober': 'Oktober', 'okt': 'Oktober', 'oct': 'Oktober',
+      'november': 'November', 'nov': 'November', 'desember': 'Desember', 'des': 'Desember', 'dec': 'Desember'
+    };
+    return map[m] || String(rawM || '').trim();
+  };
 
   const records = [];
   for (let i = 1; i < data.length; i++) {
@@ -580,16 +707,20 @@ function extractTradeInData(sheet) {
     const newCar = colNewCar >= 0 ? String(row[colNewCar] || '').trim() : '';
     if (!sales && !newCar) continue;
 
+    const mIndo = colBulan >= 0 ? normalizeMonth(row[colBulan]) : '';
     const brand = colBrand >= 0 ? String(row[colBrand] || 'Lainnya').trim() : 'Lainnya';
     const model = colModel >= 0 ? String(row[colModel] || '').trim() : '';
-    const year = colYear >= 0 ? String(row[colYear] || '').replace('.0', '').trim() : '';
+    const rawYear = colYear >= 0 ? row[colYear] : '';
+    const year = typeof rawYear === 'number' ? String(Math.round(rawYear)) : String(rawYear || '').replace(/\./g, '').trim();
     const appraisalStr = colAppraisal >= 0 ? String(row[colAppraisal] || '').trim() : '';
     const dealStr = colDeal >= 0 ? String(row[colDeal] || '').trim() : '';
+    const soldTo = colSoldTo >= 0 ? String(row[colSoldTo] || '').trim() : '';
+    const reason = colReason >= 0 ? String(row[colReason] || '').trim() : '';
 
     records.push({
       no: i,
-      month: colBulan >= 0 ? String(row[colBulan] || '').trim() : '',
-      bulan: colBulan >= 0 ? String(row[colBulan] || '').trim() : '',
+      month: mIndo,
+      bulan: mIndo,
       sales: sales,
       spv: colSpv >= 0 ? String(row[colSpv] || '').trim() : '',
       new_car: newCar,
@@ -598,18 +729,24 @@ function extractTradeInData(sheet) {
       merek: brand,
       old_model: model,
       model: model,
+      variant: colVarian >= 0 ? String(row[colVarian] || '').trim() : '',
+      transmission: colTrans >= 0 ? String(row[colTrans] || '').trim() : '',
+      fuel: colFuel >= 0 ? String(row[colFuel] || '').trim() : '',
       year: year,
       tahun: year,
       plate: colPlate >= 0 ? String(row[colPlate] || '').trim() : '',
       plat: colPlate >= 0 ? String(row[colPlate] || '').trim() : '',
       appraisal: appraisalStr,
-      is_appraisal: appraisalStr.toUpperCase().includes('APPRAISAL'),
+      is_appraisal: appraisalStr.toUpperCase().indexOf('APPRAISAL') !== -1,
       permintaan: colPermintaan >= 0 ? (Number(row[colPermintaan]) || 0) : 0,
       penawaran: colPenawaran >= 0 ? (Number(row[colPenawaran]) || 0) : 0,
       deal: dealStr,
       is_deal: dealStr.toLowerCase() === 'deal',
       do: colDo >= 0 ? String(row[colDo] || '').trim() : '',
-      harga_deal: colHargaDeal >= 0 ? (Number(row[colHargaDeal]) || 0) : 0
+      harga_deal: colHargaDeal >= 0 ? (Number(row[colHargaDeal]) || 0) : 0,
+      sold_to: soldTo,
+      terjual_ke: soldTo,
+      reason: reason
     });
   }
   return records;
