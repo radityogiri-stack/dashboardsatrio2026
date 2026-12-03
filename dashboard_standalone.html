@@ -2086,7 +2086,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
             <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-black uppercase tracking-wider shadow-sm">
               Fokus Utama SPV
             </span>
-            <h3 class="text-base font-black text-slate-900">Pencapaian Service 1st (Tanggung Jawab Supervisor)</h3>
+            <h3 class="text-base font-black text-slate-900">Pencapaian Service 1st</h3>
           </div>
           <span id="srSvc1ScopeLabel" class="text-xs font-bold text-slate-700 bg-white px-3 py-1 rounded-lg border border-slate-200">
             Menampilkan semua data
@@ -2169,7 +2169,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
                 <i data-lucide="calendar-range" class="w-5 h-5 text-red-600"></i>
-                Service Retention Berdasarkan Bulan &amp; Tahun (CAI Sudah Service ÷ Potency)
+                Service Retention Berdasarkan Bulan &amp; Tahun
               </h3>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
                 Rumus: % Retention = CAI ÷ Potency
@@ -2230,7 +2230,6 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
                   <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider">Grafik Retention Per Bulan (CAI ÷ Potency)</h4>
                   <p id="srMonthlyScopeSubtitle" class="text-[10px] text-slate-600">Sebaran bulanan Jan–Des</p>
                 </div>
-                <span id="srMonthlyTotalRatioPill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">0 / 0 (0%)</span>
               </div>
               <div class="h-56">
                 <canvas id="chartSrMonthlyRetention"></canvas>
@@ -3189,7 +3188,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Bekasi Utara:</strong> <span class="text-blue-700 font-black uppercase">Suhendro</span></span>
               <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Mustika Jaya:</strong> <span class="text-blue-700 font-black uppercase">Dasuki</span></span>
-              <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Rawa Lumbu:</strong> <span class="text-blue-700 font-black uppercase">Wido</span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Bekasi Selatan:</strong> <span class="text-blue-700 font-black uppercase">Wido</span></span>
               <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Medan Satria:</strong> <span class="text-blue-700 font-black uppercase">Bayu</span></span>
               <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Bekasi Timur:</strong> <span class="text-blue-700 font-black uppercase">Adityo</span></span>
               <span class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-slate-800 shadow-2xs hover:border-blue-400 hover:shadow-xs transition flex items-center gap-1.5"><strong class="text-slate-900 font-black">Bekasi Barat:</strong> <span class="text-blue-700 font-black uppercase">Dicky</span></span>
@@ -5314,9 +5313,103 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
               borderColor: '#FFFFFF'
             }]
           },
+          plugins: [{
+            id: 'tradeInBrandsLabels',
+            afterDatasetsDraw(chart) {
+              const { ctx } = chart;
+              const meta = chart.getDatasetMeta(0);
+              const dataset = chart.data.datasets[0];
+              if (!meta || !meta.data || !dataset || !dataset.data) return;
+              const total = dataset.data.reduce((a, b) => a + b, 0);
+              if (total <= 0) return;
+              ctx.save();
+
+              const leftOutside = [];
+              const rightOutside = [];
+
+              meta.data.forEach((arc, i) => {
+                const val = dataset.data[i] || 0;
+                if (val <= 0 || arc.hidden) return;
+                const pctNum = (val / total) * 100;
+                const pctText = pctNum.toFixed(1) + '%';
+                const midAngle = (arc.startAngle + arc.endAngle) / 2;
+                const span = Math.abs(arc.endAngle - arc.startAngle);
+                const { x: cx, y: cy, outerRadius: rOut } = arc;
+
+                if (span >= 0.44 && rOut > 38) {
+                  const rPos = rOut * (span > 2.2 ? 0.56 : 0.68);
+                  const tx = cx + Math.cos(midAngle) * rPos;
+                  const ty = cy + Math.sin(midAngle) * rPos;
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.font = 'bold 12px Inter, sans-serif';
+                  ctx.fillText(val.toLocaleString('id-ID'), tx, ty - 6);
+                  ctx.font = 'bold 10px Inter, sans-serif';
+                  ctx.fillText(pctText, tx, ty + 7);
+                } else {
+                  const cosA = Math.cos(midAngle);
+                  const sinA = Math.sin(midAngle);
+                  const item = {
+                    val, pctText,
+                    px1: cx + cosA * (rOut + 2),
+                    py1: cy + sinA * (rOut + 2),
+                    px2: cx + cosA * (rOut + 11),
+                    py2: cy + sinA * (rOut + 11),
+                    labelY: cy + sinA * (rOut + 11),
+                    isRight: cosA >= 0
+                  };
+                  if (item.isRight) rightOutside.push(item);
+                  else leftOutside.push(item);
+                }
+              });
+
+              const layoutSideLabels = (items, isRight) => {
+                if (!items.length) return;
+                items.sort((a, b) => a.labelY - b.labelY);
+                const minGap = 14;
+                for (let i = 1; i < items.length; i++) {
+                  if (items[i].labelY - items[i - 1].labelY < minGap) {
+                    items[i].labelY = items[i - 1].labelY + minGap;
+                  }
+                }
+                const bottomLimit = chart.chartArea.bottom - 4;
+                if (items[items.length - 1].labelY > bottomLimit) {
+                  const overflow = items[items.length - 1].labelY - bottomLimit;
+                  items[items.length - 1].labelY -= overflow;
+                  for (let i = items.length - 2; i >= 0; i--) {
+                    if (items[i + 1].labelY - items[i].labelY < minGap) {
+                      items[i].labelY = items[i + 1].labelY - minGap;
+                    }
+                  }
+                }
+                items.forEach(it => {
+                  const lx = it.px2 + (isRight ? 6 : -6);
+                  ctx.strokeStyle = '#64748B';
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(it.px1, it.py1);
+                  ctx.lineTo(it.px2, it.labelY);
+                  ctx.lineTo(lx, it.labelY);
+                  ctx.stroke();
+
+                  ctx.fillStyle = '#0F172A';
+                  ctx.font = 'bold 10px Inter, sans-serif';
+                  ctx.textAlign = isRight ? 'left' : 'right';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText(`${it.val.toLocaleString('id-ID')} (${it.pctText})`, lx + (isRight ? 3 : -3), it.labelY);
+                });
+              };
+
+              layoutSideLabels(leftOutside, false);
+              layoutSideLabels(rightOutside, true);
+              ctx.restore();
+            }
+          }],
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 20, bottom: 18, left: 48, right: 8 } },
             plugins: {
               legend: {
                 position: 'right',
@@ -5372,9 +5465,29 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
               borderRadius: 6
             }]
           },
+          plugins: [{
+            id: 'tradeInStatusLabels',
+            afterDatasetsDraw(chart) {
+              const { ctx } = chart;
+              const meta = chart.getDatasetMeta(0);
+              const dataset = chart.data.datasets[0];
+              if (!meta || !meta.data || !dataset || !dataset.data) return;
+              ctx.save();
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.font = 'bold 11.5px Inter, sans-serif';
+              meta.data.forEach((bar, i) => {
+                const val = dataset.data[i] || 0;
+                ctx.fillStyle = '#0F172A';
+                ctx.fillText(`${val.toLocaleString('id-ID')} Unit`, bar.x, bar.y - 6);
+              });
+              ctx.restore();
+            }
+          }],
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
             plugins: {
               legend: { display: false },
               tooltip: {
@@ -5387,7 +5500,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
             },
             scales: {
               x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 11 } } },
-              y: { grid: { color: '#E2E8F0' }, ticks: { color: '#94A3B8', precision: 0 } }
+              y: { grid: { color: '#E2E8F0' }, grace: '18%', ticks: { color: '#94A3B8', precision: 0 } }
             }
           }
         });
@@ -5996,10 +6109,6 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
 
         const moTotAllCai = moTotTtb + moTotOut;
         const moTotRet = moTotPot > 0 ? (moTotAllCai / moTotPot) * 100 : 0;
-        const totPillEl = document.getElementById('srMonthlyTotalRatioPill');
-        if (totPillEl) {
-          totPillEl.textContent = `CAI ${moTotAllCai.toLocaleString('id-ID')} ÷ Potency ${moTotPot.toLocaleString('id-ID')} = ${moTotRet.toFixed(1)}%`;
-        }
 
         moTbody.innerHTML = moRowsHtml + `
           <tr class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300 sticky bottom-0">
@@ -7141,11 +7250,11 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
     const KEC_PIC_SALES = {
       'Bekasi Utara': 'Suhendro',
       'Mustika Jaya': 'Dasuki',
-      'Rawa Lumbu': 'Wido',
+      'Bekasi Selatan': 'Wido',
       'Medan Satria': 'Bayu',
       'Bekasi Timur': 'Adityo',
       'Bekasi Barat': 'Dicky',
-      'Bekasi Selatan': '-',
+      'Rawa Lumbu': '-',
       'Pondok Gede': '-',
       'Jatiasih': '-',
       'Jatisampurna': '-',
