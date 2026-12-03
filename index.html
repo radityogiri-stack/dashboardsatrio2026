@@ -1636,11 +1636,11 @@
         </div>
       </div>
 
-      <!-- SCORECARDS ROW (5 CARDS: TABEL SKOR NPS + 4 KPI KINERJA) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <!-- SCORECARDS ROW (4 KPI KINERJA FIT FULL-WIDTH) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <!-- Card 0: Tabel Skor NPS (Net Promoter Score) - Diletakkan di sebelah kiri Pencapaian RS AFI -->
-        <div class="glass-card rounded-2xl p-4 relative overflow-hidden group border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-emerald-300 transition">
+        <!-- Card 0: Tabel Skor NPS (Net Promoter Score) -->
+        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-emerald-300 transition">
           <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-emerald-600/10 rounded-full blur-xl group-hover:bg-emerald-600/20 transition"></div>
           
           <div>
@@ -1678,17 +1678,19 @@
         </div>
 
         <!-- Card 1: RS AFI vs Target Unit -->
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group flex flex-col justify-between">
           <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-red-600/10 rounded-full blur-xl group-hover:bg-red-600/20 transition"></div>
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span class="font-medium">Pencapaian RS AFI</span>
-            <div class="p-2 rounded-lg bg-red-500/10 text-red-400">
-              <i data-lucide="car" class="w-4 h-4"></i>
+          <div>
+            <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
+              <span class="font-medium">Pencapaian RS AFI</span>
+              <div class="p-2 rounded-lg bg-red-500/10 text-red-400">
+                <i data-lucide="car" class="w-4 h-4"></i>
+              </div>
             </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span id="scActualUnit" class="text-3xl font-black text-slate-950">0</span>
-            <span class="text-xs text-slate-400 font-semibold">UNIT</span>
+            <div class="flex items-baseline gap-2">
+              <span id="scActualUnit" class="text-3xl font-black text-slate-950">0</span>
+              <span class="text-xs text-slate-400 font-semibold">UNIT</span>
+            </div>
           </div>
           <div class="mt-3 flex items-center justify-between text-xs pt-3 border-t border-slate-200">
             <span class="text-slate-500 font-medium">Target: <strong id="scTargetUnit" class="text-slate-900 font-bold">0</strong> Unit</span>
@@ -1698,37 +1700,20 @@
           </div>
         </div>
 
-        <!-- Card 2: MoM Growth -->
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group">
-          <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-blue-600/10 rounded-full blur-xl group-hover:bg-blue-600/20 transition"></div>
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span class="font-medium">Pertumbuhan Bulanan (MoM)</span>
-            <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
-              <i data-lucide="activity" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span id="scMomGrowth" class="text-3xl font-extrabold text-emerald-400">+0.0%</span>
-            <span id="scMomArrow" class="text-xs font-bold text-emerald-400">▲</span>
-          </div>
-          <div class="mt-3 flex items-center justify-between text-xs pt-3 border-t border-slate-200">
-            <span class="text-slate-400">Bulan Sebelumnya:</span>
-            <span id="scPrevUnit" class="font-bold text-slate-900">0 Unit</span>
-          </div>
-        </div>
-
-        <!-- Card 3: Cash vs Credit & Leasing -->
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+        <!-- Card 2: Cash vs Credit & Leasing -->
+        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group flex flex-col justify-between">
           <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-600/10 rounded-full blur-xl group-hover:bg-amber-600/20 transition"></div>
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span class="font-medium">Porsi Kredit & Leasing</span>
-            <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-              <i data-lucide="percent" class="w-4 h-4"></i>
+          <div>
+            <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
+              <span class="font-medium">Porsi Kredit & Leasing</span>
+              <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                <i data-lucide="percent" class="w-4 h-4"></i>
+              </div>
             </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span id="scCreditRatio" class="text-3xl font-extrabold text-amber-400">0%</span>
-            <span class="text-xs text-slate-400">KREDIT</span>
+            <div class="flex items-baseline gap-2">
+              <span id="scCreditRatio" class="text-3xl font-extrabold text-amber-400">0%</span>
+              <span class="text-xs text-slate-400">KREDIT</span>
+            </div>
           </div>
           <div class="mt-3 flex items-center justify-between text-xs pt-3 border-t border-slate-200">
             <span class="text-slate-500 font-medium">Cash: <strong id="scCashUnit" class="text-slate-900 font-bold">0</strong> Unit</span>
@@ -1736,18 +1721,20 @@
           </div>
         </div>
 
-        <!-- Card 4: Kinerja Finansial (Revenue & GP) -->
-        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+        <!-- Card 3: Kinerja Finansial (Revenue & GP) -->
+        <div class="glass-card rounded-2xl p-5 relative overflow-hidden group flex flex-col justify-between">
           <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-purple-600/10 rounded-full blur-xl group-hover:bg-purple-600/20 transition"></div>
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span class="font-medium">Total Revenue Aktual</span>
-            <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
+          <div>
+            <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
+              <span class="font-medium">Total Revenue Aktual</span>
+              <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </div>
             </div>
-          </div>
-          <div class="flex items-baseline gap-1">
-            <span class="text-sm font-bold text-slate-500">Rp</span>
-            <span id="scRevenue" class="text-2xl font-black text-slate-950">0 M</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-sm font-bold text-slate-500">Rp</span>
+              <span id="scRevenue" class="text-2xl font-black text-slate-950">0 M</span>
+            </div>
           </div>
           <div class="mt-3 flex items-center justify-between text-xs pt-3 border-t border-slate-200">
             <span class="text-slate-500 font-medium">GP: <strong id="scGrossProfit" class="text-emerald-600 font-bold">Rp 0 M</strong></span>
@@ -1757,95 +1744,96 @@
 
       </div>
 
-      <!-- SECTION 2: CHARTS ROW 1 (RS AFI UNIT VS TARGET & MOM GROWTH) -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Chart 1: Unit Target vs Actual (2 Cols) -->
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="bar-chart-3" class="w-4 h-4 text-red-500"></i>
-                Pencapaian Volume Unit: RS AFI vs Target (Jan - Nov 2026)
-              </h3>
-              <p class="text-xs text-slate-400">Warna batang otomatis mengindikasikan status pencapaian target bulanan</p>
-            </div>
-            <!-- Legend Indicators -->
-            <div class="flex items-center gap-2 text-[11px] flex-wrap">
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Tercapai (≥100%)
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20 font-semibold">
-                <span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> Di Bawah Target (&lt;100%)
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold">
-                <span class="w-3 border-b-2 border-dashed border-amber-400"></span> Garis Target
-              </span>
-            </div>
-          </div>
-          <div class="h-80 w-full pt-2">
-            <canvas id="chartTrendTargetActual"></canvas>
-          </div>
-        </div>
-
-        <!-- Chart 2: MoM Growth Rate (1 Col) -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+      <!-- SECTION 2: CHART ROW 1 (RS AFI UNIT VS TARGET FULL WIDTH FIT) -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
-                Laju Pertumbuhan MoM (%)
-              </h3>
-              <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">MoM %</span>
-            </div>
-            <p class="text-xs text-slate-400 mb-3">Tren akselerasi atau perlambatan penjualan antar bulan</p>
-            <div class="h-56 w-full">
-              <canvas id="chartMomGrowth"></canvas>
-            </div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-red-500"></i>
+              Pencapaian Volume Unit: RS AFI vs Target (Jan - Nov 2026)
+            </h3>
+            <p class="text-xs text-slate-500">Warna batang otomatis mengindikasikan status pencapaian target bulanan</p>
           </div>
-          <div class="mt-3 pt-3 border-t border-slate-200 text-xs space-y-2">
-            <div class="flex justify-between items-center text-slate-300">
-              <span class="text-slate-400">Bulan Penjualan Tertinggi:</span>
-              <span id="statPeakMonth" class="font-bold text-slate-900">April (66 Unit)</span>
-            </div>
-            <div class="flex justify-between items-center text-slate-300">
-              <span class="text-slate-400">Rata-rata Pencapaian:</span>
-              <span id="statAvgAch" class="font-extrabold text-emerald-400">146.4% Ach Rata-rata</span>
-            </div>
+          <!-- Legend Indicators -->
+          <div class="flex items-center gap-2 text-[11px] flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Tercapai (≥100%)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-500/10 text-red-600 border border-red-500/20 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> Di Bawah Target (&lt;100%)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 border border-amber-500/20 font-semibold">
+              <span class="w-3 border-b-2 border-dashed border-amber-400"></span> Garis Target
+            </span>
           </div>
         </div>
-
+        <div class="h-80 w-full pt-2">
+          <canvas id="chartTrendTargetActual"></canvas>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-medium">Bulan Penjualan Tertinggi:</span>
+            <span id="statPeakMonth" class="font-bold text-slate-900 px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200">April (66 Unit)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-medium">Rata-rata Pencapaian YTD:</span>
+            <span id="statAvgAch" class="font-extrabold text-emerald-700 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200">146.4% Ach Rata-rata</span>
+          </div>
+        </div>
       </div>
 
-      <!-- SECTION 3: METODE PEMBAYARAN & LEASING SHARE (2 COLUMNS) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- SECTION 3: METODE PEMBAYARAN & LEASING SHARE (2 COLUMNS FIT) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         
         <!-- Chart 3: Cash vs Credit Breakdown -->
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="credit-card" class="w-4 h-4 text-blue-400"></i>
-              Komposisi Metode Pembayaran: Cash vs Kredit
-            </h3>
-            <span class="text-xs text-slate-400 font-medium">Satuan Unit</span>
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="credit-card" class="w-4 h-4 text-blue-500"></i>
+                Komposisi Metode Pembayaran: Cash vs Kredit
+              </h3>
+              <span class="text-xs text-slate-500 font-semibold">Satuan Unit</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">Distribusi transaksi unit tunai (Cash) dibandingkan fasilitas kredit pembiayaan per bulan</p>
           </div>
-          <p class="text-xs text-slate-400 mb-3">Distribusi transaksi unit tunai (Cash) dibandingkan fasilitas kredit pembiayaan per bulan</p>
-          <div class="h-64 w-full">
+          <div class="h-72 w-full">
             <canvas id="chartCashCredit"></canvas>
           </div>
         </div>
 
-        <!-- Chart 4: Leasing Share Breakdown -->
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i>
-              Pangsa Perusahaan Pembiayaan (Leasing Share)
-            </h3>
-            <span class="text-xs text-slate-400 font-medium">TVC, MTF & Lainnya</span>
+        <!-- Chart 4: Leasing Share Breakdown with Averages Above Graph -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-amber-500"></i>
+                Pangsa Perusahaan Pembiayaan (Leasing Share)
+              </h3>
+              <span id="leasingAvgPeriodLabel" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-bold">TVC, MTF &amp; Lainnya</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-2.5">Porsi pembiayaan leasing captive Tunas Toyota (TVC / TAF vs MTF vs Others) per bulan</p>
+
+            <!-- Average Leasing Summary Strip Above Chart -->
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <div class="rounded-xl bg-rose-50/90 border border-rose-200 px-3 py-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Avg TVC (TAF)</div>
+                <div id="avgTvcShare" class="text-base font-black text-rose-800 leading-tight mt-0.5">0%</div>
+                <div id="avgTvcSub" class="text-[10px] font-semibold text-rose-700/90 truncate">0 unit/bln • 0 unit</div>
+              </div>
+              <div class="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Avg MTF</div>
+                <div id="avgMtfShare" class="text-base font-black text-amber-800 leading-tight mt-0.5">0%</div>
+                <div id="avgMtfSub" class="text-[10px] font-semibold text-amber-700/90 truncate">0 unit/bln • 0 unit</div>
+              </div>
+              <div class="rounded-xl bg-slate-100/90 border border-slate-200 px-3 py-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Avg Others</div>
+                <div id="avgOthersShare" class="text-base font-black text-slate-800 leading-tight mt-0.5">0%</div>
+                <div id="avgOthersSub" class="text-[10px] font-semibold text-slate-600 truncate">0 unit/bln • 0 unit</div>
+              </div>
+            </div>
           </div>
-          <p class="text-xs text-slate-400 mb-3">Porsi pembiayaan leasing captive Tunas Toyota (TVC / TAF vs MTF vs Others) per bulan</p>
-          <div class="h-64 w-full">
+          <div class="h-60 w-full">
             <canvas id="chartLeasingShare"></canvas>
           </div>
         </div>
@@ -2103,33 +2091,33 @@
           </span>
         </div>
 
-        <!-- 4 KPI Service 1st Cards -->
+        <!-- 4 KPI Service 1st Cards (Formula: Retention = CAI Sudah Service ÷ Potency) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Unit DO (Baseline)</div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jumlah Potency (Unit DO)</div>
             <div class="text-2xl font-black text-slate-950 mt-1" id="srSvc1TotalUnit">0</div>
-            <div class="text-[11px] text-slate-600 mt-1">Customer wajib Service 1st</div>
+            <div class="text-[11px] text-slate-600 mt-1">Customer potensi wajib Service</div>
           </div>
 
           <div class="bg-emerald-50/90 rounded-xl p-4 border border-emerald-300 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Service 1st di TTB</span>
+              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">CAI Sudah Svc 1st (TTB)</span>
               <span id="srSvc1TtbPct" class="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white">0%</span>
             </div>
             <div class="text-2xl font-black text-emerald-900 mt-1" id="srSvc1TtbCount">0</div>
             <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden mt-2">
               <div id="srSvc1TtbBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
-            <div class="text-[11px] font-semibold text-emerald-800 mt-1">Kembali ke Tunas Toyota Bekasi</div>
+            <div id="srSvc1FormulaSub" class="text-[11px] font-semibold text-emerald-800 mt-1">Retention = CAI ÷ Potency</div>
           </div>
 
           <div class="bg-rose-50/90 rounded-xl p-4 border border-rose-200 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-rose-800 uppercase tracking-wider">Service Dealer Lain</span>
+              <span class="text-xs font-bold text-rose-800 uppercase tracking-wider">CAI Dealer Lain (Out)</span>
               <span id="srSvc1OutPct" class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">0%</span>
             </div>
             <div class="text-2xl font-black text-rose-900 mt-1" id="srSvc1OutCount">0</div>
-            <div class="text-[11px] text-rose-700 mt-1 font-medium">Terdeteksi servis di cabang / dealer lain</div>
+            <div id="srSvc1AllDealerSub" class="text-[11px] text-rose-700 mt-1 font-medium">Total CAI Semua Dealer: 0 (0%)</div>
           </div>
 
           <div class="bg-amber-50/90 rounded-xl p-4 border border-amber-200 shadow-xs">
@@ -2155,11 +2143,11 @@
               <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px] border-b border-slate-200">
                 <tr>
                   <th class="py-2.5 px-3">Nama Supervisor (SPV)</th>
-                  <th class="py-2.5 px-3 text-right">Total Unit DO</th>
-                  <th class="py-2.5 px-3 text-right text-emerald-700">Svc 1st TTB</th>
+                  <th class="py-2.5 px-3 text-right">Potency (DO)</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-700">CAI Svc 1st TTB</th>
                   <th class="py-2.5 px-3 text-right text-rose-700">Dealer Lain</th>
                   <th class="py-2.5 px-3 text-right text-amber-700">Belum Svc</th>
-                  <th class="py-2.5 px-3 text-right">% Pencapaian Svc 1st</th>
+                  <th class="py-2.5 px-3 text-right">% Retention (CAI÷Pot)</th>
                   <th class="py-2.5 px-3 w-40">Progress Retensi</th>
                 </tr>
               </thead>
@@ -2171,6 +2159,101 @@
         </div>
       </div>
 
+      <!-- ANALISIS RETENTION BERDASARKAN BULAN & TAHUN (CAI SUDAH SERVICE / POTENCY) -->
+      <div class="glass-card rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+                <i data-lucide="calendar-range" class="w-5 h-5 text-red-600"></i>
+                Service Retention Berdasarkan Bulan &amp; Tahun (CAI Sudah Service ÷ Potency)
+              </h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                Rumus: % Retention = CAI ÷ Potency
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Klik baris <span class="font-bold text-slate-800">Tahun (2022–2026)</span> atau <span class="font-bold text-slate-800">Bulan (Jan–Des)</span> untuk memfilter periode, atau pilih tahap Service di sebelah kanan.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-[11px] font-bold text-slate-600 uppercase">Tahap Service:</label>
+            <select id="srRetentionStage" onchange="renderServiceRetentionTab()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-red-500">
+              <option value="r1" selected>Service 1st (Utama SPV)</option>
+              <option value="r2">Service 2nd</option>
+              <option value="r3">Service 3rd</option>
+              <option value="r4">Service 4th</option>
+              <option value="r5">Service 5th</option>
+              <option value="r6">Service 6th</option>
+              <option value="r7">Service 7th</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Kiri: Retention Per Tahun (2022–2026) -->
+          <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider">Retention Per Tahun DO</h4>
+                <p id="srYearlyScopeSubtitle" class="text-[10px] text-slate-600">Semua Bulan • Klik tahun untuk filter</p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200/70 text-slate-700">2022–2026</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2.5">Tahun</th>
+                    <th class="py-2 px-2.5 text-right">Potency</th>
+                    <th class="py-2 px-2.5 text-right text-emerald-700">CAI TTB</th>
+                    <th class="py-2 px-2.5 text-right text-slate-600">All CAI</th>
+                    <th class="py-2 px-2.5 text-right">% Ret TTB</th>
+                  </tr>
+                </thead>
+                <tbody id="srYearlyRetentionBody" class="divide-y divide-slate-200 text-slate-800">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Kanan: Grafik & Tabel Retention Per Bulan (Jan–Des) -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider">Grafik Retention Per Bulan (CAI ÷ Potency)</h4>
+                  <p id="srMonthlyScopeSubtitle" class="text-[10px] text-slate-600">Sebaran bulanan Jan–Des</p>
+                </div>
+                <span id="srMonthlyTotalRatioPill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">0 / 0 (0%)</span>
+              </div>
+              <div class="h-56">
+                <canvas id="chartSrMonthlyRetention"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden max-h-60 overflow-y-auto custom-scrollbar">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] sticky top-0 z-10 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2.5">Bulan DO</th>
+                    <th class="py-2 px-2.5 text-right">Potency</th>
+                    <th class="py-2 px-2.5 text-right text-emerald-700">CAI (TTB)</th>
+                    <th class="py-2 px-2.5 text-right text-slate-600">All CAI</th>
+                    <th class="py-2 px-2.5 text-right text-amber-700">Belum Svc</th>
+                    <th class="py-2 px-2.5 text-right">% Retention</th>
+                  </tr>
+                </thead>
+                <tbody id="srMonthlyRetentionBody" class="divide-y divide-slate-200 text-slate-800">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- CARDS PENCAPAIAN SERVICE 2ND S/D SERVICE 7TH -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
@@ -2178,7 +2261,7 @@
             <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
             Card Pencapaian Retensi Lanjutan (Service 2nd s/d Service 7th)
           </h3>
-          <span class="text-[11px] font-semibold text-slate-600">Dihitung dari unit yang servis kembali di Tunas Toyota Bekasi</span>
+          <span class="text-[11px] font-semibold text-slate-600">Dihitung dari CAI Sudah Service (TTB) ÷ Jumlah Potency</span>
         </div>
         <div id="srCardsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <!-- Rendered via JS -->
@@ -3582,7 +3665,6 @@
 
     // Charts instances
     let chartTrend = null;
-    let chartMom = null;
     let chartVehBar = null;
     let chartVehPie = null;
     let chartCashCredit = null;
@@ -3594,6 +3676,7 @@
     let chartSrFunnel = null;
     let chartSrSpv = null;
     let chartSrKecBekasi = null;
+    let chartSrMonthlyRetention = null;
     let lastObservedGlobalSpv = 'SATRIYO KRESNO AJI';
     let chartRev = null;
     let chartGP = null;
@@ -3731,7 +3814,6 @@
         }
         if (tabId === 'tabAchievement') {
           if (chartTrend) chartTrend.resize();
-          if (chartMom) chartMom.resize();
           if (chartCashCredit) chartCashCredit.resize();
           if (chartLeasing) chartLeasing.resize();
           if (chartRev) chartRev.resize();
@@ -3742,6 +3824,7 @@
           if (chartSrFunnel) chartSrFunnel.resize();
           if (chartSrSpv) chartSrSpv.resize();
           if (chartSrKecBekasi) chartSrKecBekasi.resize();
+          if (chartSrMonthlyRetention) chartSrMonthlyRetention.resize();
         }
         if (tabId === 'tabVehicles') {
           renderVehicleTab();
@@ -3972,22 +4055,8 @@
         }
       });
 
-      // MoM calculation (Previous Month)
-      if (currentMode === 'MONTH') {
-        const curIdx = MONTHS.indexOf(currentPeriod);
-        if (curIdx > 0) {
-          const prevMonth = MONTHS[curIdx - 1];
-          prevActual = isSatrio ? (kpiSatrio.rs_afi_satrio?.[prevMonth] || 0) : (kpiCabang.rs_afi_bekasi?.[prevMonth] || 0);
-        }
-      }
-
       // Calculations
       const ach = target > 0 ? (actual / target) * 100 : 0;
-      let momRate = 0;
-      if (prevActual > 0) {
-        momRate = ((actual - prevActual) / prevActual) * 100;
-      }
-
       const totPayment = cash + credit;
       const creditRatio = totPayment > 0 ? (credit / totPayment) * 100 : ((actual > 0) ? (credit / actual) * 100 : 0);
       const gpRatio = (revenue > 0) ? (gp / revenue) * 100 : 0;
@@ -4000,17 +4069,6 @@
         document.getElementById('scAchRate').className = ach >= 100 
           ? 'px-2 py-0.5 rounded font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
           : 'px-2 py-0.5 rounded font-bold bg-red-500/10 text-red-400 border border-red-500/20';
-      }
-
-      if (document.getElementById('scPrevUnit')) document.getElementById('scPrevUnit').textContent = Math.round(prevActual) + ' Unit';
-      const momSign = momRate >= 0 ? '+' : '';
-      if (document.getElementById('scMomGrowth')) {
-        document.getElementById('scMomGrowth').textContent = momSign + momRate.toFixed(1) + '%';
-        document.getElementById('scMomGrowth').className = momRate >= 0 ? 'text-3xl font-extrabold text-emerald-400' : 'text-3xl font-extrabold text-red-400';
-      }
-      if (document.getElementById('scMomArrow')) {
-        document.getElementById('scMomArrow').textContent = momRate >= 0 ? '▲' : '▼';
-        document.getElementById('scMomArrow').className = momRate >= 0 ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-red-400';
       }
 
       if (document.getElementById('scCreditRatio')) document.getElementById('scCreditRatio').textContent = creditRatio.toFixed(0) + '%';
@@ -4168,48 +4226,6 @@
         });
       }
 
-      // Render MoM Growth Rate Line Chart
-      const ctxMom = document.getElementById('chartMomGrowth')?.getContext('2d');
-      if (ctxMom && typeof Chart !== 'undefined') {
-        if (chartMom) chartMom.destroy();
-
-        chartMom = new Chart(ctxMom, {
-          type: 'line',
-          data: {
-            labels: labels.slice(1),
-            datasets: [{
-              label: 'MoM Growth (%)',
-              data: momRates.slice(1),
-              borderColor: '#10B981',
-              backgroundColor: 'rgba(16, 185, 129, 0.15)',
-              borderWidth: 2.5,
-              fill: true,
-              pointBackgroundColor: momRates.slice(1).map(r => r >= 0 ? '#10B981' : '#EF4444'),
-              pointBorderColor: '#0F172A',
-              pointBorderWidth: 1.5,
-              pointRadius: 4.5,
-              tension: 0.3
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `Pertumbuhan: ${ctx.raw >= 0 ? '+' : ''}${ctx.raw}%`
-                }
-              }
-            },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 } } },
-              y: { grid: { color: '#E2E8F0' }, ticks: { color: '#94A3B8', callback: v => v + '%' } }
-            }
-          }
-        });
-      }
-
       // Peak month calculation
       let maxIdx = 0;
       let maxVal = -999;
@@ -4351,12 +4367,33 @@
         });
       }
 
-      // --- Chart 2: Leasing Share (Line Chart with Clean Integer Numbers & Percentages on Points) ---
-      const tvc = labels.map((_, i) => Math.round(kpiSatrio.tvc_unit?.[MONTHS[i]] || 0));
-      const mtf = labels.map((_, i) => Math.round(kpiSatrio.mtf_unit?.[MONTHS[i]] || 0));
-      const others = labels.map((_, i) => Math.round(kpiSatrio.others_unit?.[MONTHS[i]] || 0));
-      const totalLeasing = labels.map((_, i) => tvc[i] + mtf[i] + others[i]);
+      // --- Chart 2: Leasing Share (Line Chart + Dynamic Averages Above Graph) ---
+      const hasDecLease = (kpiSatrio.tvc_unit?.December || 0) + (kpiSatrio.mtf_unit?.December || 0) + (kpiSatrio.others_unit?.December || 0) > 0;
+      const leaseLabels = MONTHS_SHORT.slice(0, hasDecLease ? 12 : 11);
+      const tvc = leaseLabels.map((_, i) => Math.round(kpiSatrio.tvc_unit?.[MONTHS[i]] || 0));
+      const mtf = leaseLabels.map((_, i) => Math.round(kpiSatrio.mtf_unit?.[MONTHS[i]] || 0));
+      const others = leaseLabels.map((_, i) => Math.round(kpiSatrio.others_unit?.[MONTHS[i]] || 0));
+      const totalLeasing = leaseLabels.map((_, i) => tvc[i] + mtf[i] + others[i]);
       const maxLease = Math.max(...tvc, ...mtf, 25);
+
+      // Compute Average Share (%) & Average Unit/Month over active months with leasing data
+      const activeIdxList = totalLeasing.map((tot, i) => tot > 0 ? i : -1).filter(i => i !== -1);
+      const nActiveLease = activeIdxList.length || 1;
+      const sumTvc = activeIdxList.reduce((acc, i) => acc + tvc[i], 0);
+      const sumMtf = activeIdxList.reduce((acc, i) => acc + mtf[i], 0);
+      const sumOth = activeIdxList.reduce((acc, i) => acc + others[i], 0);
+      const avgTvcPct = activeIdxList.reduce((acc, i) => acc + (tvc[i] / totalLeasing[i]) * 100, 0) / nActiveLease;
+      const avgMtfPct = activeIdxList.reduce((acc, i) => acc + (mtf[i] / totalLeasing[i]) * 100, 0) / nActiveLease;
+      const avgOthPct = activeIdxList.reduce((acc, i) => acc + (others[i] / totalLeasing[i]) * 100, 0) / nActiveLease;
+
+      const setLeaseTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setLeaseTxt('leasingAvgPeriodLabel', `Rata-rata ${leaseLabels[0]}–${leaseLabels[leaseLabels.length - 1]}`);
+      setLeaseTxt('avgTvcShare', `${avgTvcPct.toFixed(1)}%`);
+      setLeaseTxt('avgTvcSub', `${(sumTvc / nActiveLease).toFixed(1)} unit/bln • ${sumTvc} unit`);
+      setLeaseTxt('avgMtfShare', `${avgMtfPct.toFixed(1)}%`);
+      setLeaseTxt('avgMtfSub', `${(sumMtf / nActiveLease).toFixed(1)} unit/bln • ${sumMtf} unit`);
+      setLeaseTxt('avgOthersShare', `${avgOthPct.toFixed(1)}%`);
+      setLeaseTxt('avgOthersSub', `${(sumOth / nActiveLease).toFixed(1)} unit/bln • ${sumOth} unit`);
 
       const ctxLease = document.getElementById('chartLeasingShare')?.getContext('2d');
       if (ctxLease && typeof Chart !== 'undefined') {
@@ -4365,7 +4402,7 @@
         chartLeasing = new Chart(ctxLease, {
           type: 'line',
           data: {
-            labels: labels,
+            labels: leaseLabels,
             datasets: [
               {
                 label: 'TVC (TAF)',
@@ -4407,7 +4444,7 @@
             responsive: true,
             maintainAspectRatio: false,
             layout: {
-              padding: { top: 25, bottom: 12 }
+              padding: { top: 25, bottom: 12, left: 16, right: 26 }
             },
             plugins: {
               legend: {
@@ -4452,7 +4489,7 @@
               const metaMTF = chart.getDatasetMeta(1);
               const metaOth = chart.getDatasetMeta(2);
 
-              labels.forEach((_, idx) => {
+              leaseLabels.forEach((_, idx) => {
                 const tot = totalLeasing[idx] || 1;
                 const vTVC = Math.round(tvc[idx]);
                 const vMTF = Math.round(mtf[idx]);
@@ -5510,6 +5547,7 @@
       setVal('srFilterProgram', 'ALL');
       setVal('srFilterSales', 'ALL');
       setVal('srFilterSvc1Status', 'ALL');
+      setVal('srRetentionStage', 'r1');
       srSelectedKecFilter = '';
       srSearchQuery = '';
       const sInp = document.getElementById('srTableSearchInput');
@@ -5647,7 +5685,7 @@
         scopeEl.textContent = `${spvText} • Tahun ${yrText}${moText} (${activeRecords.length.toLocaleString('id-ID')} Unit)`;
       }
 
-      // Compute Service 1st KPIs
+      // Compute Service 1st KPIs (CAI Sudah Service / Potency)
       const totalUnit = activeRecords.length;
       let svc1Ttb = 0, svc1Out = 0, svc1Belum = 0;
       activeRecords.forEach(r => {
@@ -5660,6 +5698,8 @@
       const pct1Ttb = totalUnit > 0 ? (svc1Ttb / totalUnit) * 100 : 0;
       const pct1Out = totalUnit > 0 ? (svc1Out / totalUnit) * 100 : 0;
       const pct1Belum = totalUnit > 0 ? (svc1Belum / totalUnit) * 100 : 0;
+      const totalCaiAll1 = svc1Ttb + svc1Out;
+      const pct1AllCai = totalUnit > 0 ? (totalCaiAll1 / totalUnit) * 100 : 0;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('srSvc1TotalUnit', totalUnit.toLocaleString('id-ID'));
@@ -5667,8 +5707,10 @@
       setTxt('srSvc1TtbPct', pct1Ttb.toFixed(1) + '%');
       const bar1 = document.getElementById('srSvc1TtbBar');
       if (bar1) bar1.style.width = Math.min(100, pct1Ttb).toFixed(1) + '%';
+      setTxt('srSvc1FormulaSub', `Retention TTB = ${svc1Ttb.toLocaleString('id-ID')} ÷ ${totalUnit.toLocaleString('id-ID')} (${pct1Ttb.toFixed(1)}%)`);
       setTxt('srSvc1OutCount', svc1Out.toLocaleString('id-ID'));
       setTxt('srSvc1OutPct', pct1Out.toFixed(1) + '%');
+      setTxt('srSvc1AllDealerSub', `Total CAI All Dealer: ${totalCaiAll1.toLocaleString('id-ID')} (${pct1AllCai.toFixed(1)}%)`);
       setTxt('srSvc1NotYetCount', svc1Belum.toLocaleString('id-ID'));
       setTxt('srSvc1NotYetPct', pct1Belum.toFixed(1) + '%');
 
@@ -5743,8 +5785,8 @@
       const cardsCont = document.getElementById('srCardsContainer');
       if (cardsCont) {
         cardsCont.innerHTML = stageStats.slice(1).map((st, i) => {
-          const prevTtb = stageStats[i].ttb; // stageStats[0] for Svc 2nd, etc.
-          const stepPct = prevTtb > 0 ? (st.ttb / prevTtb) * 100 : 0;
+          const allCai = st.ttb + st.out;
+          const allPct = totalUnit > 0 ? (allCai / totalUnit) * 100 : 0;
           const accent = i === 0 ? 'border-blue-200 bg-blue-50/40' : (i === 1 ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white');
           return `
             <div class="rounded-xl p-3.5 border ${accent} shadow-xs flex flex-col justify-between space-y-2">
@@ -5753,13 +5795,14 @@
                 <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">${st.pct.toFixed(1)}%</span>
               </div>
               <div>
-                <div class="text-xl font-black text-slate-950">${st.ttb.toLocaleString('id-ID')} <span class="text-[11px] font-semibold text-slate-500">TTB</span></div>
+                <div class="text-xl font-black text-slate-950">${st.ttb.toLocaleString('id-ID')} <span class="text-[11px] font-semibold text-slate-500">CAI TTB</span></div>
+                <div class="text-[10px] text-slate-500 font-semibold">Potency: ${totalUnit.toLocaleString('id-ID')} unit</div>
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1.5">
                   <div class="h-full bg-blue-600 rounded-full" style="width:${Math.min(100, st.pct).toFixed(1)}%"></div>
                 </div>
               </div>
               <div class="text-[10px] text-slate-600 space-y-0.5 pt-1 border-t border-slate-200/80">
-                <div class="flex justify-between"><span>Step vs Svc ${i + 1}:</span><span class="font-bold text-slate-800">${stepPct.toFixed(1)}%</span></div>
+                <div class="flex justify-between"><span>All CAI (TTB+Out):</span><span class="font-bold text-slate-800">${allCai.toLocaleString('id-ID')} (${allPct.toFixed(1)}%)</span></div>
                 <div class="flex justify-between"><span>Dealer Lain:</span><span class="font-bold text-rose-700">${st.out.toLocaleString('id-ID')}</span></div>
                 <div class="flex justify-between"><span>Belum Svc:</span><span class="font-bold text-slate-700">${st.belum.toLocaleString('id-ID')}</span></div>
               </div>
@@ -5767,6 +5810,9 @@
           `;
         }).join('');
       }
+
+      // Render Analisis Retention per Tahun & per Bulan (CAI Sudah Service ÷ Potency)
+      renderSrYearMonthRetention(allSr, activeSpvMode, yrFilter, moFilter, prgFilter, salesFilter);
 
       // Render Charts (Funnel 1st-7th + SPV Comparison)
       renderSrCharts(stageStats, spvStatsArr);
@@ -5789,6 +5835,252 @@
       });
       renderSrDetailTableOnly();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function selectSrYearQuick(yr) {
+      const sel = document.getElementById('srFilterYear');
+      if (!sel) return;
+      sel.value = (sel.value === String(yr)) ? 'ALL' : String(yr);
+      onSrSubFilterChange();
+    }
+
+    function selectSrMonthQuick(moIndo) {
+      const sel = document.getElementById('srFilterMonth');
+      if (!sel) return;
+      sel.value = (sel.value === moIndo) ? 'ALL' : moIndo;
+      onSrSubFilterChange();
+    }
+
+    function renderSrYearMonthRetention(allSr, activeSpvMode, yrFilter, moFilter, prgFilter, salesFilter) {
+      const stageKey = document.getElementById('srRetentionStage')?.value || 'r1';
+      const stageLabelMap = {
+        r1: 'Service 1st', r2: 'Service 2nd', r3: 'Service 3rd',
+        r4: 'Service 4th', r5: 'Service 5th', r6: 'Service 6th', r7: 'Service 7th'
+      };
+      const stageLabel = stageLabelMap[stageKey] || 'Service 1st';
+      const monthNamesIndo = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      // Base records matching SPV + Program + Salesman (keep all years & all months for cross-period comparison)
+      const spvProgSales = allSr.filter(r => {
+        if (!matchesSpvSelection(r.spv, activeSpvMode)) return false;
+        if (prgFilter !== 'ALL' && String(r.prg) !== prgFilter) return false;
+        if (salesFilter !== 'ALL' && r.s !== salesFilter) return false;
+        return true;
+      });
+
+      // 1. Yearly Table (2022..2026) — respects selected Month filter if user picked a specific month
+      const yearlyRecords = spvProgSales.filter(r => moFilter === 'ALL' || String(r.moi) === moFilter || String(r.mo) === moFilter);
+      const yearsSet = Array.from(new Set(yearlyRecords.map(r => String(r.yr || '')).filter(y => /^\d{4}$/.test(y)))).sort();
+      const yearStats = {};
+      yearsSet.forEach(y => { yearStats[y] = { yr: y, pot: 0, ttb: 0, out: 0, belum: 0 }; });
+      yearlyRecords.forEach(r => {
+        const y = String(r.yr || '');
+        if (!yearStats[y]) return;
+        yearStats[y].pot++;
+        const st = classifyRetentionStatus(r[stageKey]);
+        if (st === 'TTB') yearStats[y].ttb++;
+        else if (st === 'OUT') yearStats[y].out++;
+        else yearStats[y].belum++;
+      });
+
+      const subYrEl = document.getElementById('srYearlyScopeSubtitle');
+      if (subYrEl) {
+        subYrEl.textContent = `${moFilter === 'ALL' ? 'Semua Bulan' : 'Bulan ' + moFilter} • ${stageLabel} • Klik tahun untuk filter`;
+      }
+
+      const yrTbody = document.getElementById('srYearlyRetentionBody');
+      if (yrTbody) {
+        if (yearsSet.length === 0) {
+          yrTbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-500">Tidak ada data tahunan pada filter ini.</td></tr>';
+        } else {
+          let totPot = 0, totTtb = 0, totOut = 0;
+          const rowsHtml = yearsSet.map(y => {
+            const s = yearStats[y];
+            totPot += s.pot; totTtb += s.ttb; totOut += s.out;
+            const allCai = s.ttb + s.out;
+            const retTtb = s.pot > 0 ? (s.ttb / s.pot) * 100 : 0;
+            const retAll = s.pot > 0 ? (allCai / s.pot) * 100 : 0;
+            const isSel = yrFilter === y;
+            const badgeCls = retTtb >= 60 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (retTtb >= 40 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200');
+            return `
+              <tr onclick="selectSrYearQuick('${y}')" class="cursor-pointer transition ${isSel ? 'bg-red-50 font-bold ring-1 ring-inset ring-red-300' : 'hover:bg-slate-50'}">
+                <td class="py-2 px-2.5 font-bold text-slate-900">
+                  <span>${y}</span>
+                  ${isSel ? '<span class="ml-1 px-1 py-0.5 rounded bg-red-600 text-white text-[9px]">Aktif</span>' : ''}
+                </td>
+                <td class="py-2 px-2.5 text-right font-semibold text-slate-900">${s.pot.toLocaleString('id-ID')}</td>
+                <td class="py-2 px-2.5 text-right font-black text-emerald-700">${s.ttb.toLocaleString('id-ID')}</td>
+                <td class="py-2 px-2.5 text-right text-slate-600" title="All CAI = TTB + Dealer Lain (${retAll.toFixed(1)}%)">${allCai.toLocaleString('id-ID')} <span class="text-[9px] text-slate-400">(${retAll.toFixed(0)}%)</span></td>
+                <td class="py-2 px-2.5 text-right">
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black border ${badgeCls}">${retTtb.toFixed(1)}%</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          const totAllCai = totTtb + totOut;
+          const totRetTtb = totPot > 0 ? (totTtb / totPot) * 100 : 0;
+          const totRetAll = totPot > 0 ? (totAllCai / totPot) * 100 : 0;
+          yrTbody.innerHTML = rowsHtml + `
+            <tr class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300">
+              <td class="py-2 px-2.5">Total</td>
+              <td class="py-2 px-2.5 text-right">${totPot.toLocaleString('id-ID')}</td>
+              <td class="py-2 px-2.5 text-right text-emerald-800">${totTtb.toLocaleString('id-ID')}</td>
+              <td class="py-2 px-2.5 text-right text-slate-700">${totAllCai.toLocaleString('id-ID')} <span class="text-[9px] font-bold">(${totRetAll.toFixed(0)}%)</span></td>
+              <td class="py-2 px-2.5 text-right text-emerald-800">${totRetTtb.toFixed(1)}%</td>
+            </tr>
+          `;
+        }
+      }
+
+      // 2. Monthly Chart & Table (Jan–Des) — respects selected Year filter so all 12 months of that Year (or All Years) show cleanly
+      const monthlyRecords = spvProgSales.filter(r => yrFilter === 'ALL' || String(r.yr) === yrFilter);
+      const mMap = {};
+      monthNamesIndo.forEach(m => { mMap[m] = { mo: m, pot: 0, ttb: 0, out: 0, belum: 0 }; });
+      monthlyRecords.forEach(r => {
+        const m = r.moi;
+        if (!mMap[m]) return;
+        mMap[m].pot++;
+        const st = classifyRetentionStatus(r[stageKey]);
+        if (st === 'TTB') mMap[m].ttb++;
+        else if (st === 'OUT') mMap[m].out++;
+        else mMap[m].belum++;
+      });
+
+      const subMoEl = document.getElementById('srMonthlyScopeSubtitle');
+      if (subMoEl) {
+        subMoEl.textContent = `Tahun ${yrFilter === 'ALL' ? '2022–2026 (Gabungan)' : yrFilter} • ${stageLabel} • Klik bulan untuk filter`;
+      }
+
+      let moTotPot = 0, moTotTtb = 0, moTotOut = 0, moTotBelum = 0;
+      const moTbody = document.getElementById('srMonthlyRetentionBody');
+      if (moTbody) {
+        const moRowsHtml = monthNamesIndo.map(m => {
+          const s = mMap[m];
+          moTotPot += s.pot; moTotTtb += s.ttb; moTotOut += s.out; moTotBelum += s.belum;
+          const allCai = s.ttb + s.out;
+          const retTtb = s.pot > 0 ? (s.ttb / s.pot) * 100 : 0;
+          const isSel = moFilter === m;
+          const badgeCls = s.pot === 0
+            ? 'bg-slate-100 text-slate-400 border-slate-200'
+            : (retTtb >= 60 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (retTtb >= 40 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200'));
+          return `
+            <tr onclick="selectSrMonthQuick('${m}')" class="cursor-pointer transition ${isSel ? 'bg-red-50 font-bold ring-1 ring-inset ring-red-300' : 'hover:bg-slate-50'}">
+              <td class="py-1.5 px-2.5 font-bold text-slate-900">
+                <span>${m}</span>
+                ${isSel ? '<span class="ml-1 px-1 py-0.5 rounded bg-red-600 text-white text-[9px]">Aktif</span>' : ''}
+              </td>
+              <td class="py-1.5 px-2.5 text-right font-semibold">${s.pot.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right font-black text-emerald-700">${s.ttb.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right text-slate-600">${allCai.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right text-amber-700 font-semibold">${s.belum.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right">
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black border ${badgeCls}">${retTtb.toFixed(1)}%</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const moTotAllCai = moTotTtb + moTotOut;
+        const moTotRet = moTotPot > 0 ? (moTotTtb / moTotPot) * 100 : 0;
+        const totPillEl = document.getElementById('srMonthlyTotalRatioPill');
+        if (totPillEl) {
+          totPillEl.textContent = `CAI ${moTotTtb.toLocaleString('id-ID')} ÷ Potency ${moTotPot.toLocaleString('id-ID')} = ${moTotRet.toFixed(1)}%`;
+        }
+
+        moTbody.innerHTML = moRowsHtml + `
+          <tr class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300 sticky bottom-0">
+            <td class="py-2 px-2.5">Total</td>
+            <td class="py-2 px-2.5 text-right">${moTotPot.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-2.5 text-right text-emerald-800">${moTotTtb.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-2.5 text-right text-slate-700">${moTotAllCai.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-2.5 text-right text-amber-800">${moTotBelum.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-2.5 text-right text-emerald-800">${moTotRet.toFixed(1)}%</td>
+          </tr>
+        `;
+      }
+
+      // 3. Monthly Retention Bar Chart (Stacked CAI TTB + Dealer Lain + Belum vs Total Potency + % Retention data labels)
+      const ctxMo = document.getElementById('chartSrMonthlyRetention');
+      if (ctxMo && typeof Chart !== 'undefined') {
+        if (chartSrMonthlyRetention) chartSrMonthlyRetention.destroy();
+        const ttbSeries = monthNamesIndo.map(m => mMap[m].ttb);
+        const outSeries = monthNamesIndo.map(m => mMap[m].out);
+        const belumSeries = monthNamesIndo.map(m => mMap[m].belum);
+        const potSeries = monthNamesIndo.map(m => mMap[m].pot);
+        const maxPot = Math.max(...potSeries, 10);
+
+        const srMonthPctPlugin = {
+          id: 'srMonthPctLabels',
+          afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            ctx.save();
+            const meta0 = chart.getDatasetMeta(0);
+            const meta1 = chart.getDatasetMeta(1);
+            const meta2 = chart.getDatasetMeta(2);
+            monthNamesIndo.forEach((m, idx) => {
+              const pot = potSeries[idx];
+              if (pot <= 0) return;
+              const ttb = ttbSeries[idx];
+              const pct = ((ttb / pot) * 100).toFixed(0);
+              const bars = [meta0?.data?.[idx], meta1?.data?.[idx], meta2?.data?.[idx]].filter(Boolean);
+              if (!bars.length) return;
+              const topY = Math.min(...bars.map(b => b.y));
+              const x = bars[0].x;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.font = 'bold 9.5px Inter, sans-serif';
+              ctx.fillStyle = Number(pct) >= 60 ? '#047857' : (Number(pct) >= 40 ? '#B45309' : '#BE123C');
+              ctx.fillText(`${pct}%`, x, topY - 12);
+              ctx.font = '600 8.5px Inter, sans-serif';
+              ctx.fillStyle = '#475569';
+              ctx.fillText(`${ttb}/${pot}`, x, topY - 2);
+            });
+            ctx.restore();
+          }
+        };
+
+        chartSrMonthlyRetention = new Chart(ctxMo.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: monthShort,
+            datasets: [
+              { label: 'CAI Sudah Svc (TTB)', data: ttbSeries, backgroundColor: '#10b981', borderRadius: 3 },
+              { label: 'Dealer Lain (Out)', data: outSeries, backgroundColor: '#f43f5e', borderRadius: 3 },
+              { label: 'Belum Service', data: belumSeries, backgroundColor: '#cbd5e1', borderRadius: 3 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 28, right: 8, left: 4 } },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { color: '#334155', font: { size: 10, weight: 'bold' } } },
+              y: { stacked: true, suggestedMax: Math.ceil(maxPot * 1.18), grid: { color: '#e2e8f0' }, ticks: { color: '#475569', precision: 0 } }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+              tooltip: {
+                callbacks: {
+                  afterBody: (items) => {
+                    if (!items || !items.length) return '';
+                    const i = items[0].dataIndex;
+                    const s = mMap[monthNamesIndo[i]];
+                    const rTtb = s.pot > 0 ? ((s.ttb / s.pot) * 100).toFixed(1) : '0.0';
+                    const rAll = s.pot > 0 ? (((s.ttb + s.out) / s.pot) * 100).toFixed(1) : '0.0';
+                    return `Potency: ${s.pot} Unit\nCAI TTB: ${s.ttb} (${rTtb}%)\nAll CAI (TTB+Out): ${s.ttb + s.out} (${rAll}%)`;
+                  }
+                }
+              }
+            }
+          },
+          plugins: [srMonthPctPlugin]
+        });
+      }
     }
 
     function renderSrCharts(stageStats, spvStatsArr) {
@@ -10556,7 +10848,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR', '&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
-          fetchGvizJsonp('Service Retention', '&gid=704984618&headers=1&tq=' + srQuery).catch(err => { console.warn('Sync Service Retention err:', err); return null; }),
+          fetchGvizJsonp('Service Retention', '&headers=1&tq=' + srQuery).catch(err => { console.warn('Sync Service Retention err:', err); return null; }),
           fetchGvizJsonp('Comparison', '&headers=0').catch(err => { console.warn('Sync Comparison err:', err); return null; }),
           fetchGvizJsonp('Master', '&headers=0').catch(err => { console.warn('Sync Master err:', err); return null; }),
           fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
