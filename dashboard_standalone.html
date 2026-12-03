@@ -2647,7 +2647,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         </div>
 
         <!-- AR Sub-Filters Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-200">
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Filter Supervisor (SPV)</label>
             <select id="arFilterSpv" onchange="onARSubFilterChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-red-500">
@@ -2680,6 +2680,17 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
               <option value="ALL">Semua Salesman</option>
             </select>
           </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mode Pembacaan Data AR</label>
+            <select id="arFilterDataMode" onchange="onARSubFilterChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-red-500">
+              <option value="DEDUP" selected>Posisi Invoice Terkini (Tanpa Duplikat)</option>
+              <option value="RAW">Semua Baris Snapshot Sheet (Mentah)</option>
+            </select>
+          </div>
+        </div>
+        <!-- AR Data Audit Banner -->
+        <div id="arModeInfoBadge" class="text-[11px] text-slate-700 bg-blue-50/70 border border-blue-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span>Memuat ringkasan posisi invoice AR...</span>
         </div>
       </div>
 
@@ -2809,7 +2820,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
                 <th class="py-2.5 px-3">No</th>
                 <th class="py-2.5 px-3">Salesman</th>
                 <th class="py-2.5 px-3">Supervisor (SPV)</th>
-                <th class="py-2.5 px-3 text-right">Total Cust</th>
+                <th class="py-2.5 px-3 text-right">Total Inv (Cust)</th>
                 <th class="py-2.5 px-3 text-right text-emerald-700">Current</th>
                 <th class="py-2.5 px-3 text-right text-rose-700">Overdue</th>
                 <th class="py-2.5 px-3 text-right">Total A/R</th>
@@ -6214,11 +6225,34 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       return dateStr;
     }
 
+    function normalizeCustomerKey(name) {
+      return String(name || '').toUpperCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function deduplicateARLatest(records) {
+      if (!Array.isArray(records)) return [];
+      const latestMap = new Map();
+      const noInv = [];
+      records.forEach(r => {
+        const inv = String(r.inv_no || '').trim();
+        if (!inv) {
+          noInv.push(r);
+          return;
+        }
+        const chassis = String(r.chassis || '').trim();
+        const key = chassis ? `${inv}|||${chassis}` : inv;
+        latestMap.set(key, r);
+      });
+      return [...latestMap.values(), ...noInv];
+    }
+
     function renderARTab() {
-      const allRecords = appData.ar_data || [];
+      const rawRecords = appData.ar_data || [];
+      const arDataMode = document.getElementById('arFilterDataMode')?.value || 'DEDUP';
+      const allRecords = arDataMode === 'RAW' ? rawRecords : deduplicateARLatest(rawRecords);
 
       // Populate SPV sub-filter options dynamically
-      const spvSet = Array.from(new Set(allRecords.map(r => r.spv).filter(Boolean))).sort();
+      const spvSet = Array.from(new Set(rawRecords.map(r => r.spv).filter(Boolean))).sort();
       populateSelectOptionsPreserve('arFilterSpv', [
         { value: 'FOLLOW_GLOBAL', label: 'Sesuai Filter SPV Atas' },
         { value: 'ALL', label: 'Semua SPV (Cabang Bekasi)' }
@@ -6243,23 +6277,45 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       // 3. Apply INV. DATE Month Filter
       const arMonthMode = document.getElementById('arFilterMonth')?.value || 'ALL';
       const activeHeaderMonths = getActiveMonths();
-      const spvPeriodRecords = spvSalesRecords.filter(r => {
+      const matchesMonthAR = (r) => {
         if (arMonthMode === 'ALL') return true;
         if (arMonthMode === 'FOLLOW_GLOBAL') {
           return activeHeaderMonths.includes(r.month_en) || activeHeaderMonths.includes(r.month);
         }
         return r.month === arMonthMode || r.month_en === arMonthMode;
-      });
+      };
+      const spvPeriodRecords = spvSalesRecords.filter(matchesMonthAR);
+
+      // Count raw snapshot rows under the same SPV + Salesman + Month filters for audit transparency
+      const rawPeriodRecords = rawRecords.filter(r =>
+        matchesSpvSelection(r.spv, effectiveSpvMode) &&
+        (selSalesman === 'ALL' || r.salesman === selSalesman) &&
+        matchesMonthAR(r)
+      );
 
       // Update Sub-Menu Condition Counts
       const countAll = spvPeriodRecords.length;
       const odRows = spvPeriodRecords.filter(r => r.condition === 'Overdue');
       const curRows = spvPeriodRecords.filter(r => r.condition !== 'Overdue');
+      const uniqueCustAll = new Set(spvPeriodRecords.map(r => normalizeCustomerKey(r.customer)).filter(Boolean)).size;
+      const uniqueCustOd = new Set(odRows.map(r => normalizeCustomerKey(r.customer)).filter(Boolean)).size;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('arBadgeCountAll', countAll.toLocaleString('id-ID'));
       setTxt('arBadgeCountOverdue', odRows.length.toLocaleString('id-ID'));
       setTxt('arBadgeCountCurrent', curRows.length.toLocaleString('id-ID'));
+
+      const modeBadge = document.getElementById('arModeInfoBadge');
+      if (modeBadge) {
+        if (arDataMode === 'RAW') {
+          const dedupPeriodCount = deduplicateARLatest(rawPeriodRecords).length;
+          modeBadge.className = 'text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2';
+          modeBadge.innerHTML = `<span><strong>Mode Historis Mentah:</strong> Menampilkan seluruh <strong>${countAll.toLocaleString('id-ID')} baris</strong> snapshot dari sheet AR (terdiri dari <strong>${dedupPeriodCount.toLocaleString('id-ID')} Invoice Unik</strong> &bull; <strong>${uniqueCustAll.toLocaleString('id-ID')} Customer Unik</strong>). Invoice yang ter-append tiap bulan terhitung berulang.</span><span class="font-bold text-amber-800 whitespace-nowrap">Raw Snapshot Mode</span>`;
+        } else {
+          modeBadge.className = 'text-[11px] text-slate-700 bg-blue-50/70 border border-blue-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2';
+          modeBadge.innerHTML = `<span><strong>Mode Akurat Monitoring AR:</strong> Menampilkan <strong>${countAll.toLocaleString('id-ID')} Invoice Unik</strong> (<strong>${uniqueCustAll.toLocaleString('id-ID')} Customer Unik</strong>) &mdash; disaring dari ${rawPeriodRecords.length.toLocaleString('id-ID')} baris snapshot sheet AR dengan mengambil status &amp; saldo terbaru per invoice tanpa double counting.</span><span class="font-bold text-blue-700 whitespace-nowrap">Latest Snapshot Deduplicated</span>`;
+        }
+      }
 
       // KPI Metric Calculations
       let sumTotalAR = 0, sumCurrent = 0, sumOverdue = 0, sumAgingInv = 0;
@@ -6292,20 +6348,20 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const odPct = countAll > 0 ? ((odRows.length / countAll) * 100).toFixed(1) : '0.0';
 
       setTxt('arTotalValue', formatCurrencyCompact(sumTotalAR));
-      setTxt('arTotalCustCount', `${countAll.toLocaleString('id-ID')} Customer / Inv`);
+      setTxt('arTotalCustCount', `${countAll.toLocaleString('id-ID')} Inv • ${uniqueCustAll.toLocaleString('id-ID')} Cust Unik`);
       setTxt('arAvgAgingInv', `Avg Aging Inv: ${avgAgingInv} Hr`);
 
       setTxt('arCurrentValue', formatCurrencyCompact(sumCurrent));
-      setTxt('arCurrentCount', `${curRows.length.toLocaleString('id-ID')} Customer`);
+      setTxt('arCurrentCount', `${curRows.length.toLocaleString('id-ID')} Inv Current`);
       setTxt('arCurrentPct', `${curPct}% Aman`);
 
       setTxt('arOverdueValue', formatCurrencyCompact(sumOverdue));
-      setTxt('arOverdueCount', `${odRows.length.toLocaleString('id-ID')} Customer`);
+      setTxt('arOverdueCount', `${odRows.length.toLocaleString('id-ID')} Inv • ${uniqueCustOd.toLocaleString('id-ID')} Cust Unik`);
       setTxt('arOverduePct', `${odPct}% Overdue`);
 
       setTxt('arAvgAgingOD', `${avgAgingOD} Hari`);
       setTxt('arMaxAgingOD', `Max OD: ${maxAgingOD} Hari`);
-      setTxt('arGt30Count', `>30 Hari: ${gt30Count} Cust`);
+      setTxt('arGt30Count', `>30 Hari: ${gt30Count} Inv`);
 
       // Render Monthly Monitoring Chart & Monthly Card Grid + Aging Buckets Chart + Salesman Leaderboard
       renderARChartsAndMonthlyGrid(spvSalesRecords, odBuckets, arMonthMode);
@@ -6531,8 +6587,10 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         const sales = r.salesman || '-';
         const spv = r.spv || '-';
         const key = `${sales}|||${spv}`;
-        if (!map[key]) map[key] = { sales, spv, total: 0, cur: 0, od: 0, totalAr: 0, odAmt: 0, odDaysSum: 0 };
+        if (!map[key]) map[key] = { sales, spv, total: 0, cur: 0, od: 0, totalAr: 0, odAmt: 0, odDaysSum: 0, custSet: new Set() };
         map[key].total++;
+        const custKey = normalizeCustomerKey(r.customer);
+        if (custKey) map[key].custSet.add(custKey);
         map[key].totalAr += (r.total_ar || 0);
         if (r.condition === 'Overdue') {
           map[key].od++;
@@ -6559,7 +6617,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
             <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
             <td class="py-2 px-3 font-bold text-slate-900">${escapeHtmlStr(row.sales)}</td>
             <td class="py-2 px-3 text-slate-700">${escapeHtmlStr(row.spv)}</td>
-            <td class="py-2 px-3 text-right font-bold">${row.total.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-3 text-right font-bold">${row.total.toLocaleString('id-ID')} <span class="text-[10px] font-normal text-slate-500">(${row.custSet.size} Cust)</span></td>
             <td class="py-2 px-3 text-right font-bold text-emerald-700">${row.cur.toLocaleString('id-ID')}</td>
             <td class="py-2 px-3 text-right font-black ${row.od > 0 ? 'text-rose-700' : 'text-slate-500'}">${row.od.toLocaleString('id-ID')}</td>
             <td class="py-2 px-3 text-right font-mono">${formatCurrencyCompact(row.totalAr)}</td>
@@ -6594,7 +6652,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
       const totalRows = data.length;
       const badgeCount = document.getElementById('arTableRowCountBadge');
-      if (badgeCount) badgeCount.textContent = totalRows.toLocaleString('id-ID') + ' Transaksi';
+      if (badgeCount) badgeCount.textContent = totalRows.toLocaleString('id-ID') + ' Invoice';
 
       const totalPages = Math.ceil(totalRows / AR_PAGE_SIZE) || 1;
       if (currentARPage > totalPages) currentARPage = totalPages;
@@ -6619,7 +6677,9 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
           const agingOdVal = Number(r.aging_od || 0);
           const agingOdBadge = isOD || agingOdVal > 0
             ? `<span class="px-2 py-0.5 rounded text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-200">+${agingOdVal} Hari</span>`
-            : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${agingOdVal} Hari</span>`;
+            : (agingOdVal < -365
+                ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Belum jatuh tempo / Nilai mentah sheet: ${agingOdVal}">Aman (Current)</span>`
+                : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${agingOdVal} Hari</span>`);
 
           return `
             <tr class="hover:bg-slate-50 transition ${isOD ? 'bg-rose-50/20' : ''}">
