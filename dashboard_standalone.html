@@ -211,7 +211,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      @page { size: A4 landscape; margin: 8mm; }
+      @page { size: A4 portrait; margin: 8mm; }
     }
   </style>
 </head>
@@ -376,20 +376,19 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     <!-- TAB 1: DASHBOARD ACHIEVEMENT (KONSOLIDASI KPI, PEMBAYARAN & FINANSIAL) -->
     <!-- ============================================================ -->
     <!-- ============================================================ -->
-    <!-- TAB 0: eNCOmpare (PERSIS FORMAT SPREADSHEET + DOWNLOAD PDF)  -->
     <!-- ============================================================ -->
-    <div id="tabEncompare" class="tab-pane hidden space-y-4">
+    <!-- TAB 0: eNCOmpare (MODEL AWAL KARTU MODERN + PDF + LIVE SYNC) -->
+    <!-- ============================================================ -->
+    <div id="tabEncompare" class="tab-pane hidden space-y-5">
 
-      <!-- Toolbar Aksi Khusus eNCOmpare (Sync & Download PDF) -->
-      <div class="glass-card rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Toolbar Sync & Download PDF (Khusus eNCOmpare) -->
+      <div class="glass-card rounded-2xl p-3.5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <div id="ncoSyncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-bold">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Live 2-Way Sync: Google Sheets ↔ Web</span>
           </div>
-          <span id="ncoQuickWinnerBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-900 border border-cyan-300 text-xs font-bold">
-            Menghitung perbandingan NCO...
-          </span>
+          <span class="text-xs text-slate-600 font-medium">Perubahan parameter otomatis tersinkron ke Google Sheets &amp; sebaliknya</span>
         </div>
 
         <button onclick="downloadEncomparePdf()" id="btnDownloadEncomparePdf" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wide shadow-md shadow-red-600/20 transition cursor-pointer shrink-0">
@@ -398,231 +397,194 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         </button>
       </div>
 
-      <!-- Area Spreadsheet Dashboard eNCOmpare (Persis Google Sheets + Area Export PDF) -->
-      <div class="overflow-x-auto rounded-2xl shadow-lg border border-slate-300 bg-[#CCFFFF]">
-        <div id="encomparePrintableArea" class="nco-sheet-wrap min-w-[880px] p-3">
-          <table class="nco-sheet-table">
-            <colgroup>
-              <col style="width: 24%;">
-              <col style="width: 15%;">
-              <col style="width: 15%;">
-              <col style="width: 7.5%;">
-              <col style="width: 7.5%;">
-              <col style="width: 7.5%;">
-              <col style="width: 7.5%;">
-              <col style="width: 8%;">
-              <col style="width: 8%;">
-            </colgroup>
-            <tbody>
-              <!-- Rows 1-2: Top Banner -->
-              <tr>
-                <td colspan="9" class="nco-banner-cell">
-                  DASHBOARD NCO HEV TOYOTA &amp; BEV NON TOYOTA
-                </td>
-              </tr>
+      <!-- Area Lengkap eNCOmpare Model Awal (Bisa Diekspor ke PDF untuk Customer) -->
+      <div id="encomparePrintableArea" class="space-y-6">
 
-              <!-- Row 3: ESTIMATED USAGE -->
-              <tr>
-                <td class="nco-bg-aqua font-bold" style="border:none;">ESTIMATED USAGE</td>
-                <td class="nco-bg-input p-1 text-center">
-                  <select id="ncoUsageYear" onchange="onNcoParamChange()" class="nco-sheet-select" title="Ubah Estimasi Penggunaan (Sinkron 2-Arah ke Sel C3 Spreadsheet)">
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3" selected>3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                  </select>
-                </td>
-                <td class="nco-bg-aqua font-semibold" style="border:none;">Tahun</td>
-                <td class="nco-bg-aqua text-right font-bold" style="border:none;" id="ncoDaysVal">1.095</td>
-                <td class="nco-bg-aqua font-semibold" style="border:none;">Hari</td>
-                <td colspan="4" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 4: MILEAGE ESTIMATION -->
-              <tr>
-                <td class="nco-bg-aqua font-bold" style="border:none;">MILEAGE ESTIMATION</td>
-                <td class="nco-bg-input p-1 text-center">
-                  <select id="ncoMileageDay" onchange="onNcoParamChange()" class="nco-sheet-select" title="Ubah Estimasi Jarak Harian (Sinkron 2-Arah ke Sel C4 Spreadsheet)">
-                    <option value="40">40</option>
-                    <option value="60" selected>60</option>
-                    <option value="80">80</option>
-                    <option value="100">100</option>
-                    <option value="120">120</option>
-                  </select>
-                </td>
-                <td class="nco-bg-aqua font-semibold" style="border:none;">Km/Hari</td>
-                <td class="nco-bg-aqua text-right font-bold" style="border:none;" id="ncoTotalKmVal">65.700</td>
-                <td class="nco-bg-aqua font-semibold" style="border:none;">Km</td>
-                <td colspan="4" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Spacer row -->
-              <tr>
-                <td colspan="9" class="nco-bg-aqua" style="border:none; height: 8px; padding: 2px;"></td>
-              </tr>
-
-              <!-- Row 5: Header VARIABLE | BRAND / MODEL -->
-              <tr>
-                <td rowspan="3" class="nco-bg-cyan text-center font-extrabold tracking-wide">VARIABLE</td>
-                <td colspan="2" class="nco-bg-cyan text-center font-extrabold tracking-wide">BRAND / MODEL</td>
-                <td colspan="6" rowspan="4" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 6: TOYOTA | NON TOYOTA -->
-              <tr>
-                <td class="nco-bg-cyan text-center font-extrabold">TOYOTA</td>
-                <td class="nco-bg-cyan text-center font-extrabold">NON TOYOTA</td>
-              </tr>
-
-              <!-- Row 7: Model Selectors C7 & D7 -->
-              <tr>
-                <td class="nco-bg-input p-1">
-                  <select id="ncoToyotaSelect" onchange="onNcoParamChange()" class="nco-sheet-select" title="Pilih Model Toyota (Sinkron 2-Arah ke Sel C7)">
-                    <option value="NEW VELOZ V HYBRID">NEW VELOZ V HYBRID</option>
-                  </select>
-                </td>
-                <td class="nco-bg-input p-1">
-                  <select id="ncoNonToyotaSelect" onchange="onNcoParamChange()" class="nco-sheet-select" title="Pilih Model Non-Toyota (Sinkron 2-Arah ke Sel D7)">
-                    <option value="BYD M6">BYD M6</option>
-                  </select>
-                </td>
-              </tr>
-
-              <!-- Row 8: POWER SOURCE -->
-              <tr>
-                <td class="nco-bg-cyan">POWER SOURCE</td>
-                <td class="nco-bg-aqua text-center font-bold text-xs" id="ncoToyotaPower">-</td>
-                <td class="nco-bg-aqua text-center font-bold text-xs" id="ncoNonToyotaPower">-</td>
-              </tr>
-
-              <!-- Row 9: OTR + OPERATE BREAKDOWN COST -->
-              <tr>
-                <td class="nco-bg-cyan">OTR</td>
-                <td class="nco-bg-aqua text-right font-bold" id="ncoToyotaOtr">-</td>
-                <td class="nco-bg-aqua text-right font-bold" id="ncoNonToyotaOtr">-</td>
-                <td colspan="4" class="nco-bg-cyan text-center font-extrabold">OPERATE BREAKDOWN COST</td>
-                <td colspan="2" rowspan="5" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 10: MAINTENANCE + TOYOTA | NON TOYOTA subheader -->
-              <tr>
-                <td class="nco-bg-cyan">MAINTENANCE</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoToyotaMaint">0</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoNonToyotaMaint">0</td>
-                <td colspan="2" class="nco-bg-cyan text-center font-extrabold">TOYOTA</td>
-                <td colspan="2" class="nco-bg-cyan text-center font-extrabold">NON TOYOTA</td>
-              </tr>
-
-              <!-- Row 11: TAX -->
-              <tr>
-                <td class="nco-bg-cyan">TAX</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoToyotaTax">-</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoNonToyotaTax">-</td>
-                <td class="nco-bg-aqua text-right text-xs" id="ncoToyotaTaxYr">-</td>
-                <td class="nco-bg-aqua text-right text-xs" id="ncoToyotaTaxYrEff">-</td>
-                <td colspan="2" class="nco-bg-aqua text-center text-xs" id="ncoNonToyotaTaxYr">-</td>
-              </tr>
-
-              <!-- Row 12: FUEL CONSUMPTION / CHARGING -->
-              <tr>
-                <td class="nco-bg-cyan">FUEL CONSUMPTION / CHARGING</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoToyotaFuel">-</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoNonToyotaFuel">-</td>
-                <td class="nco-bg-aqua text-right text-xs" id="ncoGasCost">-</td>
-                <td class="nco-bg-aqua text-right text-xs" id="ncoFuelCons">-</td>
-                <td class="nco-bg-aqua text-right text-xs" id="ncoChargeCost">-</td>
-                <td class="nco-bg-aqua text-right text-xs" id="ncoRangeKm">-</td>
-              </tr>
-
-              <!-- Row 13: LEASING RATES / YEAR -->
-              <tr>
-                <td class="nco-bg-cyan">LEASING RATES / YEAR</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoToyotaLeasing">-</td>
-                <td class="nco-bg-aqua text-right font-semibold" id="ncoNonToyotaLeasing">-</td>
-                <td colspan="2" class="nco-bg-aqua text-center text-xs" id="ncoToyotaDp">-</td>
-                <td colspan="2" class="nco-bg-aqua text-center text-xs" id="ncoNonToyotaDp">-</td>
-              </tr>
-
-              <!-- Row 14: COE (#00FF99 summary starts, NO Own Risk row) -->
-              <tr>
-                <td class="nco-bg-green">COE</td>
-                <td class="nco-bg-green text-right font-extrabold" id="ncoToyotaCoe">-</td>
-                <td class="nco-bg-green text-right font-extrabold" id="ncoNonToyotaCoe">-</td>
-                <td class="nco-bg-aqua" style="border:none;"></td>
-                <td class="nco-bg-aqua text-right text-xs font-bold" style="border:none;" id="ncoLeasingRateCell">12%</td>
-                <td colspan="4" rowspan="7" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 15: RESALE VALUE -->
-              <tr>
-                <td class="nco-bg-green">RESALE VALUE</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoToyotaRv">-</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoNonToyotaRv">-</td>
-                <td colspan="2" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 16: % DEPRESIASI -->
-              <tr>
-                <td class="nco-bg-green">%</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoToyotaDeprec">-</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoNonToyotaDeprec">-</td>
-                <td colspan="2" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 17: NCO -->
-              <tr>
-                <td class="nco-bg-green font-black">NCO</td>
-                <td class="nco-bg-green text-right font-black text-sm" id="ncoToyotaNco">-</td>
-                <td class="nco-bg-green text-right font-black text-sm" id="ncoNonToyotaNco">-</td>
-                <td colspan="2" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 18: NCO/YEAR -->
-              <tr>
-                <td class="nco-bg-green">NCO/YEAR</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoToyotaNcoYr">-</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoNonToyotaNcoYr">-</td>
-                <td colspan="2" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 19: NCO/MONTH -->
-              <tr>
-                <td class="nco-bg-green">NCO/MONTH</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoToyotaNcoMo">-</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoNonToyotaNcoMo">-</td>
-                <td colspan="2" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Row 20: NCO/DAY -->
-              <tr>
-                <td class="nco-bg-green">NCO/DAY</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoToyotaNcoDay">-</td>
-                <td class="nco-bg-green text-right font-bold" id="ncoNonToyotaNcoDay">-</td>
-                <td colspan="2" class="nco-bg-aqua" style="border:none;"></td>
-              </tr>
-
-              <!-- Spacer row -->
-              <tr>
-                <td colspan="9" class="nco-bg-aqua" style="border:none; height: 6px; padding: 2px;"></td>
-              </tr>
-
-              <!-- Row 21: INSIGHT & SUGGESTION Header -->
-              <tr>
-                <td colspan="9" class="nco-bg-cyan text-center font-black tracking-wider">INSIGHT &amp; SUGGESTION</td>
-              </tr>
-
-              <!-- Row 22: INSIGHT & SUGGESTION Body -->
-              <tr>
-                <td colspan="9" class="nco-bg-aqua p-4 text-left align-top">
-                  <div id="ncoInsightText" class="whitespace-pre-line text-xs md:text-[13px] text-black leading-relaxed font-medium">
-                    Memuat analisis perbandingan biaya kepemilikan (NCO)...
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- TOP BANNER TITLE -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-700 p-6 shadow-md text-center text-white">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold uppercase tracking-wider mb-2 backdrop-blur-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>Simulasi Komparasi Biaya Kepemilikan (Total Cost of Ownership)</span>
+          </div>
+          <h1 class="text-xl md:text-3xl font-black text-white tracking-wide uppercase drop-shadow-sm">
+            DASHBOARD NCO HEV TOYOTA &amp; BEV NON TOYOTA
+          </h1>
+          <p class="text-xs md:text-sm text-cyan-100 mt-1 max-w-3xl mx-auto font-medium">
+            Perbandingan komprehensif Nett Cost of Ownership (NCO) antara kendaraan Hybrid Toyota (HEV) melawan mobil listrik murni Non-Toyota (BEV) tersinkronisasi otomatis dengan Google Sheets.
+          </p>
         </div>
+
+        <!-- PARAMETER CONTROLS (4 CARDS) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <!-- ESTIMATED USAGE -->
+          <div class="bg-white border border-cyan-300 rounded-xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-800">ESTIMATED USAGE</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">Tahun</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <select id="ncoUsageYear" onchange="onNcoParamChange()" class="flex-1 bg-white text-slate-900 font-bold text-base border border-cyan-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none cursor-pointer">
+                <option value="1">1 Tahun</option>
+                <option value="2">2 Tahun</option>
+                <option value="3" selected>3 Tahun</option>
+                <option value="4">4 Tahun</option>
+                <option value="5">5 Tahun</option>
+              </select>
+              <div class="text-right">
+                <div id="ncoDaysCount" class="text-lg font-black text-cyan-950 font-mono">1.095</div>
+                <div class="text-[10px] text-cyan-700 font-bold uppercase">HARI (DAYS)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MILEAGE ESTIMATION -->
+          <div class="bg-white border border-cyan-300 rounded-xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-800">MILEAGE ESTIMATION</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">Km / Hari</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <select id="ncoMileageDay" onchange="onNcoParamChange()" class="flex-1 bg-white text-slate-900 font-bold text-base border border-cyan-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none cursor-pointer">
+                <option value="40">40 KM / Hari</option>
+                <option value="60" selected>60 KM / Hari</option>
+                <option value="80">80 KM / Hari</option>
+                <option value="100">100 KM / Hari</option>
+                <option value="120">120 KM / Hari</option>
+              </select>
+              <div class="text-right">
+                <div id="ncoTotalKm" class="text-lg font-black text-cyan-950 font-mono">65.700</div>
+                <div class="text-[10px] text-cyan-700 font-bold uppercase">TOTAL KM</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODEL TOYOTA SELECTOR -->
+          <div class="bg-white border border-red-300 rounded-xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-red-700">TOYOTA (HEV)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold border border-red-200">Kandidat Utama</span>
+            </div>
+            <select id="ncoToyotaSelect" onchange="onNcoParamChange()" class="w-full bg-white text-slate-900 font-bold text-sm border border-red-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none cursor-pointer">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- MODEL NON TOYOTA SELECTOR -->
+          <div class="bg-white border border-blue-300 rounded-xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-700">NON TOYOTA (BEV)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold border border-blue-200">Kompetitor</span>
+            </div>
+            <select id="ncoNonToyotaSelect" onchange="onNcoParamChange()" class="w-full bg-white text-slate-900 font-bold text-sm border border-blue-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+        </div>
+
+        <!-- MAIN COMPARISON TABLE & BREAKDOWN -->
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="table-properties" class="w-5 h-5 text-cyan-600"></i>
+              <span class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriks Perhitungan NCO &amp; Breakdown Biaya Operasional</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Formula Otomatis Sesuai Spreadsheet</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs md:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800 border-b border-slate-200 font-bold text-xs uppercase tracking-wider">
+                  <th class="p-3 w-1/4 border-r border-slate-200 uppercase tracking-wider text-slate-900 font-black">VARIABLE</th>
+                  <th class="p-3 w-1/4 border-r border-slate-200 bg-red-50 text-red-700 font-black uppercase tracking-wider">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>
+                      <span>TOYOTA (HEV)</span>
+                    </div>
+                  </th>
+                  <th class="p-3 w-1/4 border-r border-slate-200 bg-blue-50 text-blue-700 font-black uppercase tracking-wider">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                      <span>NON TOYOTA (BEV)</span>
+                    </div>
+                  </th>
+                  <th class="p-3 w-1/4 bg-slate-100 text-slate-800 font-black uppercase tracking-wider" colspan="2">
+                    <div class="text-center">OPERATE BREAKDOWN COST</div>
+                  </th>
+                </tr>
+                <tr class="bg-slate-50 text-[11px] text-slate-600 border-b border-slate-200 font-semibold">
+                  <th class="p-2 border-r border-slate-200"></th>
+                  <th id="thToyotaModelName" class="p-2 border-r border-slate-200 font-bold text-red-700 bg-red-50/60">NEW VELOZ V HYBRID</th>
+                  <th id="thNonToyotaModelName" class="p-2 border-r border-slate-200 font-bold text-blue-700 bg-blue-50/60">BYD M6</th>
+                  <th class="p-2 border-r border-slate-200 text-center font-bold text-red-700 bg-slate-100 w-1/8">TOYOTA</th>
+                  <th class="p-2 text-center font-bold text-blue-700 bg-slate-100 w-1/8">NON TOYOTA</th>
+                </tr>
+              </thead>
+              <tbody id="ncoTableBody" class="divide-y divide-slate-200 font-mono">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INSIGHT & SUGGESTION BOX -->
+        <div class="rounded-2xl border-2 border-cyan-400/60 shadow-2xl overflow-hidden">
+
+          <!-- Header Banner Cyan -->
+          <div class="bg-cyan-400 text-slate-950 px-6 py-3 font-black text-sm md:text-base tracking-wider uppercase flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="brain" class="w-5 h-5 text-slate-950"></i>
+              <span>INSIGHT &amp; SUGGESTION</span>
+            </div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-950/20 text-slate-900 border border-slate-950/30">
+              AI Automated Analysis
+            </span>
+          </div>
+
+          <!-- Content Area Cyan Tint -->
+          <div class="bg-cyan-100/90 text-slate-900 p-6 md:p-8 space-y-4 font-sans text-xs md:text-sm leading-relaxed shadow-inner">
+            <h2 class="text-base md:text-lg font-black text-slate-950 tracking-wide uppercase border-b border-cyan-300 pb-2 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-5 h-5 text-amber-600"></i>
+              <span>INSIGHT DAN REKOMENDASI</span>
+            </h2>
+
+            <div id="aiInsightList" class="space-y-3 font-normal text-slate-900">
+              <!-- Dynamic bullets inserted here -->
+            </div>
+
+            <!-- Highlight Pilihan Paling Ekonomis -->
+            <div class="p-4 rounded-xl bg-cyan-200/80 border-2 border-cyan-500 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-900 block mb-1">PILIHAN PALING EKONOMIS:</span>
+                <div id="aiMostEconomical" class="text-base md:text-lg font-black text-red-700">Toyota New Veloz V Hybrid</div>
+              </div>
+              <div class="sm:text-right">
+                <span class="text-[10px] font-bold uppercase text-cyan-800 block">Estimasi Penghematan:</span>
+                <span id="aiDailySavingsBadge" class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-sm">Hemat Harian</span>
+              </div>
+            </div>
+
+            <!-- Keunggulan Utama Toyota -->
+            <div class="pt-2 border-t border-cyan-300">
+              <h3 class="text-sm font-black text-slate-950 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
+                <span>KEUNGGULAN UTAMA TOYOTA</span>
+              </h3>
+              <p id="aiKeunggulanToyota" class="text-xs md:text-sm text-slate-800 italic leading-relaxed text-justify">
+                Toyota bukan sekadar kendaraan, melainkan ketenangan pikiran (Peace of Mind). Dengan teknologi Hybrid yang matang, Anda mendapatkan efisiensi bahan bakar maksimal tanpa kekhawatiran infrastruktur pengisian daya. Didukung oleh jaringan servis terluas di Indonesia dan nilai jual kembali yang legendaris, Toyota adalah investasi paling aman dan terpercaya bagi mobilitas keluarga Anda. Cerdas pilihannya, terjaga nilainya.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
       </div>
 
     </div>
@@ -6410,10 +6372,45 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         }).join('');
       }
 
-      // Chart 1: Monthly Customer Overdue vs Current Count
+      // Chart 1: Monthly Customer Overdue vs Current Count + Data Labels langsung pada grafik
       const ctxAR = document.getElementById('chartARBalance');
       if (ctxAR && typeof Chart !== 'undefined') {
         if (chartARBalance) chartARBalance.destroy();
+        const arMonthLabelsPlugin = {
+          id: 'arMonthLabels',
+          afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const metaOD = chart.getDatasetMeta(0);
+            const metaCur = chart.getDatasetMeta(1);
+            if (!metaOD || !metaCur || !metaCur.data) return;
+            ctx.save();
+            ctx.textAlign = 'center';
+            for (let i = 0; i < monthNamesIndo.length; i++) {
+              const st = monthlyStats[monthNamesIndo[i]];
+              if (!st || st.total === 0) continue;
+              const barOD = metaOD.data[i];
+              const barCur = metaCur.data[i];
+              const topY = Math.min(barCur ? barCur.y : 9999, barOD ? barOD.y : 9999);
+              const x = (barCur || barOD).x;
+
+              // Tampilkan jumlah Overdue & Current jelas di atas batang
+              if (st.odCount > 0) {
+                ctx.font = 'bold 9.5px "Plus Jakarta Sans", sans-serif';
+                ctx.fillStyle = '#be123c';
+                ctx.fillText(`${st.odCount} OD`, x, topY - 14);
+                ctx.font = 'bold 9.5px "Plus Jakarta Sans", sans-serif';
+                ctx.fillStyle = '#047857';
+                ctx.fillText(`${st.curCount}`, x, topY - 3);
+              } else {
+                ctx.font = 'bold 10px "Plus Jakarta Sans", sans-serif';
+                ctx.fillStyle = '#047857';
+                ctx.fillText(`${st.curCount}`, x, topY - 4);
+              }
+            }
+            ctx.restore();
+          }
+        };
+
         chartARBalance = new Chart(ctxAR.getContext('2d'), {
           type: 'bar',
           data: {
@@ -6433,12 +6430,14 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
               }
             ]
           },
+          plugins: [arMonthLabelsPlugin],
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 30 } },
             scales: {
               x: { stacked: true, grid: { display: false }, ticks: { color: '#334155', font: { weight: 'bold' } } },
-              y: { stacked: true, grid: { color: '#e2e8f0' }, ticks: { color: '#475569' } }
+              y: { stacked: true, grace: '18%', grid: { color: '#e2e8f0' }, ticks: { color: '#475569' } }
             },
             plugins: {
               legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
@@ -6457,15 +6456,42 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         });
       }
 
-      // Chart 2: Aging OD Buckets (1-7..>90 Hari)
+      // Chart 2: Aging OD Buckets (1-7..>90 Hari) + Data Labels langsung di atas batang
       const ctxBucket = document.getElementById('chartARAging');
       if (ctxBucket && typeof Chart !== 'undefined') {
         if (chartARAging) chartARAging.destroy();
         const bLabels = ['1-7 Hr', '8-14 Hr', '15-30 Hr', '31-45 Hr', '46-60 Hr', '61-90 Hr', '>90 Hr'];
-        const bVals = [
+        const bRaw = [
           odBuckets.b1_7, odBuckets.b8_14, odBuckets.b15_30,
           odBuckets.b31_45, odBuckets.b46_60, odBuckets.b61_90, odBuckets.b_gt90
-        ].map(v => v / 1000000000);
+        ];
+        const bVals = bRaw.map(v => v / 1000000000);
+        const arBucketLabelsPlugin = {
+          id: 'arBucketLabels',
+          afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const meta = chart.getDatasetMeta(0);
+            if (!meta || !meta.data) return;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 9.5px "Plus Jakarta Sans", sans-serif';
+            meta.data.forEach((bar, i) => {
+              const rawVal = bRaw[i] || 0;
+              let txt = '0';
+              if (rawVal >= 1000000000) {
+                txt = (rawVal / 1000000000).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + 'M';
+              } else if (rawVal >= 1000000) {
+                txt = Math.round(rawVal / 1000000) + 'Jt';
+              } else if (rawVal > 0) {
+                txt = formatCurrencyCompact(rawVal);
+              }
+              ctx.fillStyle = rawVal > 0 ? '#0f172a' : '#94a3b8';
+              ctx.fillText(txt, bar.x, bar.y - 6);
+            });
+            ctx.restore();
+          }
+        };
+
         chartARAging = new Chart(ctxBucket.getContext('2d'), {
           type: 'bar',
           data: {
@@ -6477,9 +6503,11 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
               borderRadius: 5
             }]
           },
+          plugins: [arBucketLabelsPlugin],
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
             plugins: {
               legend: { display: false },
               tooltip: {
@@ -6490,7 +6518,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
             },
             scales: {
               x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 10, weight: 'bold' } } },
-              y: { grid: { color: '#e2e8f0' }, ticks: { color: '#475569', callback: v => 'Rp ' + v + 'M' } }
+              y: { grace: '18%', grid: { color: '#e2e8f0' }, ticks: { color: '#475569', callback: v => 'Rp ' + v + 'M' } }
             }
           }
         });
@@ -8233,7 +8261,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     // Helper parse GViz table to Trade In records
     
     // ==============================================================================
-    // --- TAB 0: eNCOmpare ENGINE (SPREADSHEET EXACT LAYOUT + 2-WAY SYNC + PDF) ---
+    // --- TAB 0: eNCOmpare ENGINE (MODEL AWAL KARTU MODERN + PDF + SINKRONISASI LIVE 2-ARAH) ---
     // ==============================================================================
     window.encompareState = {
       usageYear: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.usageYear) || 3,
@@ -8258,6 +8286,132 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         sel.appendChild(opt);
       }
       sel.value = strVal;
+    }
+
+    function parseGvizToNcoCatalog(compTable, masterTable) {
+      if (!compTable || !compTable.rows || compTable.rows.length < 5) return null;
+      try {
+        const gNum = (cell) => {
+          if (!cell || cell.v === null || cell.v === undefined) return 0;
+          if (typeof cell.v === 'number') return cell.v;
+          const clean = String(cell.v).replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        };
+        const gStr = (cell) => {
+          if (!cell) return '';
+          if (cell.v !== null && cell.v !== undefined && typeof cell.v === 'string') return cell.v.trim();
+          if (cell.f !== null && cell.f !== undefined) return String(cell.f).trim();
+          if (cell.v !== null && cell.v !== undefined) return String(cell.v).trim();
+          return '';
+        };
+
+        const masterDeprec = {};
+        const masterRv = {};
+        const masterMc = {};
+        const interestRates = {};
+
+        if (masterTable && masterTable.rows) {
+          masterTable.rows.forEach((r) => {
+            if (!r || !r.c) return;
+            const c = r.c;
+            const codeRv = gStr(c[3]);
+            const modelRv = gStr(c[4]).toLowerCase();
+            if (codeRv && modelRv && /^\d/.test(codeRv)) {
+              const y = codeRv.charAt(0);
+              masterDeprec[`${modelRv}|${y}`] = gNum(c[5]);
+              masterRv[`${modelRv}|${y}`] = gNum(c[6]);
+            }
+            const codeMc = gStr(c[7]);
+            const modelMc = gStr(c[8]).toLowerCase();
+            if (codeMc && modelMc && /^\d/.test(codeMc)) {
+              const y = codeMc.charAt(0);
+              masterMc[`${modelMc}|${y}`] = gNum(c[9]);
+            }
+            const rateYr = gNum(c[12]);
+            const rateVal = gNum(c[13]);
+            if (rateYr >= 1 && rateYr <= 5 && rateVal > 0) {
+              interestRates[String(Math.round(rateYr))] = rateVal;
+            }
+          });
+        }
+
+        const toyotaModels = {};
+        const nonToyotaModels = {};
+        let mode = null;
+
+        for (let rIdx = 0; rIdx < compTable.rows.length; rIdx++) {
+          const r = compTable.rows[rIdx];
+          if (!r || !r.c) continue;
+          const c = r.c;
+          const aVal = gStr(c[0]);
+          const bVal = gStr(c[1]);
+          const uA = aVal.toUpperCase();
+          const uB = bVal.toUpperCase();
+          // Stop before the secondary depreciation summary table at bottom of Comparison sheet
+          if (uB.includes('DEPRECIATION') || uA.includes('DEPRECIATION')) break;
+          if (!aVal) continue;
+          if (uA === 'NCO MODEL TOYOTA' || uA === 'MODEL TOYOYA' || uA === 'MODEL TOYOTA') {
+            if (Object.keys(toyotaModels).length > 0 && Object.keys(nonToyotaModels).length > 0) break;
+            mode = 'TOYOTA';
+            continue;
+          }
+          if (uA.includes('NCO MODEL NON TOYOTA') || uA === 'MODEL NON TOYOTA') {
+            mode = 'NON_TOYOTA';
+            continue;
+          }
+          if (uA.includes('ESTIMATED') || uA.includes('COMPARE') || !mode) continue;
+
+          const otr = gNum(c[2]);
+          if (otr < 10000000) continue;
+
+          const mLow = aVal.toLowerCase();
+          const maintenance = {};
+          const resale_value = {};
+          const depreciation = {};
+          const rvCols = [9, 10, 11, 12, 13];
+          for (let y = 1; y <= 5; y++) {
+            const ys = String(y);
+            maintenance[ys] = (masterMc[`${mLow}|${ys}`] !== undefined) ? masterMc[`${mLow}|${ys}`] : (y >= 4 ? gNum(c[14]) : 0);
+            const fallbackRv = gNum(c[rvCols[y - 1]]);
+            resale_value[ys] = (masterRv[`${mLow}|${ys}`] !== undefined && masterRv[`${mLow}|${ys}`] > 0) ? masterRv[`${mLow}|${ys}`] : fallbackRv;
+            const dVal = masterDeprec[`${mLow}|${ys}`];
+            depreciation[ys] = (dVal !== undefined && dVal > 0) ? dVal : (otr > 0 && resale_value[ys] > 0 ? Number(((otr - resale_value[ys]) / otr).toFixed(4)) : 0);
+          }
+
+          const entry = {
+            type_car: bVal,
+            otr: otr,
+            power_source: gStr(c[4]),
+            tax_year: gNum(c[6]),
+            gasoline_cost: gNum(c[8]),
+            fuel_consumption: gNum(c[7]),
+            charging_cost: gNum(c[8]),
+            range_km: gNum(c[5]) > 0 ? gNum(c[5]) : gNum(c[7]),
+            dp_leasing: gNum(c[15]),
+            own_risk: gNum(c[16]),
+            warranty: gStr(c[17]),
+            maintenance,
+            resale_value,
+            depreciation
+          };
+
+          if (mode === 'TOYOTA') toyotaModels[aVal] = entry;
+          else if (mode === 'NON_TOYOTA') nonToyotaModels[aVal] = entry;
+        }
+
+        if (Object.keys(toyotaModels).length > 0 && Object.keys(nonToyotaModels).length > 0) {
+          const prevRates = (appData.nco_data && appData.nco_data.interest_rates) || { '1': 0.03, '2': 0.06, '3': 0.12, '4': 0.20, '5': 0.30 };
+          return {
+            toyota_models: toyotaModels,
+            non_toyota_models: nonToyotaModels,
+            interest_rates: Object.keys(interestRates).length >= 3 ? interestRates : prevRates
+          };
+        }
+      } catch (err) {
+        console.warn('Error parsing NCO catalog from Comparison/Master:', err);
+      }
+      return null;
     }
 
     function renderEncompareTab() {
@@ -8350,6 +8504,16 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const days = isExactLiveMatch && live.daysCount ? live.daysCount : (365 * years);
       const totalKm = isExactLiveMatch && live.totalKm ? live.totalKm : (kmDay * days);
 
+      // Update Parameter Counters & Model Table Headers (Model Awal)
+      const daysEl = document.getElementById('ncoDaysCount');
+      if (daysEl) daysEl.textContent = formatSheetNum(days);
+      const kmEl = document.getElementById('ncoTotalKm');
+      if (kmEl) kmEl.textContent = formatSheetNum(totalKm);
+      const thToyota = document.getElementById('thToyotaModelName');
+      if (thToyota) thToyota.textContent = tKey;
+      const thNonToyota = document.getElementById('thNonToyotaModelName');
+      if (thNonToyota) thNonToyota.textContent = ntKey;
+
       const tPower = (isExactLiveMatch && live.powerSourceToyota) ? live.powerSourceToyota : (tMod.power_source || 'Intern. Comb Engine + Electric Motor');
       const ntPower = (isExactLiveMatch && live.powerSourceNonToyota) ? live.powerSourceNonToyota : (ntMod.power_source || 'Electric Motor');
 
@@ -8361,10 +8525,10 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const ntMaint = (isExactLiveMatch && live.maintNonToyota !== null && live.maintNonToyota !== undefined)
         ? live.maintNonToyota : ((ntMod.maintenance && ntMod.maintenance[yrStr] !== undefined) ? ntMod.maintenance[yrStr] : 0);
 
-      const tTaxYr = tMod.tax_year || 0;
-      const tTaxYrEff = 0.97 * tTaxYr;
+      const tTaxYr = (isExactLiveMatch && live.taxToyotaYr) ? live.taxToyotaYr : (tMod.tax_year || 0);
+      const tTaxYrEff = (isExactLiveMatch && live.taxToyotaYrEff) ? live.taxToyotaYrEff : (0.97 * tTaxYr);
       const tTax = (isExactLiveMatch && live.taxToyota !== null && live.taxToyota !== undefined) ? live.taxToyota : (years * tTaxYrEff);
-      const ntTaxYr = ntMod.tax_year || 0;
+      const ntTaxYr = (isExactLiveMatch && live.taxNonToyotaYr) ? live.taxNonToyotaYr : (ntMod.tax_year || 0);
       const ntTax = (isExactLiveMatch && live.taxNonToyota !== null && live.taxNonToyota !== undefined) ? live.taxNonToyota : (years * ntTaxYr);
 
       const gasCost = (isExactLiveMatch && live.gasolineCost) ? live.gasolineCost : (tMod.gasoline_cost || 15950);
@@ -8407,96 +8571,179 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const tNcoDay = (isExactLiveMatch && live.ncoDayToyota) ? live.ncoDayToyota : (tNcoMo / 31);
       const ntNcoDay = (isExactLiveMatch && live.ncoDayNonToyota) ? live.ncoDayNonToyota : (ntNcoMo / 31);
 
-      // Update DOM Spreadsheet Cells
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setTxt('ncoDaysVal', formatSheetNum(days));
-      setTxt('ncoTotalKmVal', formatSheetNum(totalKm));
+      const formatRp = (num) => 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+      const formatPct = (num) => Math.round(Math.abs(Number(num) || 0) * (Math.abs(Number(num) || 0) <= 1 ? 100 : 1)) + '%';
 
-      setTxt('ncoToyotaPower', tPower);
-      setTxt('ncoNonToyotaPower', ntPower);
-
-      setTxt('ncoToyotaOtr', formatSheetNum(tOtr));
-      setTxt('ncoNonToyotaOtr', formatSheetNum(ntOtr));
-
-      setTxt('ncoToyotaMaint', formatSheetNum(tMaint));
-      setTxt('ncoNonToyotaMaint', formatSheetNum(ntMaint));
-
-      setTxt('ncoToyotaTax', formatSheetNum(tTax));
-      setTxt('ncoNonToyotaTax', formatSheetNum(ntTax));
-      setTxt('ncoToyotaTaxYr', formatSheetNum(tTaxYr));
-      setTxt('ncoToyotaTaxYrEff', formatSheetNum(tTaxYrEff));
-      setTxt('ncoNonToyotaTaxYr', formatSheetNum(ntTaxYr));
-
-      setTxt('ncoToyotaFuel', formatSheetNum(tFuel));
-      setTxt('ncoNonToyotaFuel', formatSheetNum(ntFuel));
-      setTxt('ncoGasCost', formatSheetNum(gasCost));
-      setTxt('ncoFuelCons', formatSheetNum(fuelCons));
-      setTxt('ncoChargeCost', formatSheetNum(chgCost));
-      setTxt('ncoRangeKm', formatSheetNum(rngKm));
-
-      setTxt('ncoToyotaLeasing', formatSheetNum(tLeasing));
-      setTxt('ncoNonToyotaLeasing', formatSheetNum(ntLeasing));
-      setTxt('ncoToyotaDp', formatSheetNum(tDp));
-      setTxt('ncoNonToyotaDp', formatSheetNum(ntDp));
-      setTxt('ncoLeasingRateCell', Math.round(effRate * 100) + '%');
-
-      setTxt('ncoToyotaCoe', formatSheetNum(tCoe));
-      setTxt('ncoNonToyotaCoe', formatSheetNum(ntCoe));
-
-      setTxt('ncoToyotaRv', formatSheetNum(tRv));
-      setTxt('ncoNonToyotaRv', formatSheetNum(ntRv));
-
-      setTxt('ncoToyotaDeprec', Math.round(tDeprec * 100) + '%');
-      setTxt('ncoNonToyotaDeprec', Math.round(ntDeprec * 100) + '%');
-
-      setTxt('ncoToyotaNco', formatSheetNum(tNco));
-      setTxt('ncoNonToyotaNco', formatSheetNum(ntNco));
-      setTxt('ncoToyotaNcoYr', formatSheetNum(tNcoYr));
-      setTxt('ncoNonToyotaNcoYr', formatSheetNum(ntNcoYr));
-      setTxt('ncoToyotaNcoMo', formatSheetNum(tNcoMo));
-      setTxt('ncoNonToyotaNcoMo', formatSheetNum(ntNcoMo));
-      setTxt('ncoToyotaNcoDay', formatSheetNum(tNcoDay));
-      setTxt('ncoNonToyotaNcoDay', formatSheetNum(ntNcoDay));
-
-      // Winner / Hemat summary pill
-      const diffNco = ntNco - tNco;
-      const winnerEl = document.getElementById('ncoQuickWinnerBadge');
-      if (winnerEl) {
-        if (diffNco > 0) {
-          const pct = ntNco > 0 ? Math.round((diffNco / ntNco) * 100) : 0;
-          winnerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold';
-          winnerEl.textContent = `${tKey} lebih hemat Rp ${formatSheetNum(diffNco)} (${pct}%) dibanding ${ntKey}`;
-        } else if (diffNco < 0) {
-          winnerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-300 text-xs font-bold';
-          winnerEl.textContent = `Selisih NCO Rp ${formatSheetNum(Math.abs(diffNco))} selama ${years} tahun`;
-        } else {
-          winnerEl.textContent = `NCO seimbang pada ${years} tahun`;
+      // --- RENDER TABEL MODEL AWAL (100% DATA & RUMUS SESUAI SPREADSHEET TERBARU) ---
+      const rows = [
+        {
+          label: 'POWER SOURCE',
+          toyota: tPower,
+          nonToyota: ntPower,
+          bkToyota: '-',
+          bkNonToyota: '-',
+          cls: ''
+        },
+        {
+          label: 'OTR PRICE',
+          toyota: formatRp(tOtr),
+          nonToyota: formatRp(ntOtr),
+          bkToyota: '-',
+          bkNonToyota: '-',
+          cls: 'font-bold'
+        },
+        {
+          label: 'MAINTENANCE COST',
+          toyota: formatRp(tMaint),
+          nonToyota: formatRp(ntMaint),
+          bkToyota: '-',
+          bkNonToyota: '-'
+        },
+        {
+          label: 'TAX',
+          toyota: formatRp(tTax),
+          nonToyota: formatRp(ntTax),
+          bkToyota: `${formatRp(tTaxYrEff)} / thn`,
+          bkNonToyota: `${formatRp(ntTaxYr)} / thn`
+        },
+        {
+          label: 'GASOLINE / CHARGING COST',
+          toyota: formatRp(tFuel),
+          nonToyota: formatRp(ntFuel),
+          bkToyota: `${formatRp(gasCost)} / ${fuelCons} km/L`,
+          bkNonToyota: `${formatRp(chgCost)} / ${rngKm} km`
+        },
+        {
+          label: 'LEASING RATES',
+          toyota: formatRp(tLeasing),
+          nonToyota: formatRp(ntLeasing),
+          bkToyota: `DP 20%: ${formatRp(tDp)}`,
+          bkNonToyota: `DP 20%: ${formatRp(ntDp)}`
+        },
+        {
+          label: 'COE (Cost of Ownership Experience)',
+          toyota: formatRp(tCoe),
+          nonToyota: formatRp(ntCoe),
+          bkToyota: '',
+          bkNonToyota: '',
+          cls: 'bg-slate-100 font-bold text-slate-900 border-y border-slate-200'
+        },
+        {
+          label: 'RESALE VALUE',
+          toyota: formatRp(tRv),
+          nonToyota: formatRp(ntRv),
+          bkToyota: '',
+          bkNonToyota: '',
+          cls: 'text-emerald-700 font-bold'
+        },
+        {
+          label: '% (Depresiasi Nilai)',
+          toyota: formatPct(tDeprec),
+          nonToyota: formatPct(ntDeprec),
+          bkToyota: '',
+          bkNonToyota: '',
+          cls: 'text-slate-600 font-semibold'
+        },
+        {
+          label: 'NCO (Nett Cost of Ownership)',
+          toyota: formatRp(tNco),
+          nonToyota: formatRp(ntNco),
+          bkToyota: '',
+          bkNonToyota: '',
+          cls: 'bg-emerald-50 text-emerald-800 font-black text-sm md:text-base border-y-2 border-emerald-500'
+        },
+        {
+          label: 'NCO/YEAR',
+          toyota: formatRp(tNcoYr),
+          nonToyota: formatRp(ntNcoYr),
+          bkToyota: '',
+          bkNonToyota: ''
+        },
+        {
+          label: 'NCO/MONTH',
+          toyota: formatRp(tNcoMo),
+          nonToyota: formatRp(ntNcoMo),
+          bkToyota: '',
+          bkNonToyota: ''
+        },
+        {
+          label: 'NCO/DAY',
+          toyota: formatRp(tNcoDay),
+          nonToyota: formatRp(ntNcoDay),
+          bkToyota: '',
+          bkNonToyota: '',
+          cls: 'bg-cyan-50 text-cyan-900 font-black text-sm md:text-base border-t-2 border-cyan-500'
         }
+      ];
+
+      const tbody = document.getElementById('ncoTableBody');
+      if (tbody) {
+        tbody.innerHTML = rows.map(r => `
+          <tr class="${r.cls || 'hover:bg-slate-50/70'} transition">
+            <td class="p-3 border-r border-slate-200 text-slate-900 font-bold text-xs md:text-sm">${r.label}</td>
+            <td class="p-3 border-r border-slate-200 bg-red-50/40 text-red-700 text-xs md:text-sm font-bold">${r.toyota}</td>
+            <td class="p-3 border-r border-slate-200 bg-blue-50/40 text-blue-700 text-xs md:text-sm font-bold">${r.nonToyota}</td>
+            <td class="p-2 border-r border-slate-200 text-center text-xs text-slate-700 font-medium">${r.bkToyota || '-'}</td>
+            <td class="p-2 text-center text-xs text-slate-700 font-medium">${r.bkNonToyota || '-'}</td>
+          </tr>
+        `).join('');
       }
 
-      // Insight & Suggestion text (Row 22)
-      const insightEl = document.getElementById('ncoInsightText');
-      if (insightEl) {
-        if (isExactLiveMatch && live.insightText) {
-          insightEl.textContent = live.insightText;
-        } else {
-          const savingAbs = Math.abs(Math.round(diffNco));
-          const pctSave = ntNco > 0 ? Math.round((savingAbs / ntNco) * 100) : 0;
-          const winnerName = diffNco >= 0 ? `Toyota ${tKey}` : ntKey;
-          const tMoStr = formatSheetNum(tNcoMo);
-          const ntMoStr = formatSheetNum(ntNcoMo);
-          insightEl.textContent =
-            `Insight: ${diffNco >= 0 ? `Toyota ${tKey} menawarkan efisiensi finansial yang jauh lebih unggul dengan Nett Cost of Ownership (NCO) ${pctSave}% lebih rendah dibandingkan ${ntKey}. Depresiasi nilai jual kembali (resale value) ${ntKey} (${Math.round(ntDeprec * 100)}%) dan beban leasing menciptakan total biaya kepemilikan lebih tinggi.` : `${ntKey} memiliki NCO lebih rendah sebesar Rp ${formatSheetNum(savingAbs)}, namun Toyota ${tKey} unggul dalam kestabilan nilai jual kembali (${Math.round(100 - tDeprec * 100)}% bertahan) serta ketenangan servis purna jual.`}
+      // --- INSIGHT & SUGGESTION BOX (MODEL AWAL) ---
+      const savingsPerDay = Math.abs(ntNcoDay - tNcoDay);
+      const diffNco = ntNco - tNco;
+      const pctSave = ntNco > 0 ? Math.round((Math.abs(diffNco) / ntNco) * 100) : 0;
 
-` +
-            `Rekomendasi: Pilih ${winnerName} untuk penggunaan jangka panjang ${years} tahun (${formatSheetNum(totalKm)} Km) guna ${diffNco >= 0 ? `menghemat pengeluaran total sebesar Rp ${formatSheetNum(savingAbs)}` : `mendapatkan efisiensi biaya operasional optimal`}.
+      const badgeEl = document.getElementById('aiDailySavingsBadge');
+      if (badgeEl) badgeEl.textContent = `Hemat ${formatRp(savingsPerDay)} / Hari`;
 
-` +
-            `Perbandingan Biaya Bulanan: Toyota ${tKey} (NCO Rp ${tMoStr}/bulan) vs ${ntKey} (NCO Rp ${ntMoStr}/bulan).
+      const bulletList = document.getElementById('aiInsightList');
+      const econEl = document.getElementById('aiMostEconomical');
+      const keunggulanEl = document.getElementById('aiKeunggulanToyota');
 
-` +
-            `Keunggulan Utama Toyota: Simbol ketenangan pikiran (Peace of Mind). Toyota menghadirkan teknologi ${tMod.type_car === 'HEV' ? 'Hybrid mutakhir yang efisien tanpa hambatan charging' : 'andal yang teruji'}, didukung nilai jual kembali yang stabil dan jaringan servis terluas, menjadikannya investasi paling aman untuk mobilitas Anda.`;
+      if (isExactLiveMatch && live.insightText && live.insightText.length > 20) {
+        const rawText = live.insightText;
+        let insightPart = rawText;
+        let keunggulanPart = '';
+        let econFound = '';
+
+        const keuMatch = insightPart.match(/Keunggulan\s+Utama\s+Toyota\s*:\s*([\s\S]+)/i);
+        if (keuMatch) {
+          keunggulanPart = keuMatch[1].trim();
+          insightPart = insightPart.substring(0, keuMatch.index).trim();
         }
+
+        const econMatch = insightPart.match(/Pilihan\s+Paling\s+Ekonomis\s*:\s*([^\n\r]+)/i);
+        if (econMatch) {
+          econFound = econMatch[1].trim();
+          insightPart = (insightPart.substring(0, econMatch.index) + '\n' + insightPart.substring(econMatch.index + econMatch[0].length)).trim();
+        }
+
+        const paras = insightPart.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        if (bulletList) {
+          bulletList.innerHTML = `<div class="space-y-3">${paras.map(p => {
+            const lm = p.match(/^([^:]{3,35}:)\s*(.*)$/);
+            if (lm) return `<p class="leading-relaxed"><strong>${escapeHtmlStr(lm[1])}</strong> ${escapeHtmlStr(lm[2])}</p>`;
+            return `<p class="leading-relaxed">${escapeHtmlStr(p)}</p>`;
+          }).join('')}</div>`;
+        }
+        if (econEl) econEl.textContent = econFound || (diffNco >= 0 ? `Toyota ${tKey}` : ntKey);
+        if (keunggulanEl && keunggulanPart) keunggulanEl.textContent = keunggulanPart;
+      } else if (bulletList) {
+        const winnerName = diffNco >= 0 ? `Toyota ${tKey}` : ntKey;
+        bulletList.innerHTML = `
+          <div class="space-y-2.5">
+            <p>
+              <strong>Insight:</strong> ${diffNco >= 0
+                ? `Toyota <strong>${tKey}</strong> menawarkan efisiensi finansial yang lebih unggul dengan Nett Cost of Ownership (NCO) <strong>${pctSave}% lebih rendah</strong> (${formatRp(tNco)}) dibandingkan <strong>${ntKey}</strong> (${formatRp(ntNco)}) selama ${years} tahun penggunaan (${formatSheetNum(totalKm)} Km).`
+                : `<strong>${ntKey}</strong> mencatat NCO ${formatRp(ntNco)} dibandingkan Toyota <strong>${tKey}</strong> (${formatRp(tNco)}), sementara Toyota unggul pada stabilitas nilai jual kembali (${Math.round((1 - tDeprec) * 100)}% bertahan).`}
+            </p>
+            <p>
+              <strong>Rekomendasi:</strong> Pilih <strong>${winnerName}</strong> untuk penggunaan ${years} tahun guna mengoptimalkan biaya operasional dengan total selisih NCO sebesar <strong>${formatRp(Math.abs(diffNco))}</strong> (${formatRp(savingsPerDay)} / hari).
+            </p>
+          </div>
+        `;
+        if (econEl) econEl.textContent = `${winnerName} (NCO ${formatRp(diffNco >= 0 ? tNcoMo : ntNcoMo)}/bulan)`;
       }
     }
 
@@ -8524,14 +8771,14 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       let offscreen = null;
       try {
         offscreen = document.createElement('div');
-        offscreen.style.cssText = 'position:fixed; left:-10000px; top:0; width:1120px; background:#ffffff; padding:20px; z-index:-1;';
+        offscreen.style.cssText = 'position:fixed; left:-10000px; top:0; width:980px; background:#ffffff; padding:20px; z-index:-1;';
 
         const docHeader = document.createElement('div');
-        docHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:10px; border-bottom:2px solid #dc2626; font-family:Calibri,Arial,sans-serif;';
+        docHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid #dc2626; font-family:Plus Jakarta Sans,Arial,sans-serif;';
         docHeader.innerHTML = `
           <div>
             <div style="font-size:15px; font-weight:900; color:#dc2626; letter-spacing:0.04em;">TUNAS TOYOTA BEKASI</div>
-            <div style="font-size:11px; color:#334155; font-weight:600;">Dokumen Simulasi Perhitungan Net Cost of Ownership (NCO) Customer</div>
+            <div style="font-size:11px; color:#334155; font-weight:600;">Dokumen Simulasi Perhitungan Nett Cost of Ownership (NCO) Customer</div>
           </div>
           <div style="text-align:right; font-size:11px; color:#334155;">
             <div style="font-weight:700; color:#0f172a;">${window.encompareState.toyotaModel} vs ${window.encompareState.nonToyotaModel}</div>
@@ -8541,13 +8788,12 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         offscreen.appendChild(docHeader);
 
         const clone = printable.cloneNode(true);
-        clone.style.minWidth = '0';
         clone.style.width = '100%';
         clone.querySelectorAll('select').forEach(sel => {
           const origSel = printable.querySelector('#' + sel.id);
           const valText = origSel && origSel.options[origSel.selectedIndex] ? origSel.options[origSel.selectedIndex].text : sel.value;
           const badge = document.createElement('div');
-          badge.style.cssText = 'background:#FEF2CB; color:#000000; font-weight:800; font-size:13px; text-align:center; padding:4px 6px;';
+          badge.style.cssText = 'background:#f8fafc; color:#0f172a; font-weight:800; font-size:13px; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px;';
           badge.textContent = valText;
           sel.parentNode.replaceChild(badge, sel);
         });
@@ -8563,7 +8809,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
         const imgData = canvas.toDataURL('image/png');
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF('l', 'mm', 'a4');
+        const pdf = new jsPDF('p', 'mm', 'a4');
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
         const margin = 8;
@@ -8799,17 +9045,23 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
     async function fetchLiveEncompareSheet() {
       try {
-        const encTable = await fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0');
-        if (encTable) {
-          const updated = parseGvizToEncompare(encTable);
-          if (updated) {
-            renderEncompareTab();
-            try {
-              const cached = JSON.parse(localStorage.getItem('tunas_live_app_data') || '{}');
-              cached.nco_live_data = appData.nco_live_data;
-              localStorage.setItem('tunas_live_app_data', JSON.stringify(cached));
-            } catch (e) {}
-          }
+        const [compTable, masterTable, encTable] = await Promise.all([
+          fetchGvizJsonp('Comparison', '&headers=0').catch(() => null),
+          fetchGvizJsonp('Master', '&headers=0').catch(() => null),
+          fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(() => null)
+        ]);
+        const liveCatalog = parseGvizToNcoCatalog(compTable, masterTable);
+        if (liveCatalog) appData.nco_data = liveCatalog;
+
+        const encUpdated = encTable ? parseGvizToEncompare(encTable) : false;
+        if (encUpdated || liveCatalog) {
+          renderEncompareTab();
+          try {
+            const cached = JSON.parse(localStorage.getItem('tunas_live_app_data') || '{}');
+            if (liveCatalog) cached.nco_data = appData.nco_data;
+            if (encUpdated) cached.nco_live_data = appData.nco_live_data;
+            localStorage.setItem('tunas_live_app_data', JSON.stringify(cached));
+          } catch (e) {}
         }
       } catch (err) {
         console.warn('Direct fetch eNCOmpare err:', err);
@@ -10195,12 +10447,14 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         const polregQuery = encodeURIComponent("SELECT J, A, D, C, M, E, F, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C, M, E, F");
         const arQuery = encodeURIComponent("SELECT B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF WHERE B is not null");
         const srQuery = encodeURIComponent("SELECT B,C,E,F,G,H,I,K,L,N,P,Q,R,T,V,X,Z,AB WHERE B is not null");
-        const [dashTable, rsTable, tradeInTable, arTable, srTable, encTable, ccTable, npsTable, polregTable] = await Promise.all([
+        const [dashTable, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, npsTable, polregTable] = await Promise.all([
           fetchGvizJsonp('Dashboard Achievement').catch(err => { console.warn('Sync Dash err:', err); return null; }),
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR', '&gid=0&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
           fetchGvizJsonp('Service Retention', '&gid=704984618&headers=1&tq=' + srQuery).catch(err => { console.warn('Sync Service Retention err:', err); return null; }),
+          fetchGvizJsonp('Comparison', '&headers=0').catch(err => { console.warn('Sync Comparison err:', err); return null; }),
+          fetchGvizJsonp('Master', '&headers=0').catch(err => { console.warn('Sync Master err:', err); return null; }),
           fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
           fetchCustomerCardLive().catch(err => { console.warn('Sync Customer Card err:', err); return null; }),
           fetchGvizJsonp('Data NPS').catch(err => { console.warn('Sync NPS err:', err); return null; }),
@@ -10252,6 +10506,12 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
             appData.service_retention = liveSr;
             hasAnyUpdate = true;
           }
+        }
+
+        const liveCatalog = parseGvizToNcoCatalog(compTable, masterTable);
+        if (liveCatalog) {
+          appData.nco_data = liveCatalog;
+          hasAnyUpdate = true;
         }
 
         if (encTable) {
