@@ -2091,7 +2091,7 @@
           </span>
         </div>
 
-        <!-- 4 KPI Service 1st Cards (Formula: Retention = CAI Sudah Service ÷ Potency) -->
+        <!-- 4 KPI Service 1st Cards (Formula: Retention = Total CAI Sudah Service (TTB + Dealer Lain) ÷ Potency) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jumlah Potency (Unit DO)</div>
@@ -2101,23 +2101,23 @@
 
           <div class="bg-emerald-50/90 rounded-xl p-4 border border-emerald-300 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">CAI Sudah Svc 1st (TTB)</span>
+              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Total CAI Sudah Svc 1st</span>
               <span id="srSvc1TtbPct" class="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white">0%</span>
             </div>
             <div class="text-2xl font-black text-emerald-900 mt-1" id="srSvc1TtbCount">0</div>
             <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden mt-2">
               <div id="srSvc1TtbBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
-            <div id="srSvc1FormulaSub" class="text-[11px] font-semibold text-emerald-800 mt-1">Retention = CAI ÷ Potency</div>
+            <div id="srSvc1FormulaSub" class="text-[11px] font-semibold text-emerald-800 mt-1">Retention = 0 ÷ 0 (0%)</div>
           </div>
 
           <div class="bg-rose-50/90 rounded-xl p-4 border border-rose-200 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-rose-800 uppercase tracking-wider">CAI Dealer Lain (Out)</span>
+              <span class="text-xs font-bold text-rose-800 uppercase tracking-wider">Service Dealer Lain (Out)</span>
               <span id="srSvc1OutPct" class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">0%</span>
             </div>
             <div class="text-2xl font-black text-rose-900 mt-1" id="srSvc1OutCount">0</div>
-            <div id="srSvc1AllDealerSub" class="text-[11px] text-rose-700 mt-1 font-medium">Total CAI Semua Dealer: 0 (0%)</div>
+            <div id="srSvc1AllDealerSub" class="text-[11px] text-emerald-800 mt-1 font-semibold">Servis di TTB: 0 (0%)</div>
           </div>
 
           <div class="bg-amber-50/90 rounded-xl p-4 border border-amber-200 shadow-xs">
@@ -2144,8 +2144,9 @@
                 <tr>
                   <th class="py-2.5 px-3">Nama Supervisor (SPV)</th>
                   <th class="py-2.5 px-3 text-right">Potency (DO)</th>
-                  <th class="py-2.5 px-3 text-right text-emerald-700">CAI Svc 1st TTB</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-700">Svc 1st TTB</th>
                   <th class="py-2.5 px-3 text-right text-rose-700">Dealer Lain</th>
+                  <th class="py-2.5 px-3 text-right text-blue-700">Total CAI</th>
                   <th class="py-2.5 px-3 text-right text-amber-700">Belum Svc</th>
                   <th class="py-2.5 px-3 text-right">% Retention (CAI÷Pot)</th>
                   <th class="py-2.5 px-3 w-40">Progress Retensi</th>
@@ -2206,9 +2207,10 @@
                   <tr>
                     <th class="py-2 px-2.5">Tahun</th>
                     <th class="py-2 px-2.5 text-right">Potency</th>
-                    <th class="py-2 px-2.5 text-right text-emerald-700">CAI TTB</th>
-                    <th class="py-2 px-2.5 text-right text-slate-600">All CAI</th>
-                    <th class="py-2 px-2.5 text-right">% Ret TTB</th>
+                    <th class="py-2 px-2.5 text-right text-emerald-700">TTB</th>
+                    <th class="py-2 px-2.5 text-right text-rose-700">Out</th>
+                    <th class="py-2 px-2.5 text-right text-blue-700">Total CAI</th>
+                    <th class="py-2 px-2.5 text-right">% Retention</th>
                   </tr>
                 </thead>
                 <tbody id="srYearlyRetentionBody" class="divide-y divide-slate-200 text-slate-800">
@@ -2239,8 +2241,9 @@
                   <tr>
                     <th class="py-2 px-2.5">Bulan DO</th>
                     <th class="py-2 px-2.5 text-right">Potency</th>
-                    <th class="py-2 px-2.5 text-right text-emerald-700">CAI (TTB)</th>
-                    <th class="py-2 px-2.5 text-right text-slate-600">All CAI</th>
+                    <th class="py-2 px-2.5 text-right text-emerald-700">TTB</th>
+                    <th class="py-2 px-2.5 text-right text-rose-700">Out</th>
+                    <th class="py-2 px-2.5 text-right text-blue-700">Total CAI</th>
                     <th class="py-2 px-2.5 text-right text-amber-700">Belum Svc</th>
                     <th class="py-2 px-2.5 text-right">% Retention</th>
                   </tr>
@@ -2261,7 +2264,7 @@
             <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
             Card Pencapaian Retensi Lanjutan (Service 2nd s/d Service 7th)
           </h3>
-          <span class="text-[11px] font-semibold text-slate-600">Dihitung dari CAI Sudah Service (TTB) ÷ Jumlah Potency</span>
+          <span class="text-[11px] font-semibold text-slate-600">Dihitung dari Total CAI Sudah Service (TTB + Dealer Lain) ÷ Jumlah Potency</span>
         </div>
         <div id="srCardsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <!-- Rendered via JS -->
@@ -2322,15 +2325,15 @@
         <!-- Summary KPI Kota Bekasi -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="text-[11px] font-bold text-slate-500 uppercase">Total Unit DO Kota Bekasi</div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Total Potency Kota Bekasi</div>
             <div class="text-xl font-black text-slate-950 mt-0.5" id="srBekasiTotalUnit">0</div>
           </div>
           <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
-            <div class="text-[11px] font-bold text-emerald-700 uppercase">Service 1st TTB (Kota Bekasi)</div>
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Total CAI Svc 1st (Kota Bekasi)</div>
             <div class="text-xl font-black text-emerald-900 mt-0.5" id="srBekasiSvc1Ttb">0</div>
           </div>
           <div class="rounded-xl bg-blue-50 border border-blue-200 p-3.5">
-            <div class="text-[11px] font-bold text-blue-700 uppercase">% Pencapaian Svc 1st Kota Bekasi</div>
+            <div class="text-[11px] font-bold text-blue-700 uppercase">% Retention Svc 1st Kota Bekasi</div>
             <div class="text-xl font-black text-blue-900 mt-0.5" id="srBekasiSvc1Pct">0%</div>
           </div>
         </div>
@@ -2345,11 +2348,12 @@
                 <tr>
                   <th class="py-2.5 px-3">Rank</th>
                   <th class="py-2.5 px-3">Kecamatan (Kota Bekasi)</th>
-                  <th class="py-2.5 px-3 text-right">Total Unit</th>
-                  <th class="py-2.5 px-3 text-right text-emerald-700">Svc 1st TTB</th>
-                  <th class="py-2.5 px-3 text-right text-rose-700">Dealer Lain</th>
+                  <th class="py-2.5 px-3 text-right">Potency</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-700">TTB</th>
+                  <th class="py-2.5 px-3 text-right text-rose-700">Out</th>
+                  <th class="py-2.5 px-3 text-right text-blue-700">Total CAI</th>
                   <th class="py-2.5 px-3 text-right text-amber-700">Belum Svc</th>
-                  <th class="py-2.5 px-3 text-right">% Ach</th>
+                  <th class="py-2.5 px-3 text-right">% Retention</th>
                 </tr>
               </thead>
               <tbody id="srKotaBekasiTableBody" class="divide-y divide-slate-200 text-slate-800">
@@ -2383,13 +2387,14 @@
                 <th class="py-2.5 px-3">No</th>
                 <th class="py-2.5 px-3">Sales Person</th>
                 <th class="py-2.5 px-3">Supervisor (SPV)</th>
-                <th class="py-2.5 px-3 text-right">Unit DO</th>
+                <th class="py-2.5 px-3 text-right">Potency (DO)</th>
                 <th class="py-2.5 px-3 text-right text-emerald-700">Svc 1st TTB</th>
                 <th class="py-2.5 px-3 text-right text-rose-700">Out-Dealer</th>
+                <th class="py-2.5 px-3 text-right text-blue-700">Total CAI</th>
                 <th class="py-2.5 px-3 text-right text-amber-700">Belum Svc</th>
-                <th class="py-2.5 px-3 text-right">% Svc 1st</th>
-                <th class="py-2.5 px-3 text-right">Svc 2nd TTB</th>
-                <th class="py-2.5 px-3 text-right">Svc 3rd TTB</th>
+                <th class="py-2.5 px-3 text-right">% Retention</th>
+                <th class="py-2.5 px-3 text-right">Svc 2nd CAI</th>
+                <th class="py-2.5 px-3 text-right">Svc 3rd CAI</th>
                 <th class="py-2.5 px-3 text-center">Detail</th>
               </tr>
             </thead>
@@ -5703,14 +5708,14 @@
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('srSvc1TotalUnit', totalUnit.toLocaleString('id-ID'));
-      setTxt('srSvc1TtbCount', svc1Ttb.toLocaleString('id-ID'));
-      setTxt('srSvc1TtbPct', pct1Ttb.toFixed(1) + '%');
+      setTxt('srSvc1TtbCount', totalCaiAll1.toLocaleString('id-ID'));
+      setTxt('srSvc1TtbPct', pct1AllCai.toFixed(1) + '%');
       const bar1 = document.getElementById('srSvc1TtbBar');
-      if (bar1) bar1.style.width = Math.min(100, pct1Ttb).toFixed(1) + '%';
-      setTxt('srSvc1FormulaSub', `Retention TTB = ${svc1Ttb.toLocaleString('id-ID')} ÷ ${totalUnit.toLocaleString('id-ID')} (${pct1Ttb.toFixed(1)}%)`);
+      if (bar1) bar1.style.width = Math.min(100, pct1AllCai).toFixed(1) + '%';
+      setTxt('srSvc1FormulaSub', `Retention = ${totalCaiAll1.toLocaleString('id-ID')} ÷ ${totalUnit.toLocaleString('id-ID')} (${pct1AllCai.toFixed(1)}%) • TTB: ${svc1Ttb.toLocaleString('id-ID')}`);
       setTxt('srSvc1OutCount', svc1Out.toLocaleString('id-ID'));
       setTxt('srSvc1OutPct', pct1Out.toFixed(1) + '%');
-      setTxt('srSvc1AllDealerSub', `Total CAI All Dealer: ${totalCaiAll1.toLocaleString('id-ID')} (${pct1AllCai.toFixed(1)}%)`);
+      setTxt('srSvc1AllDealerSub', `Servis di TTB: ${svc1Ttb.toLocaleString('id-ID')} (${pct1Ttb.toFixed(1)}% dari DO)`);
       setTxt('srSvc1NotYetCount', svc1Belum.toLocaleString('id-ID'));
       setTxt('srSvc1NotYetPct', pct1Belum.toFixed(1) + '%');
 
@@ -5729,12 +5734,13 @@
       const spvTbody = document.getElementById('srSpvSvc1TableBody');
       if (spvTbody) {
         if (spvStatsArr.length === 0) {
-          spvTbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">Tidak ada data SPV pada periode ini.</td></tr>';
+          spvTbody.innerHTML = '<tr><td colspan="8" class="py-4 text-center text-slate-500">Tidak ada data SPV pada periode ini.</td></tr>';
         } else {
           spvTbody.innerHTML = spvStatsArr.map(row => {
-            const pct = row.total > 0 ? (row.ttb / row.total) * 100 : 0;
+            const totalCai = row.ttb + row.out;
+            const pct = row.total > 0 ? (totalCai / row.total) * 100 : 0;
             const isSelected = activeSpvMode !== 'ALL' && matchesSpvSelection(row.spv, activeSpvMode);
-            const badgeColor = pct >= 60 ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : (pct >= 45 ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-rose-100 text-rose-800 border-rose-300');
+            const badgeColor = pct >= 75 ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : (pct >= 55 ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-rose-100 text-rose-800 border-rose-300');
             return `
               <tr onclick="selectSrSpvFromTable('${escapeHtmlStr(row.spv)}')" class="cursor-pointer transition ${isSelected ? 'bg-red-50/90 font-bold ring-1 ring-inset ring-red-300' : 'hover:bg-slate-50'}">
                 <td class="py-2.5 px-3 font-bold text-slate-900">
@@ -5744,15 +5750,16 @@
                   </div>
                 </td>
                 <td class="py-2.5 px-3 text-right font-bold text-slate-900">${row.total.toLocaleString('id-ID')}</td>
-                <td class="py-2.5 px-3 text-right font-black text-emerald-700">${row.ttb.toLocaleString('id-ID')}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${row.ttb.toLocaleString('id-ID')}</td>
                 <td class="py-2.5 px-3 text-right font-semibold text-rose-700">${row.out.toLocaleString('id-ID')}</td>
+                <td class="py-2.5 px-3 text-right font-black text-blue-700">${totalCai.toLocaleString('id-ID')}</td>
                 <td class="py-2.5 px-3 text-right font-semibold text-amber-700">${row.belum.toLocaleString('id-ID')}</td>
                 <td class="py-2.5 px-3 text-right">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-black border ${badgeColor}">${pct.toFixed(1)}%</span>
                 </td>
                 <td class="py-2.5 px-3">
                   <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full ${pct >= 60 ? 'bg-emerald-600' : (pct >= 45 ? 'bg-amber-500' : 'bg-rose-500')} rounded-full" style="width:${Math.min(100, pct).toFixed(1)}%"></div>
+                    <div class="h-full ${pct >= 75 ? 'bg-emerald-600' : (pct >= 55 ? 'bg-amber-500' : 'bg-rose-500')} rounded-full" style="width:${Math.min(100, pct).toFixed(1)}%"></div>
                   </div>
                 </td>
               </tr>
@@ -5761,7 +5768,7 @@
         }
       }
 
-      // Render Cards Service 2nd s/d Service 7th + Funnel Data
+      // Render Cards Service 2nd s/d Service 7th + Funnel Data (Retention = Total CAI ÷ Potency)
       const stages = [
         { key: 'r1', label: 'Service 1st' },
         { key: 'r2', label: 'Service 2nd' },
@@ -5779,14 +5786,13 @@
           else if (c === 'OUT') out++;
           else belum++;
         });
-        return { ...st, ttb, out, belum, pct: totalUnit > 0 ? (ttb / totalUnit) * 100 : 0 };
+        const allCai = ttb + out;
+        return { ...st, ttb, out, allCai, belum, pct: totalUnit > 0 ? (allCai / totalUnit) * 100 : 0 };
       });
 
       const cardsCont = document.getElementById('srCardsContainer');
       if (cardsCont) {
         cardsCont.innerHTML = stageStats.slice(1).map((st, i) => {
-          const allCai = st.ttb + st.out;
-          const allPct = totalUnit > 0 ? (allCai / totalUnit) * 100 : 0;
           const accent = i === 0 ? 'border-blue-200 bg-blue-50/40' : (i === 1 ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white');
           return `
             <div class="rounded-xl p-3.5 border ${accent} shadow-xs flex flex-col justify-between space-y-2">
@@ -5795,14 +5801,14 @@
                 <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">${st.pct.toFixed(1)}%</span>
               </div>
               <div>
-                <div class="text-xl font-black text-slate-950">${st.ttb.toLocaleString('id-ID')} <span class="text-[11px] font-semibold text-slate-500">CAI TTB</span></div>
+                <div class="text-xl font-black text-slate-950">${st.allCai.toLocaleString('id-ID')} <span class="text-[11px] font-semibold text-slate-500">Total CAI</span></div>
                 <div class="text-[10px] text-slate-500 font-semibold">Potency: ${totalUnit.toLocaleString('id-ID')} unit</div>
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1.5">
                   <div class="h-full bg-blue-600 rounded-full" style="width:${Math.min(100, st.pct).toFixed(1)}%"></div>
                 </div>
               </div>
               <div class="text-[10px] text-slate-600 space-y-0.5 pt-1 border-t border-slate-200/80">
-                <div class="flex justify-between"><span>All CAI (TTB+Out):</span><span class="font-bold text-slate-800">${allCai.toLocaleString('id-ID')} (${allPct.toFixed(1)}%)</span></div>
+                <div class="flex justify-between"><span>CAI di TTB:</span><span class="font-bold text-emerald-700">${st.ttb.toLocaleString('id-ID')}</span></div>
                 <div class="flex justify-between"><span>Dealer Lain:</span><span class="font-bold text-rose-700">${st.out.toLocaleString('id-ID')}</span></div>
                 <div class="flex justify-between"><span>Belum Svc:</span><span class="font-bold text-slate-700">${st.belum.toLocaleString('id-ID')}</span></div>
               </div>
@@ -5895,17 +5901,16 @@
       const yrTbody = document.getElementById('srYearlyRetentionBody');
       if (yrTbody) {
         if (yearsSet.length === 0) {
-          yrTbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-500">Tidak ada data tahunan pada filter ini.</td></tr>';
+          yrTbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-500">Tidak ada data tahunan pada filter ini.</td></tr>';
         } else {
           let totPot = 0, totTtb = 0, totOut = 0;
           const rowsHtml = yearsSet.map(y => {
             const s = yearStats[y];
             totPot += s.pot; totTtb += s.ttb; totOut += s.out;
             const allCai = s.ttb + s.out;
-            const retTtb = s.pot > 0 ? (s.ttb / s.pot) * 100 : 0;
             const retAll = s.pot > 0 ? (allCai / s.pot) * 100 : 0;
             const isSel = yrFilter === y;
-            const badgeCls = retTtb >= 60 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (retTtb >= 40 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200');
+            const badgeCls = retAll >= 75 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (retAll >= 55 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200');
             return `
               <tr onclick="selectSrYearQuick('${y}')" class="cursor-pointer transition ${isSel ? 'bg-red-50 font-bold ring-1 ring-inset ring-red-300' : 'hover:bg-slate-50'}">
                 <td class="py-2 px-2.5 font-bold text-slate-900">
@@ -5913,25 +5918,26 @@
                   ${isSel ? '<span class="ml-1 px-1 py-0.5 rounded bg-red-600 text-white text-[9px]">Aktif</span>' : ''}
                 </td>
                 <td class="py-2 px-2.5 text-right font-semibold text-slate-900">${s.pot.toLocaleString('id-ID')}</td>
-                <td class="py-2 px-2.5 text-right font-black text-emerald-700">${s.ttb.toLocaleString('id-ID')}</td>
-                <td class="py-2 px-2.5 text-right text-slate-600" title="All CAI = TTB + Dealer Lain (${retAll.toFixed(1)}%)">${allCai.toLocaleString('id-ID')} <span class="text-[9px] text-slate-400">(${retAll.toFixed(0)}%)</span></td>
+                <td class="py-2 px-2.5 text-right text-emerald-700 font-semibold">${s.ttb.toLocaleString('id-ID')}</td>
+                <td class="py-2 px-2.5 text-right text-rose-700 font-semibold">${s.out.toLocaleString('id-ID')}</td>
+                <td class="py-2 px-2.5 text-right font-black text-blue-700">${allCai.toLocaleString('id-ID')}</td>
                 <td class="py-2 px-2.5 text-right">
-                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black border ${badgeCls}">${retTtb.toFixed(1)}%</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black border ${badgeCls}">${retAll.toFixed(1)}%</span>
                 </td>
               </tr>
             `;
           }).join('');
 
           const totAllCai = totTtb + totOut;
-          const totRetTtb = totPot > 0 ? (totTtb / totPot) * 100 : 0;
           const totRetAll = totPot > 0 ? (totAllCai / totPot) * 100 : 0;
           yrTbody.innerHTML = rowsHtml + `
             <tr class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300">
               <td class="py-2 px-2.5">Total</td>
               <td class="py-2 px-2.5 text-right">${totPot.toLocaleString('id-ID')}</td>
               <td class="py-2 px-2.5 text-right text-emerald-800">${totTtb.toLocaleString('id-ID')}</td>
-              <td class="py-2 px-2.5 text-right text-slate-700">${totAllCai.toLocaleString('id-ID')} <span class="text-[9px] font-bold">(${totRetAll.toFixed(0)}%)</span></td>
-              <td class="py-2 px-2.5 text-right text-emerald-800">${totRetTtb.toFixed(1)}%</td>
+              <td class="py-2 px-2.5 text-right text-rose-800">${totOut.toLocaleString('id-ID')}</td>
+              <td class="py-2 px-2.5 text-right text-blue-800">${totAllCai.toLocaleString('id-ID')}</td>
+              <td class="py-2 px-2.5 text-right text-emerald-800">${totRetAll.toFixed(1)}%</td>
             </tr>
           `;
         }
@@ -5963,11 +5969,11 @@
           const s = mMap[m];
           moTotPot += s.pot; moTotTtb += s.ttb; moTotOut += s.out; moTotBelum += s.belum;
           const allCai = s.ttb + s.out;
-          const retTtb = s.pot > 0 ? (s.ttb / s.pot) * 100 : 0;
+          const retAll = s.pot > 0 ? (allCai / s.pot) * 100 : 0;
           const isSel = moFilter === m;
           const badgeCls = s.pot === 0
             ? 'bg-slate-100 text-slate-400 border-slate-200'
-            : (retTtb >= 60 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (retTtb >= 40 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200'));
+            : (retAll >= 75 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (retAll >= 55 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200'));
           return `
             <tr onclick="selectSrMonthQuick('${m}')" class="cursor-pointer transition ${isSel ? 'bg-red-50 font-bold ring-1 ring-inset ring-red-300' : 'hover:bg-slate-50'}">
               <td class="py-1.5 px-2.5 font-bold text-slate-900">
@@ -5975,21 +5981,22 @@
                 ${isSel ? '<span class="ml-1 px-1 py-0.5 rounded bg-red-600 text-white text-[9px]">Aktif</span>' : ''}
               </td>
               <td class="py-1.5 px-2.5 text-right font-semibold">${s.pot.toLocaleString('id-ID')}</td>
-              <td class="py-1.5 px-2.5 text-right font-black text-emerald-700">${s.ttb.toLocaleString('id-ID')}</td>
-              <td class="py-1.5 px-2.5 text-right text-slate-600">${allCai.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right font-semibold text-emerald-700">${s.ttb.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right font-semibold text-rose-700">${s.out.toLocaleString('id-ID')}</td>
+              <td class="py-1.5 px-2.5 text-right font-black text-blue-700">${allCai.toLocaleString('id-ID')}</td>
               <td class="py-1.5 px-2.5 text-right text-amber-700 font-semibold">${s.belum.toLocaleString('id-ID')}</td>
               <td class="py-1.5 px-2.5 text-right">
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black border ${badgeCls}">${retTtb.toFixed(1)}%</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black border ${badgeCls}">${retAll.toFixed(1)}%</span>
               </td>
             </tr>
           `;
         }).join('');
 
         const moTotAllCai = moTotTtb + moTotOut;
-        const moTotRet = moTotPot > 0 ? (moTotTtb / moTotPot) * 100 : 0;
+        const moTotRet = moTotPot > 0 ? (moTotAllCai / moTotPot) * 100 : 0;
         const totPillEl = document.getElementById('srMonthlyTotalRatioPill');
         if (totPillEl) {
-          totPillEl.textContent = `CAI ${moTotTtb.toLocaleString('id-ID')} ÷ Potency ${moTotPot.toLocaleString('id-ID')} = ${moTotRet.toFixed(1)}%`;
+          totPillEl.textContent = `CAI ${moTotAllCai.toLocaleString('id-ID')} ÷ Potency ${moTotPot.toLocaleString('id-ID')} = ${moTotRet.toFixed(1)}%`;
         }
 
         moTbody.innerHTML = moRowsHtml + `
@@ -5997,14 +6004,15 @@
             <td class="py-2 px-2.5">Total</td>
             <td class="py-2 px-2.5 text-right">${moTotPot.toLocaleString('id-ID')}</td>
             <td class="py-2 px-2.5 text-right text-emerald-800">${moTotTtb.toLocaleString('id-ID')}</td>
-            <td class="py-2 px-2.5 text-right text-slate-700">${moTotAllCai.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-2.5 text-right text-rose-800">${moTotOut.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-2.5 text-right text-blue-800">${moTotAllCai.toLocaleString('id-ID')}</td>
             <td class="py-2 px-2.5 text-right text-amber-800">${moTotBelum.toLocaleString('id-ID')}</td>
             <td class="py-2 px-2.5 text-right text-emerald-800">${moTotRet.toFixed(1)}%</td>
           </tr>
         `;
       }
 
-      // 3. Monthly Retention Bar Chart (Stacked CAI TTB + Dealer Lain + Belum vs Total Potency + % Retention data labels)
+      // 3. Monthly Retention Bar Chart (Stacked TTB + Dealer Lain = Total CAI, + Belum = Total Potency + % Retention data labels)
       const ctxMo = document.getElementById('chartSrMonthlyRetention');
       if (ctxMo && typeof Chart !== 'undefined') {
         if (chartSrMonthlyRetention) chartSrMonthlyRetention.destroy();
@@ -6025,8 +6033,8 @@
             monthNamesIndo.forEach((m, idx) => {
               const pot = potSeries[idx];
               if (pot <= 0) return;
-              const ttb = ttbSeries[idx];
-              const pct = ((ttb / pot) * 100).toFixed(0);
+              const allCai = ttbSeries[idx] + outSeries[idx];
+              const pct = ((allCai / pot) * 100).toFixed(0);
               const bars = [meta0?.data?.[idx], meta1?.data?.[idx], meta2?.data?.[idx]].filter(Boolean);
               if (!bars.length) return;
               const topY = Math.min(...bars.map(b => b.y));
@@ -6034,11 +6042,11 @@
               ctx.textAlign = 'center';
               ctx.textBaseline = 'bottom';
               ctx.font = 'bold 9.5px Inter, sans-serif';
-              ctx.fillStyle = Number(pct) >= 60 ? '#047857' : (Number(pct) >= 40 ? '#B45309' : '#BE123C');
+              ctx.fillStyle = Number(pct) >= 75 ? '#047857' : (Number(pct) >= 55 ? '#B45309' : '#BE123C');
               ctx.fillText(`${pct}%`, x, topY - 12);
               ctx.font = '600 8.5px Inter, sans-serif';
               ctx.fillStyle = '#475569';
-              ctx.fillText(`${ttb}/${pot}`, x, topY - 2);
+              ctx.fillText(`${allCai}/${pot}`, x, topY - 2);
             });
             ctx.restore();
           }
@@ -6138,8 +6146,9 @@
                   afterBody: (items) => {
                     if (!items || !items.length) return '';
                     const st = spvStatsArr[items[0].dataIndex];
-                    const pct = st.total > 0 ? ((st.ttb / st.total) * 100).toFixed(1) : '0.0';
-                    return `Total DO: ${st.total} | Ach Svc 1st: ${pct}%`;
+                    const allCai = st.ttb + st.out;
+                    const pct = st.total > 0 ? ((allCai / st.total) * 100).toFixed(1) : '0.0';
+                    return `Potency DO: ${st.total} | Total CAI: ${allCai} (${pct}%) | TTB: ${st.ttb}`;
                   }
                 }
               }
@@ -6164,11 +6173,13 @@
 
       const kbTotal = kotaBekasiRows.length;
       const kbTtb = kotaBekasiRows.filter(r => classifyRetentionStatus(r.r1) === 'TTB').length;
-      const kbPct = kbTotal > 0 ? (kbTtb / kbTotal) * 100 : 0;
+      const kbOut = kotaBekasiRows.filter(r => classifyRetentionStatus(r.r1) === 'OUT').length;
+      const kbAllCai = kbTtb + kbOut;
+      const kbPct = kbTotal > 0 ? (kbAllCai / kbTotal) * 100 : 0;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('srBekasiTotalUnit', kbTotal.toLocaleString('id-ID'));
-      setTxt('srBekasiSvc1Ttb', kbTtb.toLocaleString('id-ID'));
+      setTxt('srBekasiSvc1Ttb', `${kbAllCai.toLocaleString('id-ID')} (${kbTtb} TTB)`);
       setTxt('srBekasiSvc1Pct', kbPct.toFixed(1) + '%');
       setTxt('srNonBekasiSummary', `Kota Bekasi: ${kbTotal.toLocaleString('id-ID')} Unit | Wilayah Lain: ${nonBekasiCount.toLocaleString('id-ID')} Unit`);
 
@@ -6198,19 +6209,20 @@
         else kecMap[kName].belum++;
       });
 
-      // Sort descending by Svc 1st TTB then Total
+      // Sort descending by Total CAI (TTB + Out) then Total
       const kecList = Object.values(kecMap).filter(k => KOTA_BEKASI_KEC_LIST.includes(k.kec) || k.total > 0)
-        .sort((a, b) => (b.ttb - a.ttb) || (b.total - a.total));
+        .sort((a, b) => ((b.ttb + b.out) - (a.ttb + a.out)) || (b.total - a.total));
 
       const tbody = document.getElementById('srKotaBekasiTableBody');
       if (tbody) {
         if (kecList.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">Tidak ada unit Kota Bekasi pada filter aktif.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="py-4 text-center text-slate-500">Tidak ada unit Kota Bekasi pada filter aktif.</td></tr>';
         } else {
           tbody.innerHTML = kecList.map((k, idx) => {
-            const pct = k.total > 0 ? (k.ttb / k.total) * 100 : 0;
+            const allCai = k.ttb + k.out;
+            const pct = k.total > 0 ? (allCai / k.total) * 100 : 0;
             const isSel = srSelectedKecFilter === k.kec;
-            const pctBadge = pct >= 70 ? 'bg-emerald-100 text-emerald-800' : (pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+            const pctBadge = pct >= 75 ? 'bg-emerald-100 text-emerald-800' : (pct >= 55 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
             return `
               <tr onclick="selectSrKecFilter('${escapeHtmlStr(k.kec)}')" class="cursor-pointer transition ${isSel ? 'bg-red-50 font-bold' : 'hover:bg-slate-50'}">
                 <td class="py-2 px-3 font-bold text-slate-500">#${idx + 1}</td>
@@ -6219,8 +6231,9 @@
                   ${isSel ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">Aktif</span>' : ''}
                 </td>
                 <td class="py-2 px-3 text-right font-bold text-slate-800">${k.total.toLocaleString('id-ID')}</td>
-                <td class="py-2 px-3 text-right font-black text-emerald-700">${k.ttb.toLocaleString('id-ID')}</td>
+                <td class="py-2 px-3 text-right font-semibold text-emerald-700">${k.ttb.toLocaleString('id-ID')}</td>
                 <td class="py-2 px-3 text-right font-semibold text-rose-700">${k.out.toLocaleString('id-ID')}</td>
+                <td class="py-2 px-3 text-right font-black text-blue-700">${allCai.toLocaleString('id-ID')}</td>
                 <td class="py-2 px-3 text-right font-semibold text-amber-700">${k.belum.toLocaleString('id-ID')}</td>
                 <td class="py-2 px-3 text-right">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${pctBadge}">${pct.toFixed(1)}%</span>
@@ -6261,8 +6274,9 @@
                   afterBody: (items) => {
                     if (!items || !items.length) return '';
                     const k = chartList[items[0].dataIndex];
-                    const p = k.total > 0 ? ((k.ttb / k.total) * 100).toFixed(1) : '0.0';
-                    return `Total: ${k.total} Unit | Pencapaian Svc 1st: ${p}%`;
+                    const allCai = k.ttb + k.out;
+                    const p = k.total > 0 ? ((allCai / k.total) * 100).toFixed(1) : '0.0';
+                    return `Potency: ${k.total} | Total CAI: ${allCai} | % Retention: ${p}%`;
                   }
                 }
               }
@@ -6280,17 +6294,17 @@
         const sales = r.s || 'Tanpa Nama';
         const spv = r.spv || '-';
         const key = `${sales}|||${spv}`;
-        if (!map[key]) map[key] = { sales, spv, total: 0, s1Ttb: 0, s1Out: 0, s1Belum: 0, s2Ttb: 0, s3Ttb: 0 };
+        if (!map[key]) map[key] = { sales, spv, total: 0, s1Ttb: 0, s1Out: 0, s1Belum: 0, s2Cai: 0, s3Cai: 0 };
         map[key].total++;
         const st1 = classifyRetentionStatus(r.r1);
         if (st1 === 'TTB') map[key].s1Ttb++;
         else if (st1 === 'OUT') map[key].s1Out++;
         else map[key].s1Belum++;
-        if (classifyRetentionStatus(r.r2) === 'TTB') map[key].s2Ttb++;
-        if (classifyRetentionStatus(r.r3) === 'TTB') map[key].s3Ttb++;
+        if (classifyRetentionStatus(r.r2) !== 'BELUM') map[key].s2Cai++;
+        if (classifyRetentionStatus(r.r3) !== 'BELUM') map[key].s3Cai++;
       });
 
-      let list = Object.values(map).sort((a, b) => (b.s1Ttb - a.s1Ttb) || (b.total - a.total));
+      let list = Object.values(map).sort((a, b) => ((b.s1Ttb + b.s1Out) - (a.s1Ttb + a.s1Out)) || (b.total - a.total));
       if (q) {
         list = list.filter(item => item.sales.toLowerCase().includes(q) || item.spv.toLowerCase().includes(q));
       }
@@ -6298,25 +6312,27 @@
       const tbody = document.getElementById('srSalesLeaderboardBody');
       if (!tbody) return;
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-500">Tidak ada data Sales Person yang cocok.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="py-6 text-center text-slate-500">Tidak ada data Sales Person yang cocok.</td></tr>';
         return;
       }
 
       tbody.innerHTML = list.map((row, idx) => {
-        const pct1 = row.total > 0 ? (row.s1Ttb / row.total) * 100 : 0;
-        const pctBadge = pct1 >= 60 ? 'bg-emerald-100 text-emerald-800' : (pct1 >= 45 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const totalCai1 = row.s1Ttb + row.s1Out;
+        const pct1 = row.total > 0 ? (totalCai1 / row.total) * 100 : 0;
+        const pctBadge = pct1 >= 75 ? 'bg-emerald-100 text-emerald-800' : (pct1 >= 55 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="py-2 px-3 text-slate-500 font-semibold">${idx + 1}</td>
             <td class="py-2 px-3 font-bold text-slate-900">${escapeHtmlStr(row.sales)}</td>
             <td class="py-2 px-3 text-slate-700 font-medium">${escapeHtmlStr(row.spv)}</td>
             <td class="py-2 px-3 text-right font-bold text-slate-900">${row.total.toLocaleString('id-ID')}</td>
-            <td class="py-2 px-3 text-right font-black text-emerald-700">${row.s1Ttb.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-3 text-right font-semibold text-emerald-700">${row.s1Ttb.toLocaleString('id-ID')}</td>
             <td class="py-2 px-3 text-right font-semibold text-rose-700">${row.s1Out.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-3 text-right font-black text-blue-700">${totalCai1.toLocaleString('id-ID')}</td>
             <td class="py-2 px-3 text-right font-semibold text-amber-700">${row.s1Belum.toLocaleString('id-ID')}</td>
             <td class="py-2 px-3 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-black ${pctBadge}">${pct1.toFixed(1)}%</span></td>
-            <td class="py-2 px-3 text-right font-bold text-blue-700">${row.s2Ttb.toLocaleString('id-ID')}</td>
-            <td class="py-2 px-3 text-right font-bold text-indigo-700">${row.s3Ttb.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-3 text-right font-bold text-blue-700">${row.s2Cai.toLocaleString('id-ID')}</td>
+            <td class="py-2 px-3 text-right font-bold text-indigo-700">${row.s3Cai.toLocaleString('id-ID')}</td>
             <td class="py-2 px-3 text-center">
               <button onclick="selectSrSalesmanFilter('${escapeHtmlStr(row.sales)}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-red-600 text-white text-[10px] font-bold transition cursor-pointer">Filter</button>
             </td>
