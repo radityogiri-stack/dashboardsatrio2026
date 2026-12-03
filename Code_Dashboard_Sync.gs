@@ -35,6 +35,8 @@ function onEdit(e) {
     cache.remove('polreg_summary_cache');
     cache.remove('kpi_cache');
     cache.remove('rs_cache');
+    cache.remove('ar_cache');
+    cache.remove('sr_cache');
   } catch (err) {}
 }
 
@@ -111,6 +113,28 @@ function handleRequest(e) {
       }, callback);
     }
 
+    // 3b. Action: GET AR (32-Column AR Sheet)
+    if (action === 'get_ar') {
+      const arSheet = findSheet(ss, ['AR', 'ar']);
+      const liveAr = arSheet ? extractArData(arSheet) : [];
+      return createJsonResponse({
+        status: 'success',
+        ar_data: liveAr,
+        timestamp: new Date().toISOString()
+      }, callback);
+    }
+
+    // 3c. Action: GET SERVICE RETENTION
+    if (action === 'get_service_retention') {
+      const srSheet = findSheet(ss, ['Service Retention', 'service retention', 'SERVICE RETENTION']);
+      const liveSr = srSheet ? extractServiceRetentionData(srSheet) : [];
+      return createJsonResponse({
+        status: 'success',
+        service_retention: liveSr,
+        timestamp: new Date().toISOString()
+      }, callback);
+    }
+
     // 4. Action: SYNC ALL (Default / Ping - Returns live data for ALL sheets)
     const sheetsList = ss.getSheets().map(s => ({
       name: s.getName(),
@@ -153,6 +177,18 @@ function handleRequest(e) {
       try { liveTradeIn = extractTradeInData(tradeSheet); } catch (err) {}
     }
 
+    let liveAr = null;
+    const arSheet = findSheet(ss, ['AR', 'ar']);
+    if (arSheet) {
+      try { liveAr = extractArData(arSheet); } catch (err) {}
+    }
+
+    let liveSr = null;
+    const srSheet = findSheet(ss, ['Service Retention', 'service retention', 'SERVICE RETENTION']);
+    if (srSheet) {
+      try { liveSr = extractServiceRetentionData(srSheet); } catch (err) {}
+    }
+
     return createJsonResponse({
       status: 'success',
       message: 'Tunas Toyota Multi-Sheet Sync Engine Active',
@@ -164,6 +200,8 @@ function handleRequest(e) {
       nps: liveNps,
       rs_afi: liveRs,
       trade_in: liveTradeIn,
+      ar_data: liveAr,
+      service_retention: liveSr,
       timestamp: new Date().toISOString()
     }, callback);
 
@@ -409,36 +447,35 @@ function extractEncompareData(sheet) {
     maintNonToyota: getNum(10, 4),             // D10: Maintenance Non Toyota
     taxToyota: getNum(11, 3),                 // C11: Tax Toyota
     taxNonToyota: getNum(11, 4),              // D11: Tax Non Toyota
-    taxToyotaYr: getNum(11, 6),               // F11: Tax/Tahun Toyota
+    taxToyotaYr: getNum(11, 5),               // E11: Tax/Tahun Toyota Bruto
+    taxToyotaYrEff: getNum(11, 6),            // F11: Tax/Tahun Toyota Efektif (97%)
     taxNonToyotaYr: getNum(11, 7),            // G11: Tax/Tahun Non Toyota
     fuelToyota: getNum(12, 3),                // C12: Bensin Toyota
     fuelNonToyota: getNum(12, 4),             // D12: Charging Non Toyota
-    gasolineCost: getNum(12, 5) || 12300,     // E12: Biaya Bensin per Liter
+    gasolineCost: getNum(12, 5) || 15950,     // E12: Biaya Bensin per Liter
     fuelCons: getNum(12, 6) || 22,            // F12: Konsumsi Bensin (km/l)
-    chargingCost: getNum(12, 7) || 140000,    // G12: Biaya Sekali Charging
+    chargingCost: getNum(12, 7) || 220000,    // G12: Biaya Sekali Charging
     rangeKm: getNum(12, 8) || 480,            // H12: Jarak Tempuh Sekali Charge (km)
     leasingToyota: getNum(13, 3),             // C13: Leasing Rates Toyota
     leasingNonToyota: getNum(13, 4),          // D13: Leasing Rates Non Toyota
     dpToyota: getNum(13, 5),                  // E13: DP Toyota
     dpNonToyota: getNum(13, 7),               // G13: DP Non Toyota
-    ownRiskToyota: getNum(14, 3) || 3000000,  // C14: Own Risk Toyota
-    ownRiskNonToyota: getNum(14, 4) || 3000000,// D14: Own Risk Non Toyota
-    coeToyota: getNum(15, 3),                 // C15: COE Toyota
-    coeNonToyota: getNum(15, 4),              // D15: COE Non Toyota
-    leasingRate: getNum(15, 6) || 0.12,       // F15: Bunga Leasing
-    rvToyota: getNum(16, 3),                  // C16: Resale Value Toyota
-    rvNonToyota: getNum(16, 4),               // D16: Resale Value Non Toyota
-    deprecToyota: getNum(17, 3),              // C17: % Depresiasi Toyota
-    deprecNonToyota: getNum(17, 4),           // D17: % Depresiasi Non Toyota
-    ncoToyota: getNum(18, 3),                 // C18: NCO Toyota
-    ncoNonToyota: getNum(18, 4),              // D18: NCO Non Toyota
-    ncoYrToyota: getNum(19, 3),               // C19: NCO/Year Toyota
-    ncoYrNonToyota: getNum(19, 4),            // D19: NCO/Year Non Toyota
-    ncoMoToyota: getNum(20, 3),               // C20: NCO/Month Toyota
-    ncoMoNonToyota: getNum(20, 4),            // D20: NCO/Month Non Toyota
-    ncoDayToyota: getNum(21, 3),              // C21: NCO/Day Toyota
-    ncoDayNonToyota: getNum(21, 4),           // D21: NCO/Day Non Toyota
-    insightText: getStr(23, 2)                // B23: AI Insight & Rekomendasi
+    coeToyota: getNum(14, 3),                 // C14: COE Toyota
+    coeNonToyota: getNum(14, 4),              // D14: COE Non Toyota
+    leasingRate: getNum(14, 6) || 0.12,       // F14: Rate Leasing
+    rvToyota: getNum(15, 3),                  // C15: Resale Value Toyota
+    rvNonToyota: getNum(15, 4),               // D15: Resale Value Non Toyota
+    deprecToyota: getNum(16, 3),              // C16: % Depresiasi Toyota
+    deprecNonToyota: getNum(16, 4),           // D16: % Depresiasi Non Toyota
+    ncoToyota: getNum(17, 3),                 // C17: NCO Toyota
+    ncoNonToyota: getNum(17, 4),              // D17: NCO Non Toyota
+    ncoYrToyota: getNum(18, 3),               // C18: NCO/Year Toyota
+    ncoYrNonToyota: getNum(18, 4),            // D18: NCO/Year Non Toyota
+    ncoMoToyota: getNum(19, 3),               // C19: NCO/Month Toyota
+    ncoMoNonToyota: getNum(19, 4),            // D19: NCO/Month Non Toyota
+    ncoDayToyota: getNum(20, 3),              // C20: NCO/Day Toyota
+    ncoDayNonToyota: getNum(20, 4),           // D20: NCO/Day Non Toyota
+    insightText: getStr(22, 2)                // B22: AI Insight & Suggestion
   };
 }
 
@@ -747,6 +784,196 @@ function extractTradeInData(sheet) {
       sold_to: soldTo,
       terjual_ke: soldTo,
       reason: reason
+    });
+  }
+  return records;
+}
+
+/**
+ * Ekstraksi data lengkap sheet 'AR' (32 Kolom Terbaru: INV. DATE, CONDITION, AGING INV/OD, SALESMAN, SPV)
+ */
+function extractArData(sheet) {
+  const data = sheet.getDataRange().getValues();
+  if (!data || data.length < 2) return [];
+
+  const monthNamesIndo = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const monthNamesEng = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  const parseDateObjOrMmDd = (val) => {
+    if (!val) return { iso: '', mId: '', mEn: '' };
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      const y = val.getFullYear();
+      const m = val.getMonth() + 1;
+      const d = val.getDate();
+      return {
+        iso: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+        mId: monthNamesIndo[m] || 'Unknown',
+        mEn: monthNamesEng[m] || 'Unknown'
+      };
+    }
+    const s = String(val).trim();
+    if (!s || s === '-') return { iso: '', mId: '', mEn: '' };
+    if (s.indexOf('/') !== -1) {
+      const p = s.split(' ')[0].split('/');
+      if (p.length === 3) {
+        const a = parseInt(p[0], 10);
+        const b = parseInt(p[1], 10);
+        let y = parseInt(p[2].substring(0, 4), 10);
+        if (y < 100) y += 2000;
+        let m = 0, d = 0;
+        if (a <= 12 && b <= 31) { m = a; d = b; }
+        else if (b <= 12 && a <= 31) { d = a; m = b; }
+        if (y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          return {
+            iso: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+            mId: monthNamesIndo[m] || 'Unknown',
+            mEn: monthNamesEng[m] || 'Unknown'
+          };
+        }
+      }
+    }
+    return { iso: s.substring(0, 10), mId: 'Unknown', mEn: 'Unknown' };
+  };
+
+  const pNum = (v) => {
+    if (typeof v === 'number') return v;
+    if (!v || String(v).trim() === '-') return 0;
+    const c = String(v).replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+    const n = parseFloat(c);
+    return isNaN(n) ? 0 : n;
+  };
+
+  const records = [];
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    const invNo = String(r[1] || '').trim();
+    if (!invNo || invNo.toUpperCase() === 'INV. NUMBER') continue;
+    const invD = parseDateObjOrMmDd(r[2]);
+    const dueD = parseDateObjOrMmDd(r[3]);
+    const condRaw = String(r[22] || '').trim();
+    const cond = condRaw.toLowerCase().indexOf('over') !== -1 ? 'Overdue' : 'Current';
+
+    records.push({
+      inv_no: invNo,
+      inv_date: invD.iso,
+      due_date: dueD.iso,
+      month: invD.mId || 'Unknown',
+      month_en: invD.mEn || 'Unknown',
+      customer: String(r[4] || '-').trim(),
+      katashiki: String(r[5] || '').trim(),
+      leasing: String(r[6] || '-').trim(),
+      pay_type: String(r[7] || '-').trim(),
+      total_ar: Math.round(pNum(r[8])),
+      current: Math.round(pNum(r[9])),
+      overdue: Math.round(pNum(r[10])),
+      b1_7: Math.round(pNum(r[11])),
+      b8_14: Math.round(pNum(r[12])),
+      b15_30: Math.round(pNum(r[13])),
+      b31_45: Math.round(pNum(r[14])),
+      b46_60: Math.round(pNum(r[15])),
+      b61_90: Math.round(pNum(r[16])),
+      b_gt90: Math.round(pNum(r[17])),
+      salesman: String(r[18] || '-').trim(),
+      ket: String(r[19] || '-').trim(),
+      aging_ar: Math.round(pNum(r[20])),
+      aging_od: Math.round(pNum(r[21])),
+      condition: cond,
+      top: Math.round(pNum(r[23])),
+      type_sales: String(r[24] || '').trim(),
+      model: String(r[25] || '').trim(),
+      saldo: Math.round(pNum(r[26])),
+      coll: String(r[27] || '-').trim(),
+      status: String(r[28] || '-').trim(),
+      gt30: String(r[29] || '0').trim(),
+      chassis: String(r[30] || '').trim(),
+      spv: String(r[31] || '').trim()
+    });
+  }
+  return records;
+}
+
+/**
+ * Ekstraksi data sheet 'Service Retention' (Service 1st-7th, SPV, Salesman, City, Kecamatan)
+ */
+function extractServiceRetentionData(sheet) {
+  const data = sheet.getDataRange().getValues();
+  if (!data || data.length < 2) return [];
+
+  const monthNamesIndo = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const monthNamesEng = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  const parseSrDate = (val) => {
+    if (!val) return { iso: '', yr: '', mId: '', mEn: '' };
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      const y = val.getFullYear();
+      const m = val.getMonth() + 1;
+      const d = val.getDate();
+      return {
+        iso: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+        yr: String(y),
+        mId: monthNamesIndo[m] || '',
+        mEn: monthNamesEng[m] || ''
+      };
+    }
+    const s = String(val).trim();
+    if (!s || s === '-') return { iso: '', yr: '', mId: '', mEn: '' };
+    if (s.indexOf('/') !== -1) {
+      const p = s.split(' ')[0].split('/');
+      if (p.length === 3) {
+        const a = parseInt(p[0], 10);
+        const b = parseInt(p[1], 10);
+        let y = parseInt(p[2].substring(0, 4), 10);
+        if (y < 100) y += 2000;
+        let d = 0, m = 0;
+        if (b <= 12 && a <= 31) { d = a; m = b; }
+        else if (a <= 12 && b <= 31) { m = a; d = b; }
+        if (y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          return {
+            iso: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+            yr: String(y),
+            mId: monthNamesIndo[m] || '',
+            mEn: monthNamesEng[m] || ''
+          };
+        }
+      }
+    }
+    return { iso: s.substring(0, 10), yr: '', mId: '', mEn: '' };
+  };
+
+  const records = [];
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    const cust = String(r[1] || '').trim();
+    if (!cust || cust.toUpperCase() === 'CUSTOMER') continue;
+
+    const trxD = parseSrDate(r[2]);
+    const svc1D = parseSrDate(r[16]);
+    let phone = String(r[8] || '').trim();
+    if (phone.endsWith('.0')) phone = phone.slice(0, -2);
+    if (phone === '-') phone = '';
+
+    records.push({
+      c: cust,
+      dt: trxD.iso,
+      yr: trxD.yr,
+      mo: trxD.mEn,
+      moi: trxD.mId,
+      mod: String(r[4] || '').trim(),
+      ch: String(r[5] || '').trim(),
+      s: String(r[6] || '').trim(),
+      spv: String(r[7] || '').trim(),
+      ph: phone,
+      kec: String(r[10] || '').trim(),
+      city: String(r[11] || '').trim(),
+      prg: String(r[13] || '-').trim(),
+      r1: String(r[15] || '-').trim(),
+      d1: svc1D.iso,
+      r2: String(r[17] || '-').trim(),
+      r3: String(r[19] || '-').trim(),
+      r4: String(r[21] || '-').trim(),
+      r5: String(r[23] || '-').trim(),
+      r6: String(r[25] || '-').trim(),
+      r7: String(r[27] || '-').trim()
     });
   }
   return records;
