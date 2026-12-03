@@ -6227,6 +6227,32 @@
       return String(name || '').toUpperCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
     }
 
+    function getARSnapshotScore(r) {
+      const isOD = (r.condition === 'Overdue') ? 1 : 0;
+      const rawOd = Number(r.aging_od);
+      const hasValidOd = !isNaN(rawOd) && rawOd >= -365;
+      const validOd = hasValidOd ? rawOd : -99999;
+      const agingAr = Number(r.aging_ar || 0);
+      const totAr = Number(r.total_ar || 0);
+      return [
+        isOD,
+        isOD ? validOd : 0,
+        -totAr,
+        agingAr,
+        validOd
+      ];
+    }
+
+    function isBetterARSnapshot(cand, best) {
+      if (!best) return true;
+      const sa = getARSnapshotScore(cand);
+      const sb = getARSnapshotScore(best);
+      for (let i = 0; i < sa.length; i++) {
+        if (sa[i] !== sb[i]) return sa[i] > sb[i];
+      }
+      return true;
+    }
+
     function deduplicateARLatest(records) {
       if (!Array.isArray(records)) return [];
       const latestMap = new Map();
@@ -6239,7 +6265,10 @@
         }
         const chassis = String(r.chassis || '').trim();
         const key = chassis ? `${inv}|||${chassis}` : inv;
-        latestMap.set(key, r);
+        const prev = latestMap.get(key);
+        if (isBetterARSnapshot(r, prev)) {
+          latestMap.set(key, r);
+        }
       });
       return [...latestMap.values(), ...noInv];
     }
@@ -9300,7 +9329,11 @@
       const findColIdx = (exactName, fallbackPattern, fallbackPos = -1) => {
         if (exactName && colMap[exactName.toLowerCase()] !== undefined) return colMap[exactName.toLowerCase()];
         if (fallbackPattern) {
-          const i = cols.findIndex(c => c.toLowerCase().includes(fallbackPattern.toLowerCase()));
+          const normPat = fallbackPattern.toLowerCase().replace(/\s+/g, '');
+          const i = cols.findIndex(c => {
+            const cl = c.toLowerCase();
+            return cl.includes(fallbackPattern.toLowerCase()) || cl.replace(/\s+/g, '') === normPat;
+          });
           if (i !== -1) return i;
         }
         return (cols.length >= 30 && fallbackPos >= 0) ? fallbackPos : -1;
@@ -9329,8 +9362,21 @@
         if (typeof cell.v === 'number') return cell.v;
         const raw = (cell.v !== undefined && cell.v !== null) ? String(cell.v).trim() : (cell.f ? String(cell.f).trim() : '');
         if (!raw || raw === '-') return 0;
-        const clean = raw.replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9.-]/g, '');
-        const n = parseFloat(clean);
+        let s = raw.replace(/[^0-9.,-]/g, '');
+        if (!s || s === '-') return 0;
+        if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+          s = s.replace(/\./g, '').replace(/,/g, '.');
+        } else if (s.includes(',') && !s.includes('.')) {
+          const parts = s.split(',');
+          s = (parts.length > 2 || (parts[1] && parts[1].length === 3 && parts[0].length <= 3))
+            ? s.replace(/,/g, '')
+            : s.replace(/,/g, '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+        const n = parseFloat(s);
         return isNaN(n) ? 0 : n;
       };
 
@@ -9396,30 +9442,30 @@
           customer: getStr(row, 'CUSTOMER', 'customer', 3) || '-',
           katashiki: getStr(row, 'KATASHIKI', 'katashiki', 4),
           leasing: getStr(row, 'LEASING', 'leasing', 5) || '-',
-          pay_type: getStr(row, 'PAY TYPE', 'pay type', 6) || '-',
+          pay_type: getStr(row, 'TYPE', 'pay type', 6) || '-',
           total_ar: Math.round(parseNum(getCell(row, 'TOTAL A/R', 'total a/r', 7))),
           current: Math.round(parseNum(getCell(row, 'CURRENT', 'current', 8))),
           overdue: Math.round(parseNum(getCell(row, 'OVER DUE', 'over due', 9))),
-          b1_7: Math.round(parseNum(getCell(row, '1-7', null, 10))),
-          b8_14: Math.round(parseNum(getCell(row, '8-14', null, 11))),
-          b15_30: Math.round(parseNum(getCell(row, '15-30', null, 12))),
-          b31_45: Math.round(parseNum(getCell(row, '31-45', null, 13))),
-          b46_60: Math.round(parseNum(getCell(row, '46-60', null, 14))),
-          b61_90: Math.round(parseNum(getCell(row, '61-90', null, 15))),
-          b_gt90: Math.round(parseNum(getCell(row, '>90', null, 16))),
+          b1_7: Math.round(parseNum(getCell(row, '1 - 7', '1-7', 10))),
+          b8_14: Math.round(parseNum(getCell(row, '8 - 14', '8-14', 11))),
+          b15_30: Math.round(parseNum(getCell(row, '15 - 30', '15-30', 12))),
+          b31_45: Math.round(parseNum(getCell(row, '31 - 45', '31-45', 13))),
+          b46_60: Math.round(parseNum(getCell(row, '46 - 60', '46-60', 14))),
+          b61_90: Math.round(parseNum(getCell(row, '61 - 90', '61-90', 15))),
+          b_gt90: Math.round(parseNum(getCell(row, '> 90', '>90', 16))),
           salesman: getStr(row, 'SALESMAN', 'salesman', 17) || '-',
-          ket: getStr(row, 'KET', 'ket', 18) || '-',
+          ket: getStr(row, 'Keterangan', 'ket', 18) || '-',
           aging_ar: Math.round(parseNum(getCell(row, 'Aging AR From Inv', 'aging ar', 19))),
           aging_od: Math.round(parseNum(getCell(row, 'Aging OD', 'aging od', 20))),
           condition: cond,
           top: Math.round(parseNum(getCell(row, 'TOP', null, 22))),
-          type_sales: getStr(row, 'Type Sales', 'type sales', 23),
+          type_sales: getStr(row, 'TYPE SALES', 'type sales', 23),
           model: getStr(row, 'Model', 'model', 24),
           saldo: Math.round(parseNum(getCell(row, 'Saldo', 'saldo', 25))),
-          coll: getStr(row, 'COLL', 'coll', 26) || '-',
-          status: getStr(row, 'STATUS', 'status', 27) || '-',
-          gt30: getStr(row, 'gt30', 'gt30', 28) || '0',
-          chassis: getStr(row, 'CHASSIS NUMBER', 'chassis', 29),
+          coll: getStr(row, 'Collection', 'coll', 26) || '-',
+          status: getStr(row, 'Status', 'status', 27) || '-',
+          gt30: getStr(row, '>30', 'gt30', 28) || '0',
+          chassis: getStr(row, 'Chassis', 'chassis', 29),
           spv: getStr(row, 'Supervisor', 'supervisor', 30)
         });
       });
@@ -10509,7 +10555,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           fetchGvizJsonp('Dashboard Achievement').catch(err => { console.warn('Sync Dash err:', err); return null; }),
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
-          fetchGvizJsonp('AR', '&gid=0&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
+          fetchGvizJsonp('AR', '&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
           fetchGvizJsonp('Service Retention', '&gid=704984618&headers=1&tq=' + srQuery).catch(err => { console.warn('Sync Service Retention err:', err); return null; }),
           fetchGvizJsonp('Comparison', '&headers=0').catch(err => { console.warn('Sync Comparison err:', err); return null; }),
           fetchGvizJsonp('Master', '&headers=0').catch(err => { console.warn('Sync Master err:', err); return null; }),

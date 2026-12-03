@@ -832,14 +832,39 @@ function extractArData(sheet) {
         }
       }
     }
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+      const y = parseInt(s.substring(0, 4), 10);
+      const m = parseInt(s.substring(5, 7), 10);
+      const d = parseInt(s.substring(8, 10), 10);
+      if (y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return {
+          iso: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+          mId: monthNamesIndo[m] || 'Unknown',
+          mEn: monthNamesEng[m] || 'Unknown'
+        };
+      }
+    }
     return { iso: s.substring(0, 10), mId: 'Unknown', mEn: 'Unknown' };
   };
 
   const pNum = (v) => {
     if (typeof v === 'number') return v;
     if (!v || String(v).trim() === '-') return 0;
-    const c = String(v).replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
-    const n = parseFloat(c);
+    let s = String(v).replace(/[^0-9.,-]/g, '');
+    if (!s || s === '-') return 0;
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+      s = s.replace(/,/g, '');
+    } else if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+      s = s.replace(/\./g, '').replace(/,/g, '.');
+    } else if (s.indexOf(',') !== -1 && s.indexOf('.') === -1) {
+      const parts = s.split(',');
+      s = (parts.length > 2 || (parts[1] && parts[1].length === 3 && parts[0].length <= 3))
+        ? s.replace(/,/g, '')
+        : s.replace(/,/g, '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+    const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
   };
 
