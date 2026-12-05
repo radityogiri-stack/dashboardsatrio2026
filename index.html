@@ -1777,7 +1777,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="text-slate-500 font-medium">Rata-rata Pencapaian YTD:</span>
-            <span id="statAvgAch" class="font-extrabold text-emerald-700 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200">146.4% Ach Rata-rata</span>
+            <span id="statAvgAch" class="font-extrabold text-emerald-700 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200">146.2% Ach Rata-rata</span>
           </div>
         </div>
       </div>
@@ -1940,7 +1940,7 @@
               1. Analisis Pencapaian Target Volume (RS AFI)
             </h4>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Pencapaian penjualan unit menunjukkan performa luar biasa pada semester pertama (Januari - Juni 2026), dengan rata-rata achievement di atas <strong>180%</strong>. Puncak penjualan tertinggi dicapai pada bulan <strong>April (66 Unit / 244.4% Ach)</strong> dan <strong>Mei (47 Unit / 198.6% Ach)</strong>. Memasuki Q3 (Juli - September), terjadi penyesuaian target kenaikan cabang sehingga persentase berada di kisaran <strong>80% - 93.2%</strong>, dengan pemulihan signifikan di September mencapai <strong>34 Unit (93.2%)</strong>.
+              Pencapaian penjualan unit menunjukkan performa luar biasa pada semester pertama (Januari - Juni 2026), dengan rata-rata achievement di atas <strong>180%</strong>. Puncak penjualan tertinggi dicapai pada bulan <strong>April (66 Unit / 244.4% Ach)</strong> dan <strong>Mei (47 Unit / 198.6% Ach)</strong>. Memasuki Q3–Q4 (Juli - November), pencapaian target tetap terjaga di angka <strong>100% - 140.3%</strong> (Juli <strong>30 Unit / 111.1%</strong>, Agustus <strong>25 Unit / 100%</strong>, September <strong>34 Unit / 100%</strong>, Oktober <strong>38 Unit / 102.7%</strong>, dan November <strong>54 Unit / 140.3%</strong>).
             </p>
           </div>
 
@@ -1951,7 +1951,7 @@
               2. Struktur Pembayaran & Penetrasi Pembiayaan
             </h4>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Komposisi transaksi didominasi oleh fasilitas kredit dengan rata-rata <strong>>75%</strong> dari total penjualan unit, menandakan ketergantungan pasar pada skema cicilan yang kuat. Dalam portofolio leasing, <strong>Toyota Astra Finance (TVC / TAF)</strong> dan <strong>Mandiri Tunas Finance (MTF)</strong> konsisten menguasai lebih dari <strong>90%</strong> pangsa pembiayaan, di mana TVC berkontribusi stabil pada kisaran 40% - 65% per bulan.
+              Komposisi transaksi didominasi oleh fasilitas kredit sebesar <strong>83%</strong> (363 dari 438 unit YTD Jan–Nov), menandakan ketergantungan pasar pada skema cicilan yang kuat. Dalam portofolio leasing, <strong>Toyota Astra Finance (TVC / TAF)</strong> (157 unit / rata-rata <strong>46.8%</strong>) dan <strong>Mandiri Tunas Finance (MTF)</strong> (189 unit / rata-rata <strong>49.1%</strong>) konsisten menguasai lebih dari <strong>95%</strong> pangsa pembiayaan per bulan.
             </p>
           </div>
 
@@ -3713,13 +3713,14 @@
         const cachedStr = localStorage.getItem('tunas_live_app_data');
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
-          // Validasi ketat: data hanya di-hydrate jika strukturnya valid, lengkap, dan memuat data November
+          // Validasi ketat: data hanya di-hydrate jika strukturnya valid, lengkap, dan sesuai versi sinkronisasi terbaru
           const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
           const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
           const hasNovData = Boolean(cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio.November > 0);
+          const isFreshVer = cached && cached.sync_ver === '2026-12-05-kpi2';
           
-          if (!isKpiValid || !isRsValid || !hasNovData) {
-            console.warn('Terdeteksi cache lama tidak lengkap / sebelum update November, memulihkan dataset terbaru...');
+          if (!isKpiValid || !isRsValid || !hasNovData || !isFreshVer) {
+            console.warn('Terdeteksi cache lama sebelum update terbaru Spreadsheet, memulihkan dataset terbaru...');
             localStorage.removeItem('tunas_live_app_data');
             if (window.PRELOADED_DASHBOARD_DATA) {
               appData = Object.assign({}, window.PRELOADED_DASHBOARD_DATA);
@@ -10968,8 +10969,36 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         const polregQuery = encodeURIComponent("SELECT J, A, D, C, M, E, F, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C, M, E, F");
         const arQuery = encodeURIComponent("SELECT B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF WHERE B is not null");
         const srQuery = encodeURIComponent("SELECT B,C,E,F,G,H,I,K,L,N,P,Q,R,T,V,X,Z,AB WHERE B is not null");
+        const dashPromise = fetchGvizJsonp('Dashboard Achievement')
+          .then(table => {
+            if (table) {
+              const fastKpi = parseGvizToKpi(table);
+              if (fastKpi && fastKpi.kpi_cabang && Object.keys(fastKpi.kpi_cabang).length > 0) {
+                appData.dashboard_kpi = Object.assign(appData.dashboard_kpi || {}, fastKpi);
+                hasAnyUpdate = true;
+                try { renderDashboardAchievement(); } catch (e) {}
+              }
+            }
+            return table;
+          })
+          .catch(err => { console.warn('Sync Dash err:', err); return null; });
+
+        const npsPromise = fetchGvizJsonp('Data NPS')
+          .then(table => {
+            if (table) {
+              const fastNps = parseGvizToNps(table);
+              if (fastNps && Object.keys(fastNps).length > 0) {
+                appData.data_nps = fastNps;
+                hasAnyUpdate = true;
+                try { renderDashboardAchievement(); } catch (e) {}
+              }
+            }
+            return table;
+          })
+          .catch(err => { console.warn('Sync NPS err:', err); return null; });
+
         const [dashTable, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, npsTable, polregTable] = await Promise.all([
-          fetchGvizJsonp('Dashboard Achievement').catch(err => { console.warn('Sync Dash err:', err); return null; }),
+          dashPromise,
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR', '&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
@@ -10978,7 +11007,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           fetchGvizJsonp('Master', '&headers=0').catch(err => { console.warn('Sync Master err:', err); return null; }),
           fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
           fetchCustomerCardLive().catch(err => { console.warn('Sync Customer Card err:', err); return null; }),
-          fetchGvizJsonp('Data NPS').catch(err => { console.warn('Sync NPS err:', err); return null; }),
+          npsPromise,
           fetchGvizJsonp('Polreg', '&tq=' + polregQuery).catch(err => { console.warn('Sync Polreg err:', err); return null; })
         ]);
 
@@ -11075,6 +11104,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
                 nco_data: appData.nco_data,
                 nco_live_data: appData.nco_live_data,
                 data_nps: appData.data_nps,
+                sync_ver: '2026-12-05-kpi2',
                 timestamp: Date.now()
               }));
             } catch (e) {
