@@ -1790,16 +1790,43 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
         <!-- Chart 3: Cash vs Credit Breakdown -->
         <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <i data-lucide="credit-card" class="w-4 h-4 text-blue-500"></i>
                 Komposisi Metode Pembayaran: Cash vs Kredit
               </h3>
-              <span class="text-xs text-slate-500 font-semibold">Satuan Unit</span>
+              <span id="ccAvgPeriodLabel" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-bold">Satuan Unit</span>
             </div>
-            <p class="text-xs text-slate-500 mb-3">Distribusi transaksi unit tunai (Cash) dibandingkan fasilitas kredit pembiayaan per bulan</p>
+            <p class="text-xs text-slate-500 mb-2.5">Distribusi transaksi unit tunai (Cash) dibandingkan fasilitas kredit pembiayaan per bulan</p>
+
+            <!-- Credit Average YTM Table Above Chart -->
+            <div class="rounded-xl border border-slate-200 overflow-hidden mb-3 bg-white">
+              <table class="w-full text-left text-[11px] border-collapse">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold text-[10px] tracking-wider">
+                  <tr>
+                    <th class="py-1.5 px-2.5">Periode YTM</th>
+                    <th class="py-1.5 px-2.5 text-right text-blue-700">Total Kredit</th>
+                    <th class="py-1.5 px-2.5 text-right text-emerald-700">Total Cash</th>
+                    <th class="py-1.5 px-2.5 text-right text-blue-800">Avg Kredit / Bln</th>
+                    <th class="py-1.5 px-2.5 text-right text-slate-800">Credit Average</th>
+                  </tr>
+                </thead>
+                <tbody id="cashCreditYtmTableBody" class="divide-y divide-slate-100 text-slate-800">
+                  <tr>
+                    <td id="ccYtmPeriodCell" class="py-1.5 px-2.5 font-bold text-slate-900 whitespace-nowrap">YTM Jan–Nov (11 Bln)</td>
+                    <td id="ccYtmTotalCredit" class="py-1.5 px-2.5 text-right font-black text-blue-700">0 Unit</td>
+                    <td id="ccYtmTotalCash" class="py-1.5 px-2.5 text-right font-bold text-emerald-700">0 Unit</td>
+                    <td id="ccYtmAvgCreditUnit" class="py-1.5 px-2.5 text-right font-black text-blue-800">0 unit/bln</td>
+                    <td class="py-1.5 px-2.5 text-right">
+                      <div id="ccYtmAvgCreditPct" class="font-black text-blue-700 text-xs leading-tight">0%</div>
+                      <div id="ccYtmWeightedSub" class="text-[9.5px] font-semibold text-slate-500 leading-tight">YTM: 0%</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="h-72 w-full">
+          <div class="h-60 w-full">
             <canvas id="chartCashCredit"></canvas>
           </div>
         </div>
@@ -4260,6 +4287,39 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi":{"kpi_cabang":{"target_bekasi
       const creditVals = labels.map((_, i) => isSatrio ? (kpiSatrio.credit_satrio?.[MONTHS[i]] || 0) : Math.round((kpiSatrio.credit_satrio?.[MONTHS[i]] || 0) * 2.2));
       const totalVals = labels.map((_, i) => cashVals[i] + creditVals[i]);
       const maxTotal = Math.max(...totalVals, 1);
+
+      // --- Credit Average YTM Summary Table Above Cash vs Kredit Chart ---
+      let ytmMonthsList;
+      if (currentMode === 'YTM' || currentMode === 'QUARTER') {
+        ytmMonthsList = getActiveMonths();
+      } else {
+        const selIdx = MONTHS.indexOf(currentPeriod || 'November');
+        ytmMonthsList = MONTHS.slice(0, (selIdx >= 0 ? selIdx : 10) + 1);
+      }
+      const ytmIdxList = ytmMonthsList
+        .map(m => MONTHS.indexOf(m))
+        .filter(i => i >= 0 && i < labels.length && totalVals[i] > 0);
+      const activeCcIdxs = ytmIdxList.length > 0 ? ytmIdxList : totalVals.map((t, i) => t > 0 ? i : -1).filter(i => i !== -1);
+      const nCcMonths = activeCcIdxs.length || 1;
+      const sumCcCredit = activeCcIdxs.reduce((acc, i) => acc + creditVals[i], 0);
+      const sumCcCash = activeCcIdxs.reduce((acc, i) => acc + cashVals[i], 0);
+      const sumCcAll = sumCcCredit + sumCcCash;
+      const avgCcCreditUnit = sumCcCredit / nCcMonths;
+      const avgCcCreditMonthlyPct = activeCcIdxs.reduce((acc, i) => acc + ((creditVals[i] / totalVals[i]) * 100), 0) / nCcMonths;
+      const ytmCcWeightedPct = sumCcAll > 0 ? (sumCcCredit / sumCcAll) * 100 : 0;
+
+      const firstCcLabel = activeCcIdxs.length ? labels[activeCcIdxs[0]] : 'Jan';
+      const lastCcLabel = activeCcIdxs.length ? labels[activeCcIdxs[activeCcIdxs.length - 1]] : 'Nov';
+      const rangeCcText = firstCcLabel === lastCcLabel ? firstCcLabel : `${firstCcLabel}–${lastCcLabel}`;
+      const periodModePrefix = currentMode === 'QUARTER' ? (currentPeriod || 'Kuartal') : 'YTM';
+      const setCcTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setCcTxt('ccAvgPeriodLabel', `${periodModePrefix} ${rangeCcText}`);
+      setCcTxt('ccYtmPeriodCell', `${periodModePrefix} ${rangeCcText} (${activeCcIdxs.length} Bln)`);
+      setCcTxt('ccYtmTotalCredit', `${sumCcCredit.toLocaleString('id-ID')} Unit`);
+      setCcTxt('ccYtmTotalCash', `${sumCcCash.toLocaleString('id-ID')} Unit`);
+      setCcTxt('ccYtmAvgCreditUnit', `${avgCcCreditUnit.toFixed(1)} unit/bln`);
+      setCcTxt('ccYtmAvgCreditPct', `${avgCcCreditMonthlyPct.toFixed(1)}%`);
+      setCcTxt('ccYtmWeightedSub', `${periodModePrefix}: ${ytmCcWeightedPct.toFixed(1)}%`);
 
       // --- Chart 1: Cash vs Kredit (Stacked Bar with Numbers & Percentages) ---
       const ctxCC = document.getElementById('chartCashCredit')?.getContext('2d');
