@@ -3476,10 +3476,6 @@
             <option value="100">100 baris/hal</option>
             <option value="200">200 baris/hal</option>
           </select>
-
-          <button type="button" onclick="resetAttacklistFilters()" class="px-3 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-200 transition">
-            Reset
-          </button>
         </div>
 
         <!-- Tabel 28 Kolom Exact (C, E, F, G, I, J, K, L, M, N, Q, R, S, T, Z, AA, AB, AC, AD, AE, AF, AJ, AK, AL, AM, AN, AO, AP) -->
@@ -11945,16 +11941,6 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
     }
 
     function onAttacklistSubFilterChange() {
-      window.attacklistPage = 1;
-      renderAttacklistTab(false);
-    }
-
-    function resetAttacklistFilters() {
-      const s = document.getElementById('attFilterSearch'); if (s) s.value = '';
-      const t = document.getElementById('attFilterTemp'); if (t) t.value = 'ALL';
-      const c = document.getElementById('attFilterCustType'); if (c) c.value = 'ALL';
-      const f = document.getElementById('attFilterStatusFu'); if (f) f.value = 'ALL';
-      const r = document.getElementById('attFilterRemarks'); if (r) r.value = 'ALL';
       window.attacklistPage = 1;
       renderAttacklistTab(false);
     }
