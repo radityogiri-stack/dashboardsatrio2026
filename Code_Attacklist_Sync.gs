@@ -136,7 +136,8 @@ function extractAttacklistRowObj(sheet, rowNum, rawRow, dispPhone) {
     am: String(rawRow[38] || '').trim(),
     an: String(rawRow[39] || '-').trim(),
     ao: String(rawRow[40] || '-').trim(),
-    ap: String(rawRow[41] || '').trim()
+    ap: String(rawRow[41] || '').trim(),
+    aq: String(rawRow[42] || '').trim()
   };
 }
 
@@ -248,7 +249,7 @@ function handleAttacklistRequest(e) {
         });
 
         SpreadsheetApp.flush();
-        const updatedRaw = sheet.getRange(targetRow, 1, 1, 42).getValues()[0];
+        const updatedRaw = sheet.getRange(targetRow, 1, 1, 43).getValues()[0];
         const dispPhone = sheet.getRange(targetRow, 7).getDisplayValue();
         const updatedRecord = extractAttacklistRowObj(sheet, targetRow, updatedRaw, dispPhone);
 
@@ -272,7 +273,7 @@ function handleAttacklistRequest(e) {
     }
 
     const numRows = lastRow - 2;
-    const rawValues = sheet.getRange(3, 1, numRows, 42).getValues();
+    const rawValues = sheet.getRange(3, 1, numRows, 43).getValues();
     const dispPhones = sheet.getRange(3, 7, numRows, 1).getDisplayValues();
     const records = [];
 

@@ -3589,8 +3589,8 @@
     </div>
 
     <!-- MODAL POPUP RINCIAN KECAMATAN -->
-    <div id="kecamatanModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-      <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-7 border border-slate-200/90 space-y-5 shadow-2xl relative text-slate-900 animate-in fade-in duration-150">
+    <div id="kecamatanModal" onclick="if(event.target===this) closeKecamatanModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+      <div id="kecModalCard" class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 border border-slate-200/90 space-y-4 shadow-2xl relative text-slate-900 animate-in fade-in duration-150 max-h-[94vh] overflow-y-auto custom-scrollbar">
         
         <div class="flex items-start justify-between pb-3.5 border-b border-slate-200/90">
           <div>
@@ -3615,6 +3615,24 @@
           </div>
         </div>
 
+        <!-- MENU SWITCHER KHUSUS KOTA BEKASI: RINGKASAN POLREG VS ATTACKLIST KECAMATAN -->
+        <div id="kecModalTabBar" class="hidden flex flex-wrap items-center justify-between gap-2 p-1.5 bg-slate-100 rounded-2xl border border-slate-200">
+          <div class="flex items-center gap-1.5 flex-1 min-w-[260px]">
+            <button type="button" id="btnKecTabPolreg" onclick="switchKecModalTab('polreg')" class="flex-1 py-2 px-3 rounded-xl bg-white text-slate-900 shadow-xs text-xs font-extrabold transition flex items-center justify-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>Ringkasan Pasar (Polreg)</span>
+            </button>
+            <button type="button" id="btnKecTabAttacklist" onclick="switchKecModalTab('attacklist')" class="flex-1 py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition flex items-center justify-center gap-2">
+              <i data-lucide="crosshair" class="w-3.5 h-3.5 text-rose-600"></i>
+              <span>Attacklist Kecamatan</span>
+              <span id="kecModalAttCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">0</span>
+            </button>
+          </div>
+          <span id="kecModalTabSpvHint" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold tracking-wide">SPV: SATRIYO KRESNO AJI</span>
+        </div>
+
+        <!-- PANEL 1: RINGKASAN PASAR (POLREG) -->
+        <div id="kecPolregContent" class="space-y-4">
         <!-- 2 TOP KPI CARDS: HIGH CONTRAST & CLEAR VALUES -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-50/80 via-indigo-50/40 to-slate-50 border border-blue-200/80 shadow-xs flex flex-col justify-between">
@@ -3689,7 +3707,207 @@
             Tutup
           </button>
         </div>
+        </div>
 
+        <!-- PANEL 2: ATTACKLIST KECAMATAN (TERSINKRON 2-ARAH DENGAN SHEET & MENU ATTACKLIST TUNAS BEKASI) -->
+        <div id="kecAttacklistContent" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span id="kecAttKecBadge" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Kec. Bekasi</span>
+              <span id="kecAttSpvBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">SPV: SATRIYO KRESNO AJI</span>
+              <span id="kecAttSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Live 2-Arah Aktif (App ↔ Sheet)</span>
+              </span>
+            </div>
+            <button type="button" onclick="syncAttacklistNow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 shadow-2xs transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Refresh Sheet</span>
+            </button>
+          </div>
+
+          <!-- Mini KPI Kecamatan Attacklist -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-white border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Total di Kecamatan</div>
+              <div class="text-xl font-black text-slate-900 font-mono mt-0.5" id="kecAttKpiTotal">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80">
+              <div class="text-[10px] font-bold text-blue-700 uppercase">Connected (Z)</div>
+              <div class="text-xl font-black text-blue-900 font-mono mt-0.5" id="kecAttKpiConn">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+              <div class="text-[10px] font-bold text-indigo-700 uppercase">Contacted (AA)</div>
+              <div class="text-xl font-black text-indigo-900 font-mono mt-0.5" id="kecAttKpiCont">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
+              <div class="text-[10px] font-bold text-amber-800 uppercase">Prospect (AB)</div>
+              <div class="text-xl font-black text-amber-900 font-mono mt-0.5" id="kecAttKpiProsp">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 col-span-2 sm:col-span-1">
+              <div class="text-[10px] font-bold text-emerald-700 uppercase">SPK (AC)</div>
+              <div class="text-xl font-black text-emerald-900 font-mono mt-0.5" id="kecAttKpiSpk">0</div>
+            </div>
+          </div>
+
+          <!-- Search & Info -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="relative flex-1 min-w-[220px]">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="kecAttSearchInput" oninput="renderKecModalAttacklist(false)" placeholder="Cari nama customer, VIN, model, atau alasan follow up di kecamatan ini..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white">
+            </div>
+            <span class="text-[11px] text-slate-500 font-medium">💡 Klik <b>Nama Customer</b> untuk lihat Summary Card status <b>SPK / DO (NVSO)</b></span>
+          </div>
+
+          <!-- Tabel Attacklist Kecamatan (Format Identik 28 Kolom dengan Menu Attacklist Tunas Bekasi) -->
+          <div class="overflow-x-auto overflow-y-auto max-h-[380px] custom-scrollbar rounded-xl border border-slate-200 shadow-xs">
+            <table id="kecAttacklistTable" class="w-full text-left text-[11px] border-collapse whitespace-nowrap">
+              <thead class="sticky top-0 z-20 bg-slate-900 text-white uppercase tracking-wider text-[10px] font-bold">
+                <tr>
+                  <th class="py-2.5 px-3 border-r border-slate-700 sticky left-0 z-30 bg-slate-900 w-[148px] min-w-[148px] max-w-[148px]">latest_vin</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700 sticky left-[148px] z-30 bg-slate-900 min-w-[180px]">Nama By Single VIN</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Cust. Type</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">Contact Person 1</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">latest_model</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Type Payment</th>
+                  <th class="py-2.5 px-2 border-r border-slate-700 text-center">Tenor</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Leasing Group</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700">Insurance Group</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700">Insurance Type</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">temperature</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">alternative_recommendation_model_1</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">alternative_recommendation_model_2</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">alternative_recommendation_model_3</th>
+                  <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-blue-950/90">Connected</th>
+                  <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-blue-950/90">Contacted</th>
+                  <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-blue-950/90">Prospect</th>
+                  <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-emerald-950/90">SPK</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700 min-w-[175px] bg-blue-950/90">Remarks</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 min-w-[100px] bg-blue-950/90">Status FU</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700 min-w-[210px] bg-blue-950/90">Reason Follow up</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">Vehicle Model SPK</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Vehicle Match</th>
+                  <th class="py-2.5 px-2.5 border-r border-slate-700 min-w-[125px] bg-blue-950/90">Type</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700 min-w-[165px] bg-blue-950/90">Customer Migration</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">ALL SPK (NVSO)</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700">ALL DO (NVSO)</th>
+                  <th class="py-2.5 px-3">Nama SPV</th>
+                </tr>
+              </thead>
+              <tbody id="kecAttacklistTableBody" class="divide-y divide-slate-200 bg-white text-slate-800">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+            <span id="kecAttFooterCount" class="text-slate-600 font-semibold">0 data Attacklist di kecamatan ini</span>
+            <button onclick="closeKecamatanModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition shadow-sm">
+              Tutup
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MODAL POPUP SUMMARY CUSTOMER ATTACKLIST (STATUS SPK & DO NVSO) -->
+    <div id="modalAttacklistCustSummary" onclick="if(event.target===this) closeAttacklistCustomerSummary()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4 text-slate-900 max-h-[92vh] overflow-y-auto custom-scrollbar">
+        <!-- Header Card -->
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white uppercase tracking-wider">Summary Customer Attacklist</span>
+              <span id="csBadgeTemp" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-slate-100 text-slate-700 border-slate-200">MEDIUM</span>
+              <span id="csBadgeCustType" class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-700 border-slate-200">RETAIL</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-950 tracking-tight" id="csCustName">Nama Customer</h3>
+            <p class="text-xs text-slate-500 font-medium flex flex-wrap items-center gap-2">
+              <span>VIN: <strong id="csVin" class="font-mono text-slate-800">-</strong></span>
+              <span>&bull;</span>
+              <span>Kecamatan: <strong id="csKecamatan" class="text-slate-800">-</strong></span>
+              <span>&bull;</span>
+              <span>SPV: <strong id="csSpv" class="text-slate-800">-</strong></span>
+            </p>
+          </div>
+          <button type="button" onclick="closeAttacklistCustomerSummary()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
+        </div>
+
+        <!-- Banner Status Utama: Apakah Sudah SPK / Sudah Sampai DO -->
+        <div id="csMainStatusBanner" class="p-4 rounded-2xl border bg-slate-50 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status Transaksi NVSO (Attacklist Tunas Bekasi)</div>
+            <div id="csMainStatusTitle" class="text-base sm:text-lg font-black text-slate-900">BELUM SPK</div>
+            <p id="csMainStatusDesc" class="text-xs text-slate-600">Status dicek otomatis dari kolom ALL SPK (NVSO) dan ALL DO (NVSO).</p>
+          </div>
+          <span id="csMainStatusPill" class="px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide uppercase self-start sm:self-center">BELUM SPK</span>
+        </div>
+
+        <!-- 2 Kartu Highlight Kolom AN (ALL SPK NVSO) & Kolom AO (ALL DO NVSO) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="csCardSpk" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-600 uppercase">ALL SPK (NVSO) • Kolom AN</span>
+              <span id="csSpkBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700">Belum SPK</span>
+            </div>
+            <div id="csValAllSpk" class="text-sm font-black text-slate-900 break-words">-</div>
+            <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70 flex flex-wrap items-center gap-2">
+              <span>Model SPK (AJ): <strong id="csValVehSpk" class="text-slate-800">-</strong></span>
+              <span>&bull;</span>
+              <span>Match: <strong id="csValVehMatch" class="text-slate-800">-</strong></span>
+            </div>
+          </div>
+
+          <div id="csCardDo" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-600 uppercase">ALL DO (NVSO) • Kolom AO</span>
+              <span id="csDoBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700">Belum DO</span>
+            </div>
+            <div id="csValAllDo" class="text-sm font-black text-slate-900 break-words">-</div>
+            <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70 flex flex-wrap items-center gap-2">
+              <span>Checklist SPK (AC): <strong id="csValChkSpk" class="text-slate-800">Belum</strong></span>
+              <span>&bull;</span>
+              <span>Type: <strong id="csValType" class="text-slate-800">-</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stepper Funnel 5 Tahap -->
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Progres Tahapan Follow Up &amp; Transaksi</div>
+          <div id="csStepperRow" class="grid grid-cols-5 gap-1.5 text-center text-[11px] font-bold">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Detail Profil, Pembiayaan & Follow Up -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide border-b border-slate-100 pb-1">Profil Kendaraan &amp; Kontak</div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Kontak (G):</span><span id="csContactPhone" class="font-mono font-bold text-slate-900">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Model Sebelumnya (I):</span><span id="csLatestModel" class="font-bold text-slate-900">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Payment / Tenor:</span><span id="csPaymentTenor" class="font-semibold text-slate-800">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Leasing / Asuransi:</span><span id="csLeasingIns" class="font-semibold text-slate-800 text-right">-</span></div>
+            <div class="pt-1 border-t border-slate-100 text-[11px] text-slate-500">Rekomendasi: <span id="csAltModels" class="font-semibold text-slate-700">-</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide border-b border-slate-100 pb-1">Catatan Follow Up Terkini</div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Status FU (AE):</span><span id="csStatusFu" class="font-bold text-slate-900">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Remarks (AD):</span><span id="csRemarks" class="font-bold text-slate-900 text-right">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Migration (AM):</span><span id="csMigration" class="font-semibold text-slate-800">-</span></div>
+            <div class="pt-1 border-t border-slate-100">
+              <div class="text-slate-500 text-[11px]">Reason Follow up (AF):</div>
+              <div id="csReasonFu" class="font-semibold text-slate-800 mt-0.5 break-words">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+          <span class="text-[11px] text-slate-500">Terhubung otomatis dengan menu <b>Attacklist Tunas Bekasi</b> &amp; Spreadsheet</span>
+          <button type="button" onclick="closeAttacklistCustomerSummary()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">Tutup</button>
+        </div>
       </div>
     </div>
 
@@ -4006,7 +4224,7 @@
           const cachedAttStr = localStorage.getItem('tunas_live_attacklist_data');
           if (cachedAttStr) {
             const cachedAtt = JSON.parse(cachedAttStr);
-            if (Array.isArray(cachedAtt) && cachedAtt.length > 50 && cachedAtt[0].c !== undefined) {
+            if (Array.isArray(cachedAtt) && cachedAtt.length > 50 && cachedAtt[0].c !== undefined && cachedAtt[0].aq !== undefined) {
               appData.attacklist_bekasi = cachedAtt;
             }
           }
@@ -4258,6 +4476,7 @@
       try { renderTradeInTab(); } catch (e) { console.error('renderTradeInTab error:', e); }
       try { renderARTab(); } catch (e) { console.error('renderARTab error:', e); }
       try { if (typeof renderAttacklistTab === 'function') renderAttacklistTab(); } catch (e) { console.error('renderAttacklistTab error:', e); }
+      try { if (typeof renderKecModalAttacklistIfOpen === 'function') renderKecModalAttacklistIfOpen(false); } catch (e) { console.error('renderKecModalAttacklistIfOpen error:', e); }
     }
 
     // --- TAB 1: DASHBOARD ACHIEVEMENT (KONSOLIDASI KPI, PEMBAYARAN & FINANSIAL) ---
@@ -8452,8 +8671,28 @@
       }
 
       // Segments List (Sheet Polreg Kolom D "Segment" by Kecamatan)
+      const isSameOpenModal = !document.getElementById('kecamatanModal').classList.contains('hidden') && window.currentSelectedKecName === kecName;
       window.currentSelectedKecName = kecName;
       window.currentSelectedKecInfo = info;
+
+      const tabBar = document.getElementById('kecModalTabBar');
+      if (tabBar) {
+        if (isCity) tabBar.classList.remove('hidden');
+        else tabBar.classList.add('hidden');
+      }
+      if (!isCity) {
+        window.currentKecModalTab = 'polreg';
+      } else if (!isSameOpenModal) {
+        window.currentKecModalTab = 'polreg';
+        const srch = document.getElementById('kecAttSearchInput');
+        if (srch) srch.value = '';
+      }
+      if (typeof switchKecModalTab === 'function') {
+        switchKecModalTab(window.currentKecModalTab || 'polreg');
+      }
+      if (typeof renderKecModalAttacklist === 'function' && isCity) {
+        renderKecModalAttacklist(isSameOpenModal);
+      }
 
       const segmentsList = document.getElementById('modalKecSegmentsList');
       if (segmentsList) {
@@ -8494,6 +8733,8 @@
     function closeKecamatanModal() {
       const modal = document.getElementById('kecamatanModal');
       if (modal) modal.classList.add('hidden');
+      window.currentKecModalTab = 'polreg';
+      if (typeof closeAttacklistCustomerSummary === 'function') closeAttacklistCustomerSummary();
       closeKecTipeGroupModal();
     }
 
@@ -11249,11 +11490,15 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       if (mode === 'syncing') {
         badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold';
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span><span>${escAttHtml(customText || 'Menyinkronkan ke Sheet...')}</span>`;
+        const kBadge = document.getElementById('kecAttSyncBadge');
+        if (kBadge) { kBadge.className = badge.className; kBadge.innerHTML = badge.innerHTML; }
         return;
       }
       if (mode === 'error') {
         badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold';
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>${escAttHtml(customText || 'Gagal menyinkronkan ke Sheet')}</span>`;
+        const kBadge = document.getElementById('kecAttSyncBadge');
+        if (kBadge) { kBadge.className = badge.className; kBadge.innerHTML = badge.innerHTML; }
         return;
       }
       if (hasUrl) {
@@ -11264,6 +11509,11 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         const pendTxt = pendingCount > 0 ? ` • ${pendingCount} Edit Tersimpan Lokal` : '';
         badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold';
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span>Live Baca Sheet Aktif${escAttHtml(pendTxt)}</span>`;
+      }
+      const kBadgeSync = document.getElementById('kecAttSyncBadge');
+      if (kBadgeSync) {
+        kBadgeSync.className = badge.className;
+        kBadgeSync.innerHTML = badge.innerHTML;
       }
     }
 
@@ -11364,7 +11614,8 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           am: cellStr(cs, 38, ''),
           an: cellStr(cs, 39, '-'),
           ao: cellStr(cs, 40, '-'),
-          ap: cellStr(cs, 41, '')
+          ap: cellStr(cs, 41, ''),
+          aq: cellStr(cs, 42, '')
         });
       });
       return out;
@@ -11372,6 +11623,18 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
     function mergeAttacklistFromSheet(sheetRows) {
       if (!Array.isArray(sheetRows) || sheetRows.length === 0) return false;
+      // Pertahankan kolom AQ (Nama Kecamatan) dari cache/GViz bila Apps Script lama hanya mengirim 42 kolom
+      const prevAqByVin = new Map();
+      (Array.isArray(appData.attacklist_bekasi) ? appData.attacklist_bekasi : []).forEach(r => {
+        if (r && r.c && r.aq) prevAqByVin.set(String(r.c).toUpperCase(), r.aq);
+      });
+      sheetRows.forEach(r => {
+        if (r && !r.aq && r.c) {
+          const prevAq = prevAqByVin.get(String(r.c).toUpperCase());
+          if (prevAq) r.aq = prevAq;
+        }
+      });
+
       const pending = getAttacklistPendingEdits();
       const pendingKeys = Object.keys(pending);
       if (pendingKeys.length > 0) {
@@ -11416,6 +11679,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       try {
         const attUrl = getAttacklistSyncUrl();
         let updated = false;
+        let missingAq = false;
 
         // Jika Apps Script URL Attacklist dikonfigurasi, utamakan baca & flush antrian 2-arah
         if (attUrl) {
@@ -11430,6 +11694,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
               payload = await sendAttacklistJsonp(`${attUrl}?action=get_attacklist&_t=${Date.now()}`).catch(() => null);
             }
             if (payload && payload.status === 'success' && Array.isArray(payload.records) && payload.records.length > 0) {
+              missingAq = payload.records.every(r => !r.aq);
               updated = mergeAttacklistFromSheet(payload.records);
             }
           } catch (eApps) {
@@ -11437,17 +11702,31 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           }
         }
 
-        // Fallback / Primary Live Read dari GViz JSONP
-        if (!updated) {
-          const table = await fetchAttacklistGvizJsonp();
-          const parsed = parseGvizToAttacklist(table);
+        // Fallback / Primary Live Read dari GViz JSONP, atau lengkapi AQ live bila Apps Script versi lama belum kirim AQ
+        if (!updated || missingAq) {
+          const table = await fetchAttacklistGvizJsonp().catch(() => null);
+          const parsed = table ? parseGvizToAttacklist(table) : [];
           if (parsed && parsed.length > 0) {
-            updated = mergeAttacklistFromSheet(parsed);
+            if (!updated) {
+              updated = mergeAttacklistFromSheet(parsed);
+            } else if (missingAq && Array.isArray(appData.attacklist_bekasi)) {
+              const gvizAqByVin = new Map();
+              parsed.forEach(r => { if (r && r.c && r.aq) gvizAqByVin.set(String(r.c).toUpperCase(), r.aq); });
+              appData.attacklist_bekasi.forEach(r => {
+                if (r && r.c) {
+                  const aqVal = gvizAqByVin.get(String(r.c).toUpperCase());
+                  if (aqVal) r.aq = aqVal;
+                }
+              });
+              try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
+            }
           }
         }
 
         if (updated) {
           renderAttacklistTab(isBackground);
+          renderKecModalAttacklistIfOpen(isBackground);
+          refreshCustomerSummaryModalIfOpen();
           updateAttacklistSyncBadge('idle');
           return true;
         }
@@ -11561,10 +11840,14 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           if (res.record && Array.isArray(appData.attacklist_bekasi)) {
             const idx = appData.attacklist_bekasi.findIndex(x => String(x.c || '').toUpperCase() === String(rec.c || '').toUpperCase());
             if (idx !== -1) {
+              const preservedAq = appData.attacklist_bekasi[idx].aq || '';
               appData.attacklist_bekasi[idx] = Object.assign({}, appData.attacklist_bekasi[idx], res.record);
+              if (!appData.attacklist_bekasi[idx].aq && preservedAq) appData.attacklist_bekasi[idx].aq = preservedAq;
               try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
             }
             renderAttacklistTab(true);
+            renderKecModalAttacklistIfOpen(true);
+            refreshCustomerSummaryModalIfOpen();
           }
 
           updateAttacklistSyncBadge('idle', 'Tersinkron ke Google Sheets!');
@@ -11621,7 +11904,9 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       const prop = String(colLetter).toLowerCase();
       rec[prop] = Boolean(isChecked);
       try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
-      renderAttacklistSummaryOnly();
+      renderAttacklistTab(true);
+      renderKecModalAttacklistIfOpen(true);
+      refreshCustomerSummaryModalIfOpen();
       syncAttacklistCellToSheet(rec, colLetter, Boolean(isChecked));
     }
 
@@ -11633,23 +11918,30 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       if (String(rec[prop] || '') === valStr) return;
       rec[prop] = valStr;
       try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
-      renderAttacklistSummaryOnly();
+      renderAttacklistTab(true);
+      renderKecModalAttacklistIfOpen(true);
+      refreshCustomerSummaryModalIfOpen();
       syncAttacklistCellToSheet(rec, colLetter, valStr);
+    }
+
+    function matchesAttacklistSpv(apVal) {
+      const spvFilter = String(currentSpv || 'ALL').trim().toUpperCase();
+      if (!spvFilter || spvFilter === 'ALL') return true;
+      const ap = String(apVal || '').trim().toUpperCase();
+      if (spvFilter === 'YAMES') return ap.includes('YAMES');
+      if (spvFilter === 'SATRIYO KRESNO AJI') return ap.includes('SATRIYO');
+      return ap.includes(spvFilter);
+    }
+
+    function normalizeAttKecKey(rawKec) {
+      return String(rawKec || '').trim().toUpperCase().replace(/^KEC\.?\s*/i, '').replace(/[\s.]+/g, '');
     }
 
     function getFilteredAttacklistRows() {
       let rows = Array.isArray(appData.attacklist_bekasi) ? appData.attacklist_bekasi.slice() : [];
 
       // 1. Filter global SPV pojok kiri atas (AP: Nama SPV)
-      const spvFilter = String(currentSpv || 'ALL').trim().toUpperCase();
-      if (spvFilter && spvFilter !== 'ALL') {
-        rows = rows.filter(r => {
-          const ap = String(r.ap || '').trim().toUpperCase();
-          if (spvFilter === 'YAMES') return ap.includes('YAMES');
-          if (spvFilter === 'SATRIYO KRESNO AJI') return ap.includes('SATRIYO');
-          return ap.includes(spvFilter);
-        });
-      }
+      rows = rows.filter(r => matchesAttacklistSpv(r.ap));
 
       // 2. Sub-filters tab Attacklist
       const searchQ = (document.getElementById('attFilterSearch')?.value || '').trim().toLowerCase();
@@ -11816,75 +12108,341 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         return;
       }
 
-      const htmlRows = pageSlice.map(r => {
-        const tempUp = String(r.q || '').trim().toUpperCase();
-        const tempBadge = tempUp === 'HOT'
-          ? 'bg-rose-100 text-rose-700 border-rose-200'
+      tbody.innerHTML = pageSlice.map(r => buildAttacklistRowTrHtml(r)).join('');
+    }
+
+    function buildAttacklistRowTrHtml(r) {
+      const tempUp = String(r.q || '').trim().toUpperCase();
+      const tempBadge = tempUp === 'HOT'
+        ? 'bg-rose-100 text-rose-700 border-rose-200'
+        : (tempUp === 'MEDIUM'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200');
+
+      const custBadge = String(r.f || '').trim().toUpperCase() === 'FLEET'
+        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+        : 'bg-slate-100 text-slate-700 border-slate-200';
+
+      const matchStr = String(r.ak || '-').trim();
+      const matchCls = matchStr.toLowerCase() === 'match'
+        ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+        : (matchStr.toLowerCase() === 'not match'
+            ? 'bg-rose-100 text-rose-700 border-rose-200'
+            : 'text-slate-400');
+
+      const phoneClean = String(r.g || '').replace(/[^0-9]/g, '');
+      const isValidPhone = (phoneClean.length >= 8 && !/^0+$/.test(phoneClean));
+      const waNum = isValidPhone ? (phoneClean.startsWith('0') ? ('62' + phoneClean.slice(1)) : (phoneClean.startsWith('62') ? phoneClean : ('62' + phoneClean))) : '';
+      const phoneCell = phoneClean
+        ? (waNum
+            ? `<div class="flex items-center gap-1.5 font-mono text-slate-700"><span>${escAttHtml(r.g)}</span><a href="https://wa.me/${escAttHtml(waNum)}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold" title="Hubungi via WhatsApp">WA</a></div>`
+            : `<span class="font-mono text-slate-500">${escAttHtml(r.g)}</span>`)
+        : '<span class="text-slate-400">-</span>';
+
+      const rowBg = r.ac
+        ? 'bg-emerald-50/40 hover:bg-emerald-50/80'
+        : (String(r.ae || '').toLowerCase() === 'closed' ? 'bg-slate-50/70 hover:bg-slate-100/70' : 'bg-white hover:bg-rose-50/30');
+      const stickyBg = r.ac ? 'bg-emerald-50' : 'bg-white';
+
+      const mkChk = (colKey, val) =>
+        `<input type="checkbox" data-vin="${escAttHtml(r.c)}" data-row="${r.row}" data-col="${colKey}" ${val ? 'checked' : ''} onchange="toggleAttacklistBool(this.dataset.vin, this.dataset.row, this.dataset.col, this.checked)" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600">`;
+
+      const anText = String(r.an || '-').trim();
+      const aoText = String(r.ao || '-').trim();
+      const hasSpkVal = anText !== '' && anText !== '-';
+      const hasDoVal = aoText !== '' && aoText !== '-';
+      const custBadgeHint = hasDoVal
+        ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">DO</span>'
+        : (hasSpkVal || r.ac
+            ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-black">SPK</span>'
+            : '');
+
+      return `<tr data-sheet-row="${r.row}" data-vin="${escAttHtml(r.c)}" class="${rowBg} transition">
+        <td class="py-2 px-3 border-r border-slate-200 font-mono font-bold text-slate-800 sticky left-0 z-10 w-[148px] min-w-[148px] max-w-[148px] ${stickyBg}">${escAttHtml(r.c)}</td>
+        <td class="py-2 px-3 border-r border-slate-200 sticky left-[148px] z-10 ${stickyBg} max-w-[230px]">
+          <button type="button" data-vin="${escAttHtml(r.c)}" data-row="${r.row}" onclick="openAttacklistCustomerSummary(this.dataset.vin, this.dataset.row)" class="text-left font-bold text-slate-900 hover:text-rose-700 hover:underline truncate max-w-full flex items-center cursor-pointer" title="Klik untuk melihat Card Summary SPK &amp; DO customer ${escAttHtml(r.e)}">
+            <span class="truncate">${escAttHtml(r.e)}</span>${custBadgeHint}
+          </button>
+        </td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${custBadge}">${escAttHtml(r.f || '-')}</span></td>
+        <td class="py-2 px-3 border-r border-slate-200">${phoneCell}</td>
+        <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${escAttHtml(r.i || '-')}</td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-center font-medium text-slate-700">${escAttHtml(r.j || '-')}</td>
+        <td class="py-2 px-2 border-r border-slate-200 text-center font-mono text-slate-700">${escAttHtml(r.k || '-')}</td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-center font-semibold text-slate-700">${escAttHtml(r.l || '-')}</td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-slate-700">${escAttHtml(r.m || '-')}</td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-slate-700">${escAttHtml(r.n || '-')}</td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${tempBadge}">${escAttHtml(r.q || '-')}</span></td>
+        <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.r || '-')}</td>
+        <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.s || '-')}</td>
+        <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.t || '-')}</td>
+        <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('Z', r.z)}</td>
+        <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('AA', r.aa)}</td>
+        <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('AB', r.ab)}</td>
+        <td class="py-2 px-2 border-r border-slate-200 text-center bg-emerald-50/30">${mkChk('AC', r.ac)}</td>
+        <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_REMARKS_OPTIONS, r.ad, r.c, r.row, 'AD', 'min-w-[165px]')}</td>
+        <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_STATUS_FU_OPTIONS, r.ae, r.c, r.row, 'AE', 'min-w-[92px]')}</td>
+        <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20"><input type="text" value="${escAttHtml(r.af || '')}" placeholder="Isi catatan follow up..." data-vin="${escAttHtml(r.c)}" data-row="${r.row}" data-col="AF" onchange="changeAttacklistField(this.dataset.vin, this.dataset.row, this.dataset.col, this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" class="w-full min-w-[195px] px-2.5 py-1 text-[11px] bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-500"></td>
+        <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${escAttHtml(r.aj || '-')}</td>
+        <td class="py-2 px-2.5 border-r border-slate-200 text-center">${matchStr !== '-' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${matchCls}">${escAttHtml(matchStr)}</span>` : '<span class="text-slate-400">-</span>'}</td>
+        <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_TYPE_OPTIONS, r.al, r.c, r.row, 'AL', 'min-w-[115px]')}</td>
+        <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_MIGRATION_OPTIONS, r.am, r.c, r.row, 'AM', 'min-w-[155px]')}</td>
+        <td class="py-2 px-3 border-r border-slate-200 font-medium text-emerald-800">${escAttHtml(anText || '-')}</td>
+        <td class="py-2 px-3 border-r border-slate-200 font-medium text-blue-800">${escAttHtml(aoText || '-')}</td>
+        <td class="py-2 px-3 font-bold text-slate-700">${escAttHtml(r.ap || '-')}</td>
+      </tr>`;
+    }
+
+    // --- KECAMATAN MODAL ATTACKLIST DRILLDOWN & CUSTOMER SUMMARY CARD ---
+    window.currentKecModalTab = window.currentKecModalTab || 'polreg';
+    window.activeCustSummaryVin = null;
+
+    function getKecamatanAttacklistRows(kecName, includeSearch = true) {
+      const kecKey = normalizeAttKecKey(kecName);
+      if (!kecKey) return [];
+      let rows = (Array.isArray(appData.attacklist_bekasi) ? appData.attacklist_bekasi : [])
+        .filter(r => matchesAttacklistSpv(r.ap) && normalizeAttKecKey(r.aq) === kecKey);
+
+      if (includeSearch) {
+        const q = (document.getElementById('kecAttSearchInput')?.value || '').trim().toLowerCase();
+        if (q) {
+          rows = rows.filter(r =>
+            String(r.c || '').toLowerCase().includes(q) ||
+            String(r.e || '').toLowerCase().includes(q) ||
+            String(r.g || '').toLowerCase().includes(q) ||
+            String(r.i || '').toLowerCase().includes(q) ||
+            String(r.af || '').toLowerCase().includes(q) ||
+            String(r.ad || '').toLowerCase().includes(q)
+          );
+        }
+      }
+      return rows;
+    }
+
+    function switchKecModalTab(mode) {
+      window.currentKecModalTab = (mode === 'attacklist') ? 'attacklist' : 'polreg';
+      const isAtt = (window.currentKecModalTab === 'attacklist');
+
+      const card = document.getElementById('kecModalCard');
+      const polContent = document.getElementById('kecPolregContent');
+      const attContent = document.getElementById('kecAttacklistContent');
+      const btnPol = document.getElementById('btnKecTabPolreg');
+      const btnAtt = document.getElementById('btnKecTabAttacklist');
+
+      if (card) {
+        card.classList.remove('max-w-3xl', 'max-w-6xl');
+        card.classList.add(isAtt ? 'max-w-6xl' : 'max-w-3xl');
+      }
+      if (polContent) polContent.classList.toggle('hidden', isAtt);
+      if (attContent) attContent.classList.toggle('hidden', !isAtt);
+
+      if (btnPol) {
+        btnPol.className = isAtt
+          ? 'flex-1 py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition flex items-center justify-center gap-2'
+          : 'flex-1 py-2 px-3 rounded-xl bg-white text-slate-900 shadow-xs text-xs font-extrabold transition flex items-center justify-center gap-2';
+      }
+      if (btnAtt) {
+        btnAtt.className = isAtt
+          ? 'flex-1 py-2 px-3 rounded-xl bg-rose-600 text-white shadow-xs text-xs font-extrabold transition flex items-center justify-center gap-2'
+          : 'flex-1 py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition flex items-center justify-center gap-2';
+      }
+
+      if (isAtt) {
+        renderKecModalAttacklist(false);
+      }
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function renderKecModalAttacklist(isAutoRefresh = false) {
+      const kecName = window.currentSelectedKecName || '';
+      const info = window.currentSelectedKecInfo;
+      if (!kecName || !info || !info.is_bekasi_city) return;
+
+      const spvLabel = currentSpv === 'ALL'
+        ? 'SPV: SEMUA SPV (YAMES & SATRIYO)'
+        : (currentSpv === 'YAMES' ? 'SPV: YAMES REIMOND' : `SPV: ${currentSpv}`);
+
+      const spvHint = document.getElementById('kecModalTabSpvHint');
+      if (spvHint) spvHint.textContent = spvLabel;
+      const spvBadge = document.getElementById('kecAttSpvBadge');
+      if (spvBadge) spvBadge.textContent = spvLabel;
+      const kecBadge = document.getElementById('kecAttKecBadge');
+      if (kecBadge) kecBadge.textContent = `Kec. ${kecName}`;
+
+      const allKecRows = getKecamatanAttacklistRows(kecName, false);
+      const countBadge = document.getElementById('kecModalAttCountBadge');
+      if (countBadge) countBadge.textContent = String(allKecRows.length);
+
+      const filteredRows = getKecamatanAttacklistRows(kecName, true);
+      let conn = 0, cont = 0, prosp = 0, spk = 0;
+      filteredRows.forEach(r => {
+        if (r.z) conn++;
+        if (r.aa) cont++;
+        if (r.ab) prosp++;
+        if (r.ac) spk++;
+      });
+
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('kecAttKpiTotal', filteredRows.length.toLocaleString('id-ID'));
+      setT('kecAttKpiConn', conn.toLocaleString('id-ID'));
+      setT('kecAttKpiCont', cont.toLocaleString('id-ID'));
+      setT('kecAttKpiProsp', prosp.toLocaleString('id-ID'));
+      setT('kecAttKpiSpk', spk.toLocaleString('id-ID'));
+      setT('kecAttFooterCount', `Menampilkan ${filteredRows.length} data Attacklist di Kec. ${kecName} (${spvLabel})`);
+
+      updateAttacklistSyncBadge('idle');
+
+      const tbody = document.getElementById('kecAttacklistTableBody');
+      if (!tbody) return;
+      const activeEl = document.activeElement;
+      if (isAutoRefresh && activeEl && tbody.contains(activeEl)) {
+        return;
+      }
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="28" class="py-8 text-center text-slate-500 font-semibold">Tidak ada data Attacklist untuk Kec. ${escAttHtml(kecName)} pada filter ${escAttHtml(spvLabel)}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredRows.map(r => buildAttacklistRowTrHtml(r)).join('');
+    }
+
+    function renderKecModalAttacklistIfOpen(isAutoRefresh = false) {
+      const modal = document.getElementById('kecamatanModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      renderKecModalAttacklist(isAutoRefresh);
+    }
+
+    function openAttacklistCustomerSummary(vin, rowNum) {
+      const rec = findAttacklistRecord(vin, rowNum);
+      if (!rec) return;
+      window.activeCustSummaryVin = rec.c;
+      populateAttacklistCustomerSummary(rec);
+      const modal = document.getElementById('modalAttacklistCustSummary');
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function closeAttacklistCustomerSummary() {
+      window.activeCustSummaryVin = null;
+      const modal = document.getElementById('modalAttacklistCustSummary');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function refreshCustomerSummaryModalIfOpen() {
+      const modal = document.getElementById('modalAttacklistCustSummary');
+      if (!modal || modal.classList.contains('hidden') || !window.activeCustSummaryVin) return;
+      const rec = findAttacklistRecord(window.activeCustSummaryVin);
+      if (rec) populateAttacklistCustomerSummary(rec);
+    }
+
+    function populateAttacklistCustomerSummary(r) {
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setT('csCustName', r.e || '-');
+      setT('csVin', r.c || '-');
+      setT('csKecamatan', r.aq || '-');
+      setT('csSpv', r.ap || '-');
+
+      const tempUp = String(r.q || '-').trim().toUpperCase();
+      const tempEl = document.getElementById('csBadgeTemp');
+      if (tempEl) {
+        tempEl.textContent = tempUp || '-';
+        tempEl.className = tempUp === 'HOT'
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-rose-100 text-rose-700 border-rose-200'
           : (tempUp === 'MEDIUM'
-              ? 'bg-amber-100 text-amber-800 border-amber-200'
-              : 'bg-slate-100 text-slate-700 border-slate-200');
+              ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-100 text-amber-800 border-amber-200'
+              : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-slate-100 text-slate-700 border-slate-200');
+      }
+      setT('csBadgeCustType', r.f || 'RETAIL');
 
-        const custBadge = String(r.f || '').trim().toUpperCase() === 'FLEET'
-          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-          : 'bg-slate-100 text-slate-700 border-slate-200';
+      const allSpkVal = String(r.an || '-').trim() || '-';
+      const allDoVal = String(r.ao || '-').trim() || '-';
+      const hasSpkNvso = allSpkVal !== '-' && allSpkVal !== '';
+      const hasDoNvso = allDoVal !== '-' && allDoVal !== '';
+      const hasChkSpk = Boolean(r.ac);
+      const isSpkReached = hasSpkNvso || hasChkSpk || hasDoNvso;
 
-        const matchStr = String(r.ak || '-').trim();
-        const matchCls = matchStr.toLowerCase() === 'match'
-          ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-          : (matchStr.toLowerCase() === 'not match'
-              ? 'bg-rose-100 text-rose-700 border-rose-200'
-              : 'text-slate-400');
+      const banner = document.getElementById('csMainStatusBanner');
+      const titleEl = document.getElementById('csMainStatusTitle');
+      const descEl = document.getElementById('csMainStatusDesc');
+      const pillEl = document.getElementById('csMainStatusPill');
 
-        const phoneClean = String(r.g || '').replace(/[^0-9]/g, '');
-        const isValidPhone = (phoneClean.length >= 8 && !/^0+$/.test(phoneClean));
-        const waNum = isValidPhone ? (phoneClean.startsWith('0') ? ('62' + phoneClean.slice(1)) : (phoneClean.startsWith('62') ? phoneClean : ('62' + phoneClean))) : '';
-        const phoneCell = phoneClean
-          ? (waNum
-              ? `<div class="flex items-center gap-1.5 font-mono text-slate-700"><span>${escAttHtml(r.g)}</span><a href="https://wa.me/${escAttHtml(waNum)}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold" title="Hubungi via WhatsApp">WA</a></div>`
-              : `<span class="font-mono text-slate-500">${escAttHtml(r.g)}</span>`)
-          : '<span class="text-slate-400">-</span>';
+      if (hasDoNvso) {
+        if (banner) banner.className = 'p-4 rounded-2xl border bg-emerald-50 border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        if (titleEl) { titleEl.className = 'text-base sm:text-lg font-black text-emerald-900'; titleEl.textContent = 'SUDAH SAMPAI DO (DELIVERY ORDER)'; }
+        if (descEl) descEl.textContent = `Tercatat pada kolom ALL DO (NVSO): ${allDoVal}`;
+        if (pillEl) { pillEl.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide uppercase bg-emerald-600 text-white self-start sm:self-center'; pillEl.textContent = 'SUDAH DO'; }
+      } else if (isSpkReached) {
+        if (banner) banner.className = 'p-4 rounded-2xl border bg-blue-50 border-blue-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        if (titleEl) { titleEl.className = 'text-base sm:text-lg font-black text-blue-900'; titleEl.textContent = 'SUDAH SPK (BELUM SAMPAI DO)'; }
+        if (descEl) descEl.textContent = hasSpkNvso ? `Tercatat pada kolom ALL SPK (NVSO): ${allSpkVal}` : 'Checklist SPK aktif, menunggu update DO pada NVSO.';
+        if (pillEl) { pillEl.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide uppercase bg-blue-600 text-white self-start sm:self-center'; pillEl.textContent = 'SUDAH SPK'; }
+      } else {
+        if (banner) banner.className = 'p-4 rounded-2xl border bg-amber-50/70 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        if (titleEl) { titleEl.className = 'text-base sm:text-lg font-black text-amber-950'; titleEl.textContent = 'BELUM SPK / DALAM FOLLOW UP'; }
+        if (descEl) descEl.textContent = 'Belum tercatat pada kolom ALL SPK (NVSO) maupun ALL DO (NVSO).';
+        if (pillEl) { pillEl.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide uppercase bg-amber-500 text-white self-start sm:self-center'; pillEl.textContent = 'PROSES FU'; }
+      }
 
-        const rowBg = r.ac
-          ? 'bg-emerald-50/40 hover:bg-emerald-50/80'
-          : (String(r.ae || '').toLowerCase() === 'closed' ? 'bg-slate-50/70 hover:bg-slate-100/70' : 'bg-white hover:bg-rose-50/30');
-        const stickyBg = r.ac ? 'bg-emerald-50' : 'bg-white';
+      const cardSpk = document.getElementById('csCardSpk');
+      const spkBadge = document.getElementById('csSpkBadge');
+      if (cardSpk) cardSpk.className = isSpkReached ? 'p-3.5 rounded-2xl border border-blue-300 bg-blue-50/60 space-y-1.5' : 'p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5';
+      if (spkBadge) {
+        spkBadge.textContent = isSpkReached ? 'Sudah SPK' : 'Belum SPK';
+        spkBadge.className = isSpkReached ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-600 text-white' : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700';
+      }
+      setT('csValAllSpk', allSpkVal);
+      setT('csValVehSpk', r.aj || '-');
+      setT('csValVehMatch', r.ak || '-');
 
-        const mkChk = (colKey, val) =>
-          `<input type="checkbox" data-vin="${escAttHtml(r.c)}" data-row="${r.row}" data-col="${colKey}" ${val ? 'checked' : ''} onchange="toggleAttacklistBool(this.dataset.vin, this.dataset.row, this.dataset.col, this.checked)" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600">`;
+      const cardDo = document.getElementById('csCardDo');
+      const doBadge = document.getElementById('csDoBadge');
+      if (cardDo) cardDo.className = hasDoNvso ? 'p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50/70 space-y-1.5' : 'p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5';
+      if (doBadge) {
+        doBadge.textContent = hasDoNvso ? 'Sudah DO' : 'Belum DO';
+        doBadge.className = hasDoNvso ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white' : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700';
+      }
+      setT('csValAllDo', allDoVal);
+      setT('csValChkSpk', hasChkSpk ? 'Ya (Centang)' : 'Belum');
+      setT('csValType', r.al || '-');
 
-        return `<tr data-sheet-row="${r.row}" data-vin="${escAttHtml(r.c)}" class="${rowBg} transition">
-          <td class="py-2 px-3 border-r border-slate-200 font-mono font-bold text-slate-800 sticky left-0 z-10 w-[148px] min-w-[148px] max-w-[148px] ${stickyBg}">${escAttHtml(r.c)}</td>
-          <td class="py-2 px-3 border-r border-slate-200 font-bold text-slate-900 sticky left-[148px] z-10 ${stickyBg} max-w-[220px] truncate" title="${escAttHtml(r.e)}">${escAttHtml(r.e)}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${custBadge}">${escAttHtml(r.f || '-')}</span></td>
-          <td class="py-2 px-3 border-r border-slate-200">${phoneCell}</td>
-          <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${escAttHtml(r.i || '-')}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-center font-medium text-slate-700">${escAttHtml(r.j || '-')}</td>
-          <td class="py-2 px-2 border-r border-slate-200 text-center font-mono text-slate-700">${escAttHtml(r.k || '-')}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-center font-semibold text-slate-700">${escAttHtml(r.l || '-')}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-slate-700">${escAttHtml(r.m || '-')}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-slate-700">${escAttHtml(r.n || '-')}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${tempBadge}">${escAttHtml(r.q || '-')}</span></td>
-          <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.r || '-')}</td>
-          <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.s || '-')}</td>
-          <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.t || '-')}</td>
-          <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('Z', r.z)}</td>
-          <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('AA', r.aa)}</td>
-          <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('AB', r.ab)}</td>
-          <td class="py-2 px-2 border-r border-slate-200 text-center bg-emerald-50/30">${mkChk('AC', r.ac)}</td>
-          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_REMARKS_OPTIONS, r.ad, r.c, r.row, 'AD', 'min-w-[165px]')}</td>
-          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_STATUS_FU_OPTIONS, r.ae, r.c, r.row, 'AE', 'min-w-[92px]')}</td>
-          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20"><input type="text" value="${escAttHtml(r.af || '')}" placeholder="Isi catatan follow up..." data-vin="${escAttHtml(r.c)}" data-row="${r.row}" data-col="AF" onchange="changeAttacklistField(this.dataset.vin, this.dataset.row, this.dataset.col, this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" class="w-full min-w-[195px] px-2.5 py-1 text-[11px] bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-500"></td>
-          <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${escAttHtml(r.aj || '-')}</td>
-          <td class="py-2 px-2.5 border-r border-slate-200 text-center">${matchStr !== '-' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${matchCls}">${escAttHtml(matchStr)}</span>` : '<span class="text-slate-400">-</span>'}</td>
-          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_TYPE_OPTIONS, r.al, r.c, r.row, 'AL', 'min-w-[115px]')}</td>
-          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_MIGRATION_OPTIONS, r.am, r.c, r.row, 'AM', 'min-w-[155px]')}</td>
-          <td class="py-2 px-3 border-r border-slate-200 font-medium text-emerald-800">${escAttHtml(r.an || '-')}</td>
-          <td class="py-2 px-3 border-r border-slate-200 font-medium text-blue-800">${escAttHtml(r.ao || '-')}</td>
-          <td class="py-2 px-3 font-bold text-slate-700">${escAttHtml(r.ap || '-')}</td>
-        </tr>`;
-      }).join('');
+      const stepperEl = document.getElementById('csStepperRow');
+      if (stepperEl) {
+        const steps = [
+          { label: 'Connected', done: Boolean(r.z) },
+          { label: 'Contacted', done: Boolean(r.aa) },
+          { label: 'Prospect', done: Boolean(r.ab) },
+          { label: 'SPK (NVSO)', done: isSpkReached },
+          { label: 'DO (NVSO)', done: hasDoNvso }
+        ];
+        stepperEl.innerHTML = steps.map((st, idx) => `
+          <div class="p-2 rounded-xl border ${st.done ? 'bg-emerald-100/80 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-400'}">
+            <div class="text-[10px] font-black">${st.done ? '✓' : (idx + 1)}</div>
+            <div class="truncate mt-0.5">${escAttHtml(st.label)}</div>
+          </div>
+        `).join('');
+      }
 
-      tbody.innerHTML = htmlRows;
+      const phoneClean = String(r.g || '').replace(/[^0-9]/g, '');
+      const isValidPhone = (phoneClean.length >= 8 && !/^0+$/.test(phoneClean));
+      const waNum = isValidPhone ? (phoneClean.startsWith('0') ? ('62' + phoneClean.slice(1)) : (phoneClean.startsWith('62') ? phoneClean : ('62' + phoneClean))) : '';
+      const phoneEl = document.getElementById('csContactPhone');
+      if (phoneEl) {
+        phoneEl.innerHTML = waNum
+          ? `${escAttHtml(r.g)} <a href="https://wa.me/${escAttHtml(waNum)}" target="_blank" rel="noopener" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold hover:underline">WA ↗</a>`
+          : escAttHtml(r.g || '-');
+      }
+
+      setT('csLatestModel', r.i || '-');
+      setT('csPaymentTenor', `${r.j || '-'} / ${r.k || '-'}`);
+      setT('csLeasingIns', `${r.l || '-'} • ${r.m || '-'} (${r.n || '-'})`);
+      const recs = [r.r, r.s, r.t].filter(x => x && x !== '-');
+      setT('csAltModels', recs.length ? recs.join(' • ') : '-');
+      setT('csStatusFu', r.ae || 'Belum Diisi');
+      setT('csRemarks', r.ad || 'Belum Ada');
+      setT('csMigration', r.am || '-');
+      setT('csReasonFu', r.af || 'Belum ada alasan follow up');
     }
 
 
