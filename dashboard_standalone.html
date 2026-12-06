@@ -2493,66 +2493,153 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     <!-- TAB 2: RS AFI & JUMLAH BERDASARKAN TIPE KENDARAAN -->
     <!-- ============================================================ -->
     <div id="tabVehicles" class="tab-pane hidden space-y-6">
-      
-      <!-- HEADER TAB 2 -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
+      <!-- HEADER BANNER TAB 2 (ALIGNED WITH DASHBOARD THEME) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="car" class="w-5 h-5 text-red-500"></i>
-            RS AFI Berdasarkan Tipe Kendaraan & Model
+            <i data-lucide="car" class="w-5 h-5 text-red-600"></i>
+            RS AFI Berdasarkan Tipe Kendaraan &amp; Model
           </h2>
-          <p class="text-xs text-slate-400">Sebaran kuantitas unit (Qty) terjual per model / tipe kendaraan dan kontribusi SPV</p>
+          <p class="text-xs text-slate-600 mt-0.5 font-medium">Sebaran kuantitas unit (Qty) terjual per model / tipe kendaraan sesuai filter Supervisor &amp; Periode aktif.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <input type="text" id="vehicleSearch" oninput="renderVehicleTables()" placeholder="Cari model mobil..." class="bg-white border border-slate-300 text-xs rounded-lg px-3 py-1.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 shadow-sm w-48 sm:w-60">
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1.5 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Data Aktif: <strong id="chipVehSpv" class="text-slate-900">SATRIYO KRESNO AJI</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold" id="chipVehPeriod">
+            YTM 2026
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI RINGKASAN TIPE KENDARAAN (4 CARDS) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span class="font-bold text-slate-700">Total Volume Unit</span>
+            <div class="p-1.5 rounded-lg bg-red-50 text-red-600 border border-red-100">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="vehKpiTotalUnit" class="text-3xl font-black text-slate-950">0</span>
+            <span class="text-xs font-bold text-slate-500">UNIT</span>
+          </div>
+          <p id="vehKpiPeriodNote" class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 font-medium truncate">Periode aktif</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span class="font-bold text-slate-700">Model Terlaris (#1)</span>
+            <div class="p-1.5 rounded-lg bg-amber-50 text-amber-600 border border-amber-100">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="truncate">
+            <span id="vehKpiTopModel" class="text-2xl font-black text-slate-950">-</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-slate-100">
+            <span class="text-slate-500 font-medium">Pangsa Tertinggi</span>
+            <span id="vehKpiTopShare" class="px-2 py-0.5 rounded font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">0 Unit (0%)</span>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span class="font-bold text-slate-700">Varian Model Aktif</span>
+            <div class="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="vehKpiActiveModels" class="text-3xl font-black text-slate-950">0</span>
+            <span class="text-xs font-bold text-slate-500">MODEL</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 font-medium">Tipe kendaraan terjual (TYPE GRP)</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span class="font-bold text-slate-700">Konsentrasi Top 3 Model</span>
+            <div class="p-1.5 rounded-lg bg-purple-50 text-purple-600 border border-purple-100">
+              <i data-lucide="pie-chart" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="vehKpiTop3Pct" class="text-3xl font-black text-slate-950">0%</span>
+            <span class="text-xs font-bold text-slate-500">SHARE</span>
+          </div>
+          <p id="vehKpiTop3Sub" class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 font-medium truncate">0 dari 0 Unit</p>
         </div>
       </div>
 
       <!-- TOP GRAPHS FOR VEHICLE BREAKDOWN -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+
         <!-- Horizontal Bar Chart: Qty per Model (2 Cols) -->
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-2 flex items-center justify-between">
-            <span>Peringkat Volume Kendaraan (TYPE GRP)</span>
-            <span class="text-xs font-normal text-slate-400">Total Unit Terjual</span>
-          </h3>
-          <p class="text-xs text-slate-400 mb-4">Volume tertinggi didominasi oleh Calya, All New Avanza, dan Lini Hybrid (Zenix & Veloz)</p>
-          <div class="h-80 w-full">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col justify-between border border-slate-200/90 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-red-600"></i>
+                Peringkat Volume Kendaraan (TYPE GRP)
+              </h3>
+              <span id="vehBarTotalBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Total Unit Terjual</span>
+            </div>
+            <p id="vehicleBarSubtitle" class="text-xs text-slate-500 mb-4 font-medium">Top model dengan penjualan tertinggi pada periode terpilih</p>
+          </div>
+          <div class="h-[340px] w-full">
             <canvas id="chartVehicleBar"></canvas>
           </div>
         </div>
 
         <!-- Donut Chart: Komposisi Segmen Kendaraan -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border border-slate-200/90 shadow-sm">
           <div>
-            <h3 class="text-sm font-bold text-slate-900 mb-2">Proporsi Pangsa Model</h3>
-            <p class="text-xs text-slate-400 mb-4">Persentase kontribusi per tipe kendaraan</p>
-            <div class="h-60 w-full relative">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-sm font-bold text-slate-900">Proporsi Pangsa Model</h3>
+              <span class="text-[11px] font-semibold text-slate-500">Top 6 + Lainnya</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3 font-medium">Persentase kontribusi per tipe kendaraan</p>
+            <div class="h-48 w-full relative">
               <canvas id="chartVehiclePie"></canvas>
             </div>
           </div>
-          <div id="vehicleTopSummary" class="text-xs text-slate-300 mt-2 space-y-1.5 pt-3 border-t border-slate-200">
+          <div id="vehiclePieLegendList" class="mt-3 space-y-1.5 text-xs">
+            <!-- Injected by JS -->
+          </div>
+          <div id="vehicleTopSummary" class="text-xs text-slate-700 mt-3 space-y-1.5 pt-3 border-t border-slate-200">
             <!-- Injected by JS -->
           </div>
         </div>
 
       </div>
 
-      <!-- MATRIX TABLE: MODEL x BULAN / KUARTAL -->
-      <div class="glass-card rounded-2xl p-5 overflow-hidden">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="table" class="w-4 h-4 text-amber-400"></i>
-            Matriks Distribusi Tipe Kendaraan per Bulan
-          </h3>
-          <span class="text-xs text-slate-400">Nilai dalam satuan Unit</span>
+      <!-- MATRIX TABLE: MODEL x BULAN -->
+      <div class="glass-card rounded-2xl p-5 overflow-hidden border border-slate-200/90 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="table" class="w-4 h-4 text-amber-500"></i>
+              Matriks Distribusi Tipe Kendaraan per Bulan
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5 font-medium">Rincian unit terjual per bulan sesuai Supervisor terpilih (satuan Unit)</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="vehicleCountChip" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">0 Model</span>
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="text" id="vehicleSearch" oninput="renderVehicleTables()" placeholder="Cari model mobil..." class="bg-white border border-slate-300 text-xs rounded-lg pl-8 pr-3 py-1.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 shadow-sm w-48 sm:w-60">
+            </div>
+          </div>
         </div>
-        <div class="overflow-x-auto custom-scrollbar">
+        <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold text-xs uppercase tracking-wider">
-                <th class="py-2.5 px-3">Tipe Kendaraan (TYPE GRP)</th>
+              <tr id="vehicleMatrixHeadRow" class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10 min-w-[200px]">Tipe Kendaraan (TYPE GRP)</th>
                 <th class="py-2.5 px-2 text-center">Jan</th>
                 <th class="py-2.5 px-2 text-center">Feb</th>
                 <th class="py-2.5 px-2 text-center">Mar</th>
@@ -2564,25 +2651,16 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
                 <th class="py-2.5 px-2 text-center">Sep</th>
                 <th class="py-2.5 px-2 text-center">Oct</th>
                 <th class="py-2.5 px-2 text-center">Nov</th>
-                <th class="py-2.5 px-3 text-right bg-red-50 text-red-700 font-black border-l border-red-200">Grand Total</th>
+                <th class="py-2.5 px-3 text-right bg-red-50 text-red-700 font-black border-l border-red-200 min-w-[115px]">Grand Total</th>
               </tr>
             </thead>
-            <tbody id="vehicleMatrixBody" class="divide-y divide-slate-200 text-slate-900">
+            <tbody id="vehicleMatrixBody" class="divide-y divide-slate-200 text-slate-900 bg-white">
               <!-- Injected by JS -->
             </tbody>
+            <tfoot id="vehicleMatrixFoot" class="bg-slate-100 border-t-2 border-slate-300 font-black text-slate-900">
+              <!-- Injected by JS -->
+            </tfoot>
           </table>
-        </div>
-      </div>
-
-      <!-- SALESMAN LEADERBOARD UNDER SPV -->
-      <div class="glass-card rounded-2xl p-5">
-        <h3 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
-          <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
-          Peringkat Kontribusi Salesman (di Bawah Supervisor Terpilih)
-        </h3>
-        <p class="text-xs text-slate-400 mb-4">Jumlah unit terjual berdasarkan tenaga penjual</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="salesmanList">
-          <!-- Injected by JS -->
         </div>
       </div>
 
@@ -5508,10 +5586,29 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     // ==============================================================================
     function renderVehicleTab() {
       const records = appData.rs_afi || [];
+      const activeMonths = getActiveMonths();
+
+      // Update Header Chips
+      const chipSpv = document.getElementById('chipVehSpv');
+      if (chipSpv) chipSpv.textContent = (currentSpv === 'ALL') ? 'SEMUA SPV (CABANG BEKASI)' : currentSpv;
+      const chipPeriod = document.getElementById('chipVehPeriod');
+      let periodLabel = '2026';
+      if (currentMode === 'MONTH') {
+        const mObj = MONTHS_DISPLAY.find(x => x.en === currentPeriod);
+        periodLabel = (mObj ? mObj.id : currentPeriod) + ' 2026';
+      } else if (currentMode === 'YTM') {
+        const startSel = document.getElementById('filterYtmStart');
+        const startMonth = startSel ? startSel.value : 'January';
+        const sObj = MONTHS_DISPLAY.find(x => x.en === startMonth);
+        const eObj = MONTHS_DISPLAY.find(x => x.en === currentPeriod);
+        periodLabel = `YTM 2026 (${sObj ? sObj.id : startMonth} s/d ${eObj ? eObj.id : currentPeriod})`;
+      } else if (currentMode === 'QUARTER') {
+        periodLabel = `${currentPeriod} 2026`;
+      }
+      if (chipPeriod) chipPeriod.textContent = periodLabel;
 
       // Filter records according to selected SPV & Period Mode
       const filtered = records.filter(r => {
-        // SPV filter
         if (currentSpv && currentSpv !== 'ALL') {
           const s = String(r.spv || '').toUpperCase();
           if (currentSpv === 'SATRIYO KRESNO AJI') {
@@ -5522,9 +5619,6 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
             if (!s.includes(currentSpv.toUpperCase())) return false;
           }
         }
-
-        // Period filter
-        const activeMonths = getActiveMonths();
         return activeMonths.includes(r.month);
       });
 
@@ -5541,18 +5635,41 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       const topValues = sortedTypes.map(x => x[1]);
       const totalFilteredUnits = topValues.reduce((a, b) => a + b, 0);
 
-      // Top Summary Badges
+      // Update Top 4 KPI Cards
+      const top1Pct = totalFilteredUnits > 0 ? (((topValues[0] || 0) / totalFilteredUnits) * 100).toFixed(1) : '0';
+      const top3Sum = (topValues[0] || 0) + (topValues[1] || 0) + (topValues[2] || 0);
+      const top3Pct = totalFilteredUnits > 0 ? ((top3Sum / totalFilteredUnits) * 100).toFixed(1) : '0';
+      const setVehTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setVehTxt('vehKpiTotalUnit', totalFilteredUnits.toLocaleString('id-ID'));
+      setVehTxt('vehKpiPeriodNote', `${periodLabel} • ${activeMonths.length} Bulan`);
+      setVehTxt('vehKpiTopModel', topLabels[0] || '-');
+      setVehTxt('vehKpiTopShare', `${(topValues[0] || 0).toLocaleString('id-ID')} Unit (${top1Pct}%)`);
+      setVehTxt('vehKpiActiveModels', sortedTypes.length);
+      setVehTxt('vehKpiTop3Pct', `${top3Pct}%`);
+      setVehTxt('vehKpiTop3Sub', `${top3Sum.toLocaleString('id-ID')} dari ${totalFilteredUnits.toLocaleString('id-ID')} Total Unit`);
+      setVehTxt('vehBarTotalBadge', `Total: ${totalFilteredUnits.toLocaleString('id-ID')} Unit`);
+
+      const subEl = document.getElementById('vehicleBarSubtitle');
+      if (subEl) {
+        if (sortedTypes.length > 0) {
+          const top3Str = sortedTypes.slice(0, 3).map(([nm, val]) => `${nm} (${val} Unit)`).join(', ');
+          subEl.textContent = `Volume tertinggi pada periode ini didominasi oleh ${top3Str}`;
+        } else {
+          subEl.textContent = 'Belum ada data unit terjual untuk filter aktif';
+        }
+      }
+
+      // Top Summary Footer (High-Contrast Light Theme)
       const sumDiv = document.getElementById('vehicleTopSummary');
       if (sumDiv) {
-        const topPct = totalFilteredUnits > 0 ? (((topValues[0] || 0) / totalFilteredUnits) * 100).toFixed(1) : '0';
         sumDiv.innerHTML = `
-          <div class="flex justify-between font-bold text-white">
+          <div class="flex justify-between items-center font-bold text-slate-800">
             <span>Total Unit di Periode Ini:</span>
-            <span class="text-emerald-400 font-extrabold">${totalFilteredUnits} Unit</span>
+            <span class="text-emerald-600 font-extrabold">${totalFilteredUnits.toLocaleString('id-ID')} Unit</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Kontributor Tertinggi:</span>
-            <span class="text-slate-900 font-bold">${topLabels[0] || '-'} (${topValues[0] || 0} Unit - ${topPct}%)</span>
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-slate-500 font-medium">Kontributor Tertinggi:</span>
+            <span class="text-slate-900 font-bold text-right">${topLabels[0] || '-'} (${(topValues[0] || 0).toLocaleString('id-ID')} Unit • ${top1Pct}%)</span>
           </div>
         `;
       }
@@ -5583,7 +5700,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
             responsive: true,
             maintainAspectRatio: false,
             layout: {
-              padding: { right: 85 }
+              padding: { right: 95 }
             },
             plugins: {
               legend: { display: false },
@@ -5607,7 +5724,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
               x: {
                 grid: { color: '#E2E8F0' },
                 ticks: { color: '#334155', font: { weight: '600', size: 11 } },
-                suggestedMax: Math.ceil(maxVal * 1.3)
+                suggestedMax: Math.ceil(maxVal * 1.28)
               },
               y: {
                 grid: { display: false },
@@ -5640,7 +5757,38 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         });
       }
 
-      // Doughnut / Pie Chart
+      // Doughnut / Pie Chart + Clean Scannable Legend List
+      const pieColors = ['#D71920', '#EF4444', '#F97316', '#F59E0B', '#10B981', '#3B82F6', '#94A3B8'];
+      const pieLabels = topLabels.slice(0, 6);
+      const pieValues = topValues.slice(0, 6);
+      const tailSum = topValues.slice(6).reduce((a, b) => a + b, 0);
+      if (tailSum > 0) {
+        pieLabels.push('Model Lainnya');
+        pieValues.push(tailSum);
+      }
+
+      const legendListDiv = document.getElementById('vehiclePieLegendList');
+      if (legendListDiv) {
+        if (pieLabels.length === 0) {
+          legendListDiv.innerHTML = `<div class="text-center text-slate-400 py-2">Tidak ada data model</div>`;
+        } else {
+          legendListDiv.innerHTML = pieLabels.map((lbl, idx) => {
+            const val = pieValues[idx] || 0;
+            const pct = totalFilteredUnits > 0 ? ((val / totalFilteredUnits) * 100).toFixed(1) : '0';
+            const col = pieColors[idx % pieColors.length];
+            return `
+              <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-50/80 border border-slate-100">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${col}"></span>
+                  <span class="font-semibold text-slate-800 truncate" title="${lbl}">${lbl}</span>
+                </span>
+                <span class="font-bold text-slate-900 shrink-0">${val} <span class="text-slate-500 font-semibold">(${pct}%)</span></span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
       const ctxVehPie = document.getElementById('chartVehiclePie')?.getContext('2d');
       if (ctxVehPie && typeof Chart !== 'undefined') {
         if (chartVehPie) chartVehPie.destroy();
@@ -5648,10 +5796,10 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
         chartVehPie = new Chart(ctxVehPie, {
           type: 'doughnut',
           data: {
-            labels: topLabels.slice(0, 6),
+            labels: pieLabels,
             datasets: [{
-              data: topValues.slice(0, 6),
-              backgroundColor: ['#D71920', '#EF4444', '#F97316', '#F59E0B', '#10B981', '#3B82F6'],
+              data: pieValues,
+              backgroundColor: pieColors.slice(0, pieLabels.length),
               borderWidth: 2,
               borderColor: '#FFFFFF'
             }]
@@ -5660,33 +5808,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-              legend: {
-                position: 'bottom',
-                labels: {
-                  color: '#94A3B8',
-                  boxWidth: 10,
-                  generateLabels: function(chart) {
-                    const data = chart.data;
-                    if (data.labels.length && data.datasets.length) {
-                      return data.labels.map((label, i) => {
-                        const val = data.datasets[0].data[i] || 0;
-                        const pct = totalFilteredUnits > 0 ? ((val / totalFilteredUnits) * 100).toFixed(1) : '0';
-                        const meta = chart.getDatasetMeta(0);
-                        const style = meta.controller.getStyle(i);
-                        return {
-                          text: `${label}: ${val} Unit (${pct}%)`,
-                          fillStyle: style.backgroundColor,
-                          strokeStyle: style.borderColor,
-                          lineWidth: style.borderWidth,
-                          hidden: !chart.isDatasetVisible(0),
-                          index: i
-                        };
-                      });
-                    }
-                    return [];
-                  }
-                }
-              },
+              legend: { display: false },
               tooltip: {
                 backgroundColor: '#0F172A',
                 titleColor: '#F8FAFC',
@@ -5703,45 +5825,28 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
                 }
               }
             },
-            cutout: '65%'
-          }
+            cutout: '66%'
+          },
+          plugins: [{
+            id: 'vehDoughnutCenterText',
+            afterDraw(chart) {
+              const meta = chart.getDatasetMeta(0);
+              if (!meta || !meta.data || !meta.data[0]) return;
+              const { x, y } = meta.data[0];
+              const { ctx } = chart;
+              ctx.save();
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#0F172A';
+              ctx.font = '800 22px Inter, sans-serif';
+              ctx.fillText(totalFilteredUnits.toLocaleString('id-ID'), x, y - 7);
+              ctx.fillStyle = '#64748B';
+              ctx.font = '700 10px Inter, sans-serif';
+              ctx.fillText('TOTAL UNIT', x, y + 12);
+              ctx.restore();
+            }
+          }]
         });
-      }
-
-      // Salesman Leaderboard Under Selected Supervisor
-      const salesCounts = {};
-      filtered.forEach(r => {
-        const s = r.salesman || 'Non-Sales';
-        if (s && s !== 'Non-Sales' && s !== '#N/A' && s !== 'None') {
-          salesCounts[s] = (salesCounts[s] || 0) + (r.qty || 1);
-        }
-      });
-      const sortedSales = Object.entries(salesCounts).sort((a, b) => b[1] - a[1]);
-      const salesDiv = document.getElementById('salesmanList');
-      if (salesDiv) {
-        if (sortedSales.length === 0) {
-          salesDiv.innerHTML = `<div class="col-span-full py-4 text-center text-slate-500 text-xs">Tidak ada data salesman untuk supervisor / periode ini.</div>`;
-        } else {
-          salesDiv.innerHTML = sortedSales.map(([name, count], idx) => {
-            const pct = totalFilteredUnits > 0 ? ((count / totalFilteredUnits) * 100).toFixed(1) : '0';
-            return `
-              <div class="p-3 rounded-xl bg-slate-900 border border-slate-200 flex items-center justify-between hover:border-slate-300 transition">
-                <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                  <span class="w-6 h-6 rounded-full ${idx === 0 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : idx === 1 ? 'bg-slate-300/20 text-slate-200 border border-slate-400/30' : idx === 2 ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'bg-slate-800 text-slate-400'} font-bold flex items-center justify-center text-[10px] shrink-0">
-                    ${idx + 1}
-                  </span>
-                  <span class="font-semibold text-slate-200 text-xs truncate" title="${name}">${name}</span>
-                </div>
-                <div class="text-right shrink-0">
-                  <span class="px-2 py-0.5 rounded font-extrabold bg-red-500/10 text-red-400 text-xs border border-red-500/20 inline-block">
-                    ${count} Unit
-                  </span>
-                  <span class="block text-[10px] text-slate-400 font-medium mt-0.5">${pct}%</span>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
       }
 
       // Render Matrix Table
@@ -5751,6 +5856,19 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
     function renderVehicleTables() {
       const records = appData.rs_afi || [];
       const searchKey = (document.getElementById('vehicleSearch')?.value || '').toLowerCase();
+      const hasDecRs = records.some(r => r.month === 'December' && (r.qty || 1) > 0);
+      const mCount = hasDecRs ? 12 : 11;
+      const months = MONTHS.slice(0, mCount);
+      const activeMonths = getActiveMonths();
+
+      const headRow = document.getElementById('vehicleMatrixHeadRow');
+      if (headRow) {
+        const mThs = months.map((m, i) => {
+          const isActive = activeMonths.includes(m);
+          return `<th class="py-2.5 px-2 text-center ${isActive && activeMonths.length < mCount ? 'bg-amber-50 text-amber-800' : ''}">${MONTHS_SHORT[i]}</th>`;
+        }).join('');
+        headRow.innerHTML = `<th class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10 min-w-[210px]">Tipe Kendaraan (TYPE GRP)</th>${mThs}<th class="py-2.5 px-3 text-right bg-red-50 text-red-700 font-black border-l border-red-200 min-w-[115px]">Grand Total</th>`;
+      }
 
       // Group all records by TYPE GRP x Month
       const matrix = {};
@@ -5771,7 +5889,7 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
 
         if (!matrix[grp]) {
           matrix[grp] = { total: 0 };
-          MONTHS.forEach(m => matrix[grp][m] = 0);
+          months.forEach(m => matrix[grp][m] = 0);
         }
         const m = r.month;
         if (matrix[grp][m] !== undefined) {
@@ -5781,28 +5899,54 @@ window.PRELOADED_DASHBOARD_DATA = {"dashboard_kpi": {"kpi_cabang": {"target_beka
       });
 
       const sortedRows = Object.entries(matrix).sort((a, b) => b[1].total - a[1].total);
+      const grandAllTotal = sortedRows.reduce((acc, [, mData]) => acc + mData.total, 0);
+      const countChip = document.getElementById('vehicleCountChip');
+      if (countChip) countChip.textContent = `${sortedRows.length} Model`;
+
       const tbody = document.getElementById('vehicleMatrixBody');
+      const tfoot = document.getElementById('vehicleMatrixFoot');
       if (tbody) {
         if (sortedRows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="13" class="py-4 text-center text-slate-500 text-xs">Tidak ada data tipe kendaraan ditemukan.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${months.length + 2}" class="py-6 text-center text-slate-500 text-xs">Tidak ada data tipe kendaraan ditemukan.</td></tr>`;
+          if (tfoot) tfoot.innerHTML = '';
         } else {
-          tbody.innerHTML = sortedRows.map(([name, mData]) => `
-            <tr class="hover:bg-slate-50/70 transition">
-              <td class="py-2 px-3 font-bold text-slate-900">${name}</td>
-              <td class="py-2 px-2 text-center ${mData.January > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.January || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.February > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.February || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.March > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.March || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.April > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.April || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.May > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.May || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.June > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.June || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.July > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.July || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.August > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.August || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.September > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.September || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.October > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.October || '-'}</td>
-              <td class="py-2 px-2 text-center ${mData.November > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${mData.November || '-'}</td>
-              <td class="py-2 px-3 text-right font-black text-red-700 bg-red-50 border-l border-red-200">${mData.total}</td>
-            </tr>
-          `).join('');
+          tbody.innerHTML = sortedRows.map(([name, mData], idx) => {
+            const sharePct = grandAllTotal > 0 ? ((mData.total / grandAllTotal) * 100).toFixed(1) : '0';
+            const cellsHtml = months.map(m => {
+              const val = mData[m] || 0;
+              const isAct = activeMonths.includes(m) && activeMonths.length < mCount;
+              return `<td class="py-2 px-2 text-center ${isAct ? 'bg-amber-50/40 ' : ''}${val > 0 ? 'text-slate-900 font-bold' : 'text-slate-400'}">${val > 0 ? val : '-'}</td>`;
+            }).join('');
+            return `
+              <tr class="hover:bg-slate-50/90 transition ${idx % 2 === 1 ? 'bg-slate-50/40' : 'bg-white'}">
+                <td class="py-2 px-3 font-bold text-slate-900 sticky left-0 bg-inherit z-10 border-r border-slate-100">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span>${name}</span>
+                  </span>
+                </td>
+                ${cellsHtml}
+                <td class="py-2 px-3 text-right font-black text-red-700 bg-red-50/80 border-l border-red-200 whitespace-nowrap">
+                  ${mData.total.toLocaleString('id-ID')}
+                  <span class="text-[10px] font-semibold text-red-500 ml-1">(${sharePct}%)</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          if (tfoot) {
+            const monthSumsHtml = months.map(m => {
+              const sumM = sortedRows.reduce((acc, [, mData]) => acc + (mData[m] || 0), 0);
+              return `<td class="py-2.5 px-2 text-center font-black text-slate-900">${sumM > 0 ? sumM.toLocaleString('id-ID') : '-'}</td>`;
+            }).join('');
+            tfoot.innerHTML = `
+              <tr>
+                <td class="py-2.5 px-3 font-black text-slate-900 uppercase tracking-wide sticky left-0 bg-slate-100 z-10 border-r border-slate-200">Total Keseluruhan</td>
+                ${monthSumsHtml}
+                <td class="py-2.5 px-3 text-right font-black text-red-800 bg-red-100 border-l border-red-200">${grandAllTotal.toLocaleString('id-ID')}</td>
+              </tr>
+            `;
+          }
         }
       }
     }
