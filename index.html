@@ -364,6 +364,10 @@
         <i data-lucide="map" class="w-4 h-4"></i>
         <span>Market Share & Polreg 2026</span>
       </button>
+      <button onclick="switchTab('tabAttacklist')" id="nav-tabAttacklist" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition whitespace-nowrap shrink-0">
+        <i data-lucide="crosshair" class="w-4 h-4 text-rose-600"></i>
+        <span>Attacklist Tunas Bekasi</span>
+      </button>
     </div>
   </nav>
 
@@ -3386,6 +3390,204 @@
 
     </div>
 
+    <!-- ==========================================
+         TAB 9: ATTACKLIST TUNAS BEKASI
+         ========================================== -->
+    <div id="tabAttacklist" class="tab-pane hidden space-y-5">
+
+      <!-- Header Banner & 2-Way Sync Bar -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border border-slate-200/90 bg-gradient-to-r from-white via-rose-50/30 to-slate-50">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white tracking-wide uppercase">Attacklist Tunas Bekasi</span>
+              <span id="attacklistActiveSpvBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">SPV: SATRIYO KRESNO AJI</span>
+              <span id="attacklistRowTotalBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">0 Data</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-950 tracking-tight flex items-center gap-2">
+              <i data-lucide="crosshair" class="w-5 h-5 text-rose-600"></i>
+              <span>Monitoring & Follow Up Attacklist Pelanggan Tunas Bekasi</span>
+            </h2>
+            <p class="text-xs text-slate-600">
+              Sumber: <span class="font-semibold text-slate-800">Sheet New FU Bekasi</span> (otomatis terfilter mengikuti Supervisor pojok kiri atas). Edit checklist, dropdown, &amp; alasan follow up langsung tersinkronisasi 2-arah.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="attacklistSyncBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Live Baca Sheet Aktif</span>
+            </div>
+            <button type="button" onclick="syncAttacklistNow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 shadow-2xs transition active:scale-95">
+              <i data-lucide="refresh-cw" id="attSyncIcon" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Refresh Sheet</span>
+            </button>
+            <button type="button" id="btnAttacklistConfigSync" onclick="openSyncModal('attacklist')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white shadow-2xs transition active:scale-95">
+              <i data-lucide="link-2" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span id="btnAttacklistConfigText">Setup 2-Arah (Sheet ↔ App)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 border border-slate-200/90 bg-white">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+            <span>Total Attacklist</span>
+            <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <div class="text-2xl font-black text-slate-950 mt-1.5 font-mono" id="attKpiTotal">0</div>
+          <div class="text-[11px] text-slate-500 mt-1 font-medium" id="attKpiTotalSub">HOT: 0 • MED: 0 • LOW: 0</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-blue-200/80 bg-gradient-to-br from-blue-50/60 to-white">
+          <div class="flex items-center justify-between text-[11px] font-bold text-blue-700 uppercase tracking-wide">
+            <span>Connected (Z)</span>
+            <i data-lucide="phone-forwarded" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div class="text-2xl font-black text-blue-900 mt-1.5 font-mono" id="attKpiConnected">0</div>
+          <div class="text-[11px] text-blue-700 mt-1 font-semibold" id="attKpiConnectedPct">0% dari total</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 to-white">
+          <div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 uppercase tracking-wide">
+            <span>Contacted (AA)</span>
+            <i data-lucide="message-square" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div class="text-2xl font-black text-indigo-900 mt-1.5 font-mono" id="attKpiContacted">0</div>
+          <div class="text-[11px] text-indigo-700 mt-1 font-semibold" id="attKpiContactedPct">0% dari connected</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white">
+          <div class="flex items-center justify-between text-[11px] font-bold text-amber-800 uppercase tracking-wide">
+            <span>Prospect (AB)</span>
+            <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <div class="text-2xl font-black text-amber-900 mt-1.5 font-mono" id="attKpiProspect">0</div>
+          <div class="text-[11px] text-amber-700 mt-1 font-semibold" id="attKpiProspectPct">0% dari contacted</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 to-white col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 uppercase tracking-wide">
+            <span>SPK (AC)</span>
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="text-2xl font-black text-emerald-900 mt-1.5 font-mono" id="attKpiSpk">0</div>
+          <div class="text-[11px] text-emerald-700 mt-1 font-semibold" id="attKpiFuStatus">Open: 0 • Closed: 0</div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Controls -->
+      <div class="glass-card rounded-2xl p-4 border border-slate-200/90 bg-white space-y-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[220px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="attFilterSearch" oninput="onAttacklistSubFilterChange()" placeholder="Cari VIN, Nama Pelanggan, No HP, Model, Reason Follow up..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white transition">
+          </div>
+
+          <select id="attFilterTemp" onchange="onAttacklistSubFilterChange()" class="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer">
+            <option value="ALL">Semua Temp</option>
+            <option value="HOT">HOT</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+
+          <select id="attFilterCustType" onchange="onAttacklistSubFilterChange()" class="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer">
+            <option value="ALL">Semua Cust. Type</option>
+            <option value="RETAIL">RETAIL</option>
+            <option value="FLEET">FLEET</option>
+          </select>
+
+          <select id="attFilterStatusFu" onchange="onAttacklistSubFilterChange()" class="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer">
+            <option value="ALL">Semua Status FU</option>
+            <option value="Open">Open</option>
+            <option value="Closed">Closed</option>
+            <option value="__EMPTY__">Belum Diisi</option>
+          </select>
+
+          <select id="attFilterRemarks" onchange="onAttacklistSubFilterChange()" class="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer">
+            <option value="ALL">Semua Remarks</option>
+            <option value="Customer tertarik">Customer tertarik</option>
+            <option value="Customer janjian">Customer janjian</option>
+            <option value="Customer pending">Customer pending</option>
+            <option value="Customer menolak">Customer menolak</option>
+            <option value="Customer Tidak diangkat">Customer Tidak diangkat</option>
+            <option value="Customer tidak aktif">Customer tidak aktif</option>
+            <option value="SPK berhasil">SPK berhasil</option>
+            <option value="__EMPTY__">Belum Ada Remarks</option>
+          </select>
+
+          <select id="attPageSize" onchange="onAttacklistSubFilterChange()" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none cursor-pointer">
+            <option value="25" selected>25 baris/hal</option>
+            <option value="50">50 baris/hal</option>
+            <option value="100">100 baris/hal</option>
+            <option value="200">200 baris/hal</option>
+          </select>
+
+          <button type="button" onclick="resetAttacklistFilters()" class="px-3 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-200 transition">
+            Reset
+          </button>
+        </div>
+
+        <!-- Tabel 28 Kolom Exact (C, E, F, G, I, J, K, L, M, N, Q, R, S, T, Z, AA, AB, AC, AD, AE, AF, AJ, AK, AL, AM, AN, AO, AP) -->
+        <div class="overflow-x-auto overflow-y-auto max-h-[640px] custom-scrollbar rounded-xl border border-slate-200 shadow-xs">
+          <table id="attacklistTable" class="w-full text-left text-[11px] border-collapse whitespace-nowrap">
+            <thead class="sticky top-0 z-20 bg-slate-900 text-white uppercase tracking-wider text-[10px] font-bold">
+              <tr>
+                <th class="py-2.5 px-3 border-r border-slate-700 sticky left-0 z-30 bg-slate-900 w-[148px] min-w-[148px] max-w-[148px]">latest_vin</th>
+                <th class="py-2.5 px-3 border-r border-slate-700 sticky left-[148px] z-30 bg-slate-900 min-w-[180px]">Nama By Single VIN</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Cust. Type</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">Contact Person 1</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">latest_model</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Type Payment</th>
+                <th class="py-2.5 px-2 border-r border-slate-700 text-center">Tenor</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Leasing Group</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700">Insurance Group</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700">Insurance Type</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">temperature</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">alternative_recommendation_model_1</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">alternative_recommendation_model_2</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">alternative_recommendation_model_3</th>
+                <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-blue-950/90">Connected</th>
+                <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-blue-950/90">Contacted</th>
+                <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-blue-950/90">Prospect</th>
+                <th class="py-2.5 px-2 border-r border-slate-700 text-center bg-emerald-950/90">SPK</th>
+                <th class="py-2.5 px-3 border-r border-slate-700 min-w-[175px] bg-blue-950/90">Remarks</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 min-w-[100px] bg-blue-950/90">Status FU</th>
+                <th class="py-2.5 px-3 border-r border-slate-700 min-w-[210px] bg-blue-950/90">Reason Follow up</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">Vehicle Model SPK</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 text-center">Vehicle Match</th>
+                <th class="py-2.5 px-2.5 border-r border-slate-700 min-w-[125px] bg-blue-950/90">Type</th>
+                <th class="py-2.5 px-3 border-r border-slate-700 min-w-[165px] bg-blue-950/90">Customer Migration</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">ALL SPK (NVSO)</th>
+                <th class="py-2.5 px-3 border-r border-slate-700">ALL DO (NVSO)</th>
+                <th class="py-2.5 px-3">Nama SPV</th>
+              </tr>
+            </thead>
+            <tbody id="attacklistTableBody" class="divide-y divide-slate-200 bg-white text-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination & Sync Footer -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+          <div class="text-slate-600 font-medium" id="attPaginationInfo">Menampilkan 0–0 dari 0 data</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="attBtnPrev" onclick="changeAttacklistPage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition">
+              &laquo; Sebelumnya
+            </button>
+            <span id="attPageIndicator" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold font-mono">1 / 1</span>
+            <button type="button" id="attBtnNext" onclick="changeAttacklistPage(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition">
+              Berikutnya &raquo;
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
     <!-- MODAL POPUP RINCIAN KECAMATAN -->
     <div id="kecamatanModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-7 border border-slate-200/90 space-y-5 shadow-2xl relative text-slate-900 animate-in fade-in duration-150">
@@ -3647,24 +3849,29 @@
 
   <!-- MODAL PENGATURAN SYNC -->
   <div id="syncModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-lg w-full p-6 border border-slate-300 space-y-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4 text-slate-900">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <h3 class="font-bold text-white text-sm flex items-center gap-2">
-          <i data-lucide="settings" class="w-4 h-4 text-red-500"></i>
+        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-red-600"></i>
           Konfigurasi Sinkronisasi Google Sheets
         </h3>
-        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-white">&times;</button>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-800 text-lg font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-400">
-        Masukkan link Google Apps Script Web App dari Google Sheets Anda untuk mengaktifkan pembaruan data secara langsung (real-time).
+      <p class="text-xs text-slate-600">
+        Masukkan link Google Apps Script Web App dari Google Sheets Anda untuk mengaktifkan pembaruan data secara langsung (real-time 2-arah).
       </p>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Web App URL:</label>
-        <input type="text" id="modalScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-200 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (Spreadsheet Utama):</label>
+        <input type="text" id="modalScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500 focus:bg-white">
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Auto-Sync Interval:</label>
-        <select id="modalAutoInterval" class="w-full bg-slate-900 border border-slate-200 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL Attacklist Tunas Bekasi (Sheet New FU Bekasi - Tulis Balik 2-Arah):</label>
+        <input type="text" id="modalAttacklistScriptUrl" placeholder="https://script.google.com/macros/s/.../exec (Deploy Code_Attacklist_Sync.gs)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white">
+        <p class="text-[11px] text-slate-500 mt-1">Deploy file <span class="text-amber-700 font-bold font-mono">Code_Attacklist_Sync.gs</span> pada Google Sheets Attacklist (Anyone access) agar edit dari web langsung tersimpan ke Sheet.</p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Auto-Sync Interval:</label>
+        <select id="modalAutoInterval" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500 focus:bg-white">
           <option value="0">Manual Saja</option>
           <option value="30000" selected>Tiap 30 Detik</option>
           <option value="60000">Tiap 1 Menit</option>
@@ -3672,7 +3879,7 @@
         </select>
       </div>
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
-        <button onclick="closeSyncModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Batal</button>
+        <button onclick="closeSyncModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Batal</button>
         <button onclick="saveModalConfig()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold text-white">Simpan Pengaturan</button>
       </div>
     </div>
@@ -3795,6 +4002,18 @@
             }
           }
         } catch (eSr) {}
+        try {
+          const cachedAttStr = localStorage.getItem('tunas_live_attacklist_data');
+          if (cachedAttStr) {
+            const cachedAtt = JSON.parse(cachedAttStr);
+            if (Array.isArray(cachedAtt) && cachedAtt.length > 50 && cachedAtt[0].c !== undefined) {
+              appData.attacklist_bekasi = cachedAtt;
+            }
+          }
+          if (typeof applyAttacklistPendingEditsToMemory === 'function') {
+            applyAttacklistPendingEditsToMemory();
+          }
+        } catch (eAtt) {}
       } catch (e) {
         console.warn('LocalStorage hydration error:', e);
       }
@@ -3804,6 +4023,7 @@
       try { loadSavedConfig(); } catch (e) { console.error('loadSavedConfig error:', e); }
       try { applyFilters(); } catch (e) { console.error('applyFilters error:', e); }
       try { renderPolregTab(); } catch (e) { console.error('renderPolregTab error:', e); }
+      try { if (typeof renderAttacklistTab === 'function') renderAttacklistTab(); } catch (e) { console.error('renderAttacklistTab error:', e); }
       try { if (typeof renderEncompareTab === 'function') renderEncompareTab(); } catch (e) { console.error('renderEncompareTab error:', e); }
       try { setupAutoSync(); } catch (e) { console.error('setupAutoSync error:', e); }
 
@@ -3876,6 +4096,10 @@
         if (tabId === 'tabPolreg') {
           renderPolregTab();
           if (chartPolregBar) { chartPolregBar.resize(); chartPolregPie.resize(); }
+        }
+        if (tabId === 'tabAttacklist') {
+          if (typeof renderAttacklistTab === 'function') renderAttacklistTab();
+          if (typeof fetchAttacklistLiveSheet === 'function') fetchAttacklistLiveSheet(false);
         }
       }, 50);
     }
@@ -4019,6 +4243,7 @@
         if (arSpvSel) arSpvSel.value = 'FOLLOW_GLOBAL';
         const arSalesSel = document.getElementById('arFilterSalesman');
         if (arSalesSel) arSalesSel.value = 'ALL';
+        window.attacklistPage = 1;
       }
 
       const periodEl = document.getElementById('filterPeriod');
@@ -4032,6 +4257,7 @@
       try { renderVehicleTab(); } catch (e) { console.error('renderVehicleTab error:', e); }
       try { renderTradeInTab(); } catch (e) { console.error('renderTradeInTab error:', e); }
       try { renderARTab(); } catch (e) { console.error('renderARTab error:', e); }
+      try { if (typeof renderAttacklistTab === 'function') renderAttacklistTab(); } catch (e) { console.error('renderAttacklistTab error:', e); }
     }
 
     // --- TAB 1: DASHBOARD ACHIEVEMENT (KONSOLIDASI KPI, PEMBAYARAN & FINANSIAL) ---
@@ -10942,6 +11168,726 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
     }
 
 
+    // =========================================================================
+    // TAB 9: ATTACKLIST TUNAS BEKASI (2-WAY SYNC GOOGLE SHEETS ENGINE)
+    // Spreadsheet: 1XH-Q68hgxa6HoujOvoarCnBAq_92vnamODBhpAr68qg (gid=1525199412)
+    // =========================================================================
+    const ATTACKLIST_SPREADSHEET_ID = '1XH-Q68hgxa6HoujOvoarCnBAq_92vnamODBhpAr68qg';
+    const ATTACKLIST_GID = '1525199412';
+    const ATTACKLIST_DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzjE1PiWZSUxzNrh-Hdc4VWXTRCZlwEtEZgH7hVBzglnEXUk5gak5Mc03JliTrxwfSy/exec';
+    function getAttacklistSyncUrl() {
+      const custom = (localStorage.getItem('tunas_attacklist_sync_url') || '').trim();
+      return custom || ATTACKLIST_DEFAULT_WEB_APP_URL;
+    }
+    const ATTACKLIST_REMARKS_OPTIONS = [
+      'Customer tertarik',
+      'Customer janjian',
+      'Customer pending',
+      'Customer menolak',
+      'Customer Tidak diangkat',
+      'Customer tidak aktif',
+      'SPK berhasil'
+    ];
+    const ATTACKLIST_STATUS_FU_OPTIONS = ['Open', 'Closed'];
+    const ATTACKLIST_TYPE_OPTIONS = ['Additional', 'Replacement'];
+    const ATTACKLIST_MIGRATION_OPTIONS = ['Upgrade', 'Downgrade', 'Straight Replacement'];
+    window.attacklistPage = window.attacklistPage || 1;
+    let attacklistSyncBusy = false;
+
+    function escAttHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getAttacklistPendingEdits() {
+      try {
+        const raw = localStorage.getItem('tunas_attacklist_pending_edits');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAttacklistPendingEdits(map) {
+      try {
+        localStorage.setItem('tunas_attacklist_pending_edits', JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function applyAttacklistPendingEditsToMemory() {
+      const pending = getAttacklistPendingEdits();
+      const keys = Object.keys(pending);
+      if (!keys.length || !Array.isArray(appData.attacklist_bekasi)) return;
+      const byVin = new Map();
+      appData.attacklist_bekasi.forEach(r => { if (r && r.c) byVin.set(String(r.c).toUpperCase(), r); });
+      keys.forEach(k => {
+        const item = pending[k];
+        if (!item || !item.vin || !item.col) return;
+        const rec = byVin.get(String(item.vin).toUpperCase());
+        if (!rec) return;
+        const prop = String(item.col).toLowerCase();
+        rec[prop] = item.val;
+      });
+    }
+
+    function updateAttacklistSyncBadge(mode, customText) {
+      const badge = document.getElementById('attacklistSyncBadge');
+      const btnText = document.getElementById('btnAttacklistConfigText');
+      const hasUrl = Boolean(getAttacklistSyncUrl());
+      const pendingCount = Object.keys(getAttacklistPendingEdits()).length;
+
+      if (btnText) {
+        btnText.textContent = hasUrl ? 'Pengaturan 2-Arah' : 'Setup 2-Arah (Sheet ↔ App)';
+      }
+      if (!badge) return;
+
+      if (mode === 'syncing') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span><span>${escAttHtml(customText || 'Menyinkronkan ke Sheet...')}</span>`;
+        return;
+      }
+      if (mode === 'error') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>${escAttHtml(customText || 'Gagal menyinkronkan ke Sheet')}</span>`;
+        return;
+      }
+      if (hasUrl) {
+        const suffix = pendingCount > 0 ? ` (${pendingCount} antrian)` : '';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${escAttHtml(customText || ('Live 2-Arah Aktif (App ↔ Sheet)' + suffix))}</span>`;
+      } else {
+        const pendTxt = pendingCount > 0 ? ` • ${pendingCount} Edit Tersimpan Lokal` : '';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span>Live Baca Sheet Aktif${escAttHtml(pendTxt)}</span>`;
+      }
+    }
+
+    function fetchAttacklistGvizJsonp() {
+      return new Promise((resolve, reject) => {
+        const cbName = 'att_gviz_cb_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout loading Attacklist sheet'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          if (window[cbName]) delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(json) {
+          cleanup();
+          if (json && json.status === 'ok' && json.table) {
+            resolve(json.table);
+          } else {
+            reject(new Error('Invalid GViz response for Attacklist'));
+          }
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Network error loading Attacklist'));
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${ATTACKLIST_SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:${cbName}&gid=${ATTACKLIST_GID}&headers=0&tq=select%20*&reqId=${Date.now()}&_nocache=${Math.random()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    function parseGvizToAttacklist(table) {
+      if (!table || !Array.isArray(table.rows)) return [];
+      const cellStr = (cs, idx, fallback = '') => {
+        if (!cs || idx >= cs.length || !cs[idx]) return fallback;
+        const c = cs[idx];
+        const raw = (c.f !== undefined && c.f !== null) ? c.f : c.v;
+        if (raw === undefined || raw === null) return fallback;
+        return String(raw).trim();
+      };
+      const cellPhone = (cs, idx) => {
+        if (!cs || idx >= cs.length || !cs[idx]) return '';
+        const c = cs[idx];
+        if (c.f !== undefined && c.f !== null) return String(c.f).trim();
+        if (c.v !== undefined && c.v !== null) {
+          if (typeof c.v === 'number' && !isNaN(c.v)) {
+            return c.v === 0 ? '0' : String(Math.round(c.v));
+          }
+          return String(c.v).trim();
+        }
+        return '';
+      };
+      const cellBool = (cs, idx) => {
+        if (!cs || idx >= cs.length || !cs[idx]) return false;
+        const v = cs[idx].v;
+        if (typeof v === 'boolean') return v;
+        if (typeof v === 'string') return v.trim().toLowerCase() === 'true';
+        return false;
+      };
+
+      const out = [];
+      table.rows.forEach((r, idx) => {
+        const cs = r && r.c ? r.c : [];
+        const vin = cellStr(cs, 2, '');
+        if (!vin || vin.toLowerCase() === 'latest_vin' || vin === '3' || vin === '3.0') return;
+        out.push({
+          row: idx + 1,
+          c:  vin,
+          e:  cellStr(cs, 4, ''),
+          f:  cellStr(cs, 5, ''),
+          g:  cellPhone(cs, 6),
+          i:  cellStr(cs, 8, ''),
+          j:  cellStr(cs, 9, '-'),
+          k:  cellStr(cs, 10, '-'),
+          l:  cellStr(cs, 11, '-'),
+          m:  cellStr(cs, 12, '-'),
+          n:  cellStr(cs, 13, '-'),
+          q:  cellStr(cs, 16, ''),
+          r:  cellStr(cs, 17, ''),
+          s:  cellStr(cs, 18, ''),
+          t:  cellStr(cs, 19, ''),
+          z:  cellBool(cs, 25),
+          aa: cellBool(cs, 26),
+          ab: cellBool(cs, 27),
+          ac: cellBool(cs, 28),
+          ad: cellStr(cs, 29, ''),
+          ae: cellStr(cs, 30, ''),
+          af: cellStr(cs, 31, ''),
+          aj: cellStr(cs, 35, '-'),
+          ak: cellStr(cs, 36, '-'),
+          al: cellStr(cs, 37, ''),
+          am: cellStr(cs, 38, ''),
+          an: cellStr(cs, 39, '-'),
+          ao: cellStr(cs, 40, '-'),
+          ap: cellStr(cs, 41, '')
+        });
+      });
+      return out;
+    }
+
+    function mergeAttacklistFromSheet(sheetRows) {
+      if (!Array.isArray(sheetRows) || sheetRows.length === 0) return false;
+      const pending = getAttacklistPendingEdits();
+      const pendingKeys = Object.keys(pending);
+      if (pendingKeys.length > 0) {
+        const byVin = new Map();
+        sheetRows.forEach(r => { if (r && r.c) byVin.set(String(r.c).toUpperCase(), r); });
+        pendingKeys.forEach(k => {
+          const ed = pending[k];
+          if (!ed || !ed.vin || !ed.col) return;
+          const rec = byVin.get(String(ed.vin).toUpperCase());
+          if (!rec) return;
+          const prop = String(ed.col).toLowerCase();
+          // Jika Apps Script belum dikonfigurasi atau edit sangat baru (< 15 dtk), pertahankan nilai lokal
+          const hasScriptUrl = Boolean(getAttacklistSyncUrl());
+          if (!hasScriptUrl || (Date.now() - (ed.ts || 0) < 15000)) {
+            rec[prop] = ed.val;
+          } else {
+            // Jika sheet sudah sama dengan nilai pending, hapus antrian
+            const sheetVal = rec[prop];
+            if (String(sheetVal).trim() === String(ed.val).trim()) {
+              delete pending[k];
+            } else {
+              rec[prop] = ed.val;
+            }
+          }
+        });
+        saveAttacklistPendingEdits(pending);
+      }
+
+      appData.attacklist_bekasi = sheetRows;
+      try {
+        localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(sheetRows));
+      } catch (e) {}
+      return true;
+    }
+
+    async function fetchAttacklistLiveSheet(isBackground = true) {
+      if (attacklistSyncBusy && isBackground) return false;
+      attacklistSyncBusy = true;
+      const icon = document.getElementById('attSyncIcon');
+      if (icon && !isBackground) icon.classList.add('animate-spin');
+
+      try {
+        const attUrl = getAttacklistSyncUrl();
+        let updated = false;
+
+        // Jika Apps Script URL Attacklist dikonfigurasi, utamakan baca & flush antrian 2-arah
+        if (attUrl) {
+          try {
+            await flushAttacklistPendingEdits();
+            let payload = null;
+            try {
+              const res = await fetch(`${attUrl}?action=get_attacklist&_t=${Date.now()}`);
+              if (res && res.ok) payload = await res.json().catch(() => null);
+            } catch (fetchErr) {}
+            if (!payload) {
+              payload = await sendAttacklistJsonp(`${attUrl}?action=get_attacklist&_t=${Date.now()}`).catch(() => null);
+            }
+            if (payload && payload.status === 'success' && Array.isArray(payload.records) && payload.records.length > 0) {
+              updated = mergeAttacklistFromSheet(payload.records);
+            }
+          } catch (eApps) {
+            console.warn('Attacklist Apps Script fetch fallback ke GViz:', eApps);
+          }
+        }
+
+        // Fallback / Primary Live Read dari GViz JSONP
+        if (!updated) {
+          const table = await fetchAttacklistGvizJsonp();
+          const parsed = parseGvizToAttacklist(table);
+          if (parsed && parsed.length > 0) {
+            updated = mergeAttacklistFromSheet(parsed);
+          }
+        }
+
+        if (updated) {
+          renderAttacklistTab(isBackground);
+          updateAttacklistSyncBadge('idle');
+          return true;
+        }
+      } catch (err) {
+        console.warn('Attacklist live fetch notice:', err);
+      } finally {
+        attacklistSyncBusy = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+      return false;
+    }
+
+    async function syncAttacklistNow() {
+      updateAttacklistSyncBadge('syncing', 'Menyinkronkan Sheet...');
+      const ok = await fetchAttacklistLiveSheet(false);
+      if (ok) {
+        showToast('Attacklist Tunas Bekasi berhasil disinkronkan dengan Google Sheets!', 'success');
+      } else {
+        updateAttacklistSyncBadge('idle');
+        showToast('Menampilkan data Attacklist terbaru yang tersimpan.', 'info');
+      }
+    }
+
+    function sendAttacklistJsonp(urlWithParams) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__attSyncCb_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout Apps Script Attacklist'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          if (window[cbName]) delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(res) {
+          cleanup();
+          resolve(res);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Network error Apps Script Attacklist'));
+        };
+
+        const sep = urlWithParams.includes('?') ? '&' : '?';
+        script.src = `${urlWithParams}${sep}callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncAttacklistCellToSheet(rec, colLetter, newVal) {
+      const colUp = String(colLetter || '').toUpperCase().trim();
+      const pendingKey = `${String(rec.c || '').toUpperCase()}__${colUp}`;
+      const pending = getAttacklistPendingEdits();
+      pending[pendingKey] = {
+        vin: rec.c,
+        row: rec.row,
+        col: colUp,
+        val: newVal,
+        ts: Date.now()
+      };
+      saveAttacklistPendingEdits(pending);
+
+      const attUrl = getAttacklistSyncUrl();
+      if (!attUrl) {
+        updateAttacklistSyncBadge('idle');
+        showToast('Perubahan tersimpan di dashboard. Klik "Setup 2-Arah" agar auto-update ke Spreadsheet!', 'info');
+        return;
+      }
+
+      updateAttacklistSyncBadge('syncing', `Menyimpan ${colUp} (${rec.e || rec.c}) ke Sheet...`);
+      const serializedVal = typeof newVal === 'boolean' ? (newVal ? 'TRUE' : 'FALSE') : String(newVal === null || newVal === undefined ? '' : newVal);
+
+      try {
+        let res = null;
+        const qs = `action=update_attacklist_cell&row=${encodeURIComponent(rec.row || '')}&vin=${encodeURIComponent(rec.c || '')}&col=${encodeURIComponent(colUp)}&val=${encodeURIComponent(serializedVal)}&_t=${Date.now()}`;
+        const fullUrl = `${attUrl}${attUrl.includes('?') ? '&' : '?'}${qs}`;
+
+        if (fullUrl.length < 1500) {
+          try {
+            res = await sendAttacklistJsonp(fullUrl);
+          } catch (jsonpErr) {
+            // Fallback POST no-cors bila URL panjang / network strict
+            await fetch(attUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'update_attacklist_cell', row: rec.row, vin: rec.c, col: colUp, val: serializedVal })
+            });
+            res = { status: 'dispatched' };
+          }
+        } else {
+          await fetch(attUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'update_attacklist_cell', row: rec.row, vin: rec.c, col: colUp, val: serializedVal })
+          });
+          res = { status: 'dispatched' };
+        }
+
+        if (res && (res.status === 'success' || res.status === 'dispatched')) {
+          const curPend = getAttacklistPendingEdits();
+          delete curPend[pendingKey];
+          saveAttacklistPendingEdits(curPend);
+
+          if (res.record && Array.isArray(appData.attacklist_bekasi)) {
+            const idx = appData.attacklist_bekasi.findIndex(x => String(x.c || '').toUpperCase() === String(rec.c || '').toUpperCase());
+            if (idx !== -1) {
+              appData.attacklist_bekasi[idx] = Object.assign({}, appData.attacklist_bekasi[idx], res.record);
+              try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
+            }
+            renderAttacklistTab(true);
+          }
+
+          updateAttacklistSyncBadge('idle', 'Tersinkron ke Google Sheets!');
+          showToast(`Berhasil update ${colUp} ke Google Sheets (${rec.e || rec.c})!`, 'success');
+          setTimeout(() => { fetchAttacklistLiveSheet(true); }, 1800);
+        } else {
+          updateAttacklistSyncBadge('error', (res && res.message) ? res.message : 'Gagal update Sheet');
+          showToast('Gagal menyimpan ke Spreadsheet: ' + ((res && res.message) || 'Cek Web App URL'), 'info');
+        }
+      } catch (err) {
+        console.warn('Attacklist 2-way write error:', err);
+        updateAttacklistSyncBadge('error', 'Menunggu koneksi Sync Sheet');
+      }
+    }
+
+    async function flushAttacklistPendingEdits() {
+      const attUrl = getAttacklistSyncUrl();
+      if (!attUrl) return;
+      const pending = getAttacklistPendingEdits();
+      const entries = Object.entries(pending);
+      if (!entries.length) return;
+
+      for (let idx = 0; idx < entries.length; idx++) {
+        const [pKey, ed] = entries[idx];
+        if (!ed || !ed.vin || !ed.col) continue;
+        const serializedVal = typeof ed.val === 'boolean' ? (ed.val ? 'TRUE' : 'FALSE') : String(ed.val === null || ed.val === undefined ? '' : ed.val);
+        try {
+          const qs = `action=update_attacklist_cell&row=${encodeURIComponent(ed.row || '')}&vin=${encodeURIComponent(ed.vin || '')}&col=${encodeURIComponent(ed.col)}&val=${encodeURIComponent(serializedVal)}&_t=${Date.now()}`;
+          const res = await sendAttacklistJsonp(`${attUrl}${attUrl.includes('?') ? '&' : '?'}${qs}`);
+          if (res && res.status === 'success') {
+            const latestPend = getAttacklistPendingEdits();
+            delete latestPend[pKey];
+            saveAttacklistPendingEdits(latestPend);
+          }
+        } catch (e) {
+          console.warn('Flush pending Attacklist edit failed:', pKey, e);
+        }
+      }
+    }
+
+    function findAttacklistRecord(vin, rowNum) {
+      const list = Array.isArray(appData.attacklist_bekasi) ? appData.attacklist_bekasi : [];
+      const vinUp = String(vin || '').trim().toUpperCase();
+      let rec = list.find(r => String(r.c || '').trim().toUpperCase() === vinUp);
+      if (!rec && rowNum) {
+        rec = list.find(r => Number(r.row) === Number(rowNum));
+      }
+      return rec || null;
+    }
+
+    function toggleAttacklistBool(vin, rowNum, colLetter, isChecked) {
+      const rec = findAttacklistRecord(vin, rowNum);
+      if (!rec) return;
+      const prop = String(colLetter).toLowerCase();
+      rec[prop] = Boolean(isChecked);
+      try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
+      renderAttacklistSummaryOnly();
+      syncAttacklistCellToSheet(rec, colLetter, Boolean(isChecked));
+    }
+
+    function changeAttacklistField(vin, rowNum, colLetter, newValue) {
+      const rec = findAttacklistRecord(vin, rowNum);
+      if (!rec) return;
+      const prop = String(colLetter).toLowerCase();
+      const valStr = String(newValue === null || newValue === undefined ? '' : newValue);
+      if (String(rec[prop] || '') === valStr) return;
+      rec[prop] = valStr;
+      try { localStorage.setItem('tunas_live_attacklist_data', JSON.stringify(appData.attacklist_bekasi)); } catch (e) {}
+      renderAttacklistSummaryOnly();
+      syncAttacklistCellToSheet(rec, colLetter, valStr);
+    }
+
+    function getFilteredAttacklistRows() {
+      let rows = Array.isArray(appData.attacklist_bekasi) ? appData.attacklist_bekasi.slice() : [];
+
+      // 1. Filter global SPV pojok kiri atas (AP: Nama SPV)
+      const spvFilter = String(currentSpv || 'ALL').trim().toUpperCase();
+      if (spvFilter && spvFilter !== 'ALL') {
+        rows = rows.filter(r => {
+          const ap = String(r.ap || '').trim().toUpperCase();
+          if (spvFilter === 'YAMES') return ap.includes('YAMES');
+          if (spvFilter === 'SATRIYO KRESNO AJI') return ap.includes('SATRIYO');
+          return ap.includes(spvFilter);
+        });
+      }
+
+      // 2. Sub-filters tab Attacklist
+      const searchQ = (document.getElementById('attFilterSearch')?.value || '').trim().toLowerCase();
+      const tempVal = document.getElementById('attFilterTemp')?.value || 'ALL';
+      const custTypeVal = document.getElementById('attFilterCustType')?.value || 'ALL';
+      const statusFuVal = document.getElementById('attFilterStatusFu')?.value || 'ALL';
+      const remarksVal = document.getElementById('attFilterRemarks')?.value || 'ALL';
+
+      if (tempVal !== 'ALL') {
+        rows = rows.filter(r => String(r.q || '').trim().toUpperCase() === tempVal);
+      }
+      if (custTypeVal !== 'ALL') {
+        rows = rows.filter(r => String(r.f || '').trim().toUpperCase() === custTypeVal);
+      }
+      if (statusFuVal !== 'ALL') {
+        if (statusFuVal === '__EMPTY__') {
+          rows = rows.filter(r => !String(r.ae || '').trim());
+        } else {
+          rows = rows.filter(r => String(r.ae || '').trim().toLowerCase() === statusFuVal.toLowerCase());
+        }
+      }
+      if (remarksVal !== 'ALL') {
+        if (remarksVal === '__EMPTY__') {
+          rows = rows.filter(r => !String(r.ad || '').trim());
+        } else {
+          rows = rows.filter(r => String(r.ad || '').trim().toLowerCase() === remarksVal.toLowerCase());
+        }
+      }
+      if (searchQ) {
+        rows = rows.filter(r => {
+          return (
+            String(r.c || '').toLowerCase().includes(searchQ) ||
+            String(r.e || '').toLowerCase().includes(searchQ) ||
+            String(r.g || '').toLowerCase().includes(searchQ) ||
+            String(r.i || '').toLowerCase().includes(searchQ) ||
+            String(r.af || '').toLowerCase().includes(searchQ) ||
+            String(r.ad || '').toLowerCase().includes(searchQ) ||
+            String(r.ap || '').toLowerCase().includes(searchQ)
+          );
+        });
+      }
+      return rows;
+    }
+
+    function renderAttacklistSummaryOnly(filteredRowsOpt) {
+      const rows = filteredRowsOpt || getFilteredAttacklistRows();
+      const total = rows.length;
+      let hot = 0, med = 0, low = 0;
+      let conn = 0, cont = 0, prosp = 0, spk = 0;
+      let fuOpen = 0, fuClosed = 0;
+
+      rows.forEach(r => {
+        const t = String(r.q || '').trim().toUpperCase();
+        if (t === 'HOT') hot++;
+        else if (t === 'MEDIUM') med++;
+        else if (t === 'LOW') low++;
+
+        if (r.z) conn++;
+        if (r.aa) cont++;
+        if (r.ab) prosp++;
+        if (r.ac) spk++;
+
+        const fu = String(r.ae || '').trim().toLowerCase();
+        if (fu === 'open') fuOpen++;
+        else if (fu === 'closed') fuClosed++;
+      });
+
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText('attKpiTotal', total.toLocaleString('id-ID'));
+      setText('attKpiTotalSub', `HOT: ${hot} • MED: ${med} • LOW: ${low}`);
+      setText('attKpiConnected', conn.toLocaleString('id-ID'));
+      setText('attKpiConnectedPct', `${total > 0 ? ((conn / total) * 100).toFixed(1) : '0.0'}% dari total`);
+      setText('attKpiContacted', cont.toLocaleString('id-ID'));
+      setText('attKpiContactedPct', `${conn > 0 ? ((cont / conn) * 100).toFixed(1) : '0.0'}% dari connected`);
+      setText('attKpiProspect', prosp.toLocaleString('id-ID'));
+      setText('attKpiProspectPct', `${cont > 0 ? ((prosp / cont) * 100).toFixed(1) : '0.0'}% dari contacted`);
+      setText('attKpiSpk', spk.toLocaleString('id-ID'));
+      setText('attKpiFuStatus', `Open: ${fuOpen} • Closed: ${fuClosed}`);
+      setText('attacklistRowTotalBadge', `${total.toLocaleString('id-ID')} Data`);
+
+      const spvLabel = currentSpv === 'ALL'
+        ? 'SPV: SEMUA SPV (YAMES & SATRIYO)'
+        : (currentSpv === 'YAMES' ? 'SPV: YAMES REIMOND' : `SPV: ${currentSpv}`);
+      setText('attacklistActiveSpvBadge', spvLabel);
+    }
+
+    function buildAttSelectHtml(optionsList, currentVal, vin, rowNum, colLetter, extraClass = '') {
+      const normCurrent = String(currentVal || '').trim();
+      let optsHtml = `<option value="">-- Pilih --</option>`;
+      let matched = (normCurrent === '');
+
+      optionsList.forEach(opt => {
+        const isSel = opt.trim().toLowerCase() === normCurrent.toLowerCase();
+        if (isSel) matched = true;
+        optsHtml += `<option value="${escAttHtml(opt)}"${isSel ? ' selected' : ''}>${escAttHtml(opt)}</option>`;
+      });
+
+      if (!matched && normCurrent) {
+        optsHtml += `<option value="${escAttHtml(normCurrent)}" selected>${escAttHtml(normCurrent)}</option>`;
+      }
+
+      return `<select data-vin="${escAttHtml(vin)}" data-row="${rowNum}" data-col="${colLetter}" onchange="changeAttacklistField(this.dataset.vin, this.dataset.row, this.dataset.col, this.value)" class="w-full min-w-[110px] px-2 py-1 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-500 cursor-pointer ${extraClass}">${optsHtml}</select>`;
+    }
+
+    function onAttacklistSubFilterChange() {
+      window.attacklistPage = 1;
+      renderAttacklistTab(false);
+    }
+
+    function resetAttacklistFilters() {
+      const s = document.getElementById('attFilterSearch'); if (s) s.value = '';
+      const t = document.getElementById('attFilterTemp'); if (t) t.value = 'ALL';
+      const c = document.getElementById('attFilterCustType'); if (c) c.value = 'ALL';
+      const f = document.getElementById('attFilterStatusFu'); if (f) f.value = 'ALL';
+      const r = document.getElementById('attFilterRemarks'); if (r) r.value = 'ALL';
+      window.attacklistPage = 1;
+      renderAttacklistTab(false);
+    }
+
+    function changeAttacklistPage(delta) {
+      window.attacklistPage = Math.max(1, (window.attacklistPage || 1) + delta);
+      renderAttacklistTab(false);
+    }
+
+    function renderAttacklistTab(isAutoRefresh = false) {
+      const tbody = document.getElementById('attacklistTableBody');
+      if (!tbody) return;
+
+      const rows = getFilteredAttacklistRows();
+      renderAttacklistSummaryOnly(rows);
+      updateAttacklistSyncBadge('idle');
+
+      // Jangan timpa input/dropdown yang sedang aktif diketik saat background auto-sync berjalan
+      const activeEl = document.activeElement;
+      if (isAutoRefresh && activeEl && tbody.contains(activeEl)) {
+        return;
+      }
+
+      const pageSize = parseInt(document.getElementById('attPageSize')?.value || '25', 10) || 25;
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if ((window.attacklistPage || 1) > totalPages) window.attacklistPage = totalPages;
+      if ((window.attacklistPage || 1) < 1) window.attacklistPage = 1;
+
+      const startIdx = (window.attacklistPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, total);
+      const pageSlice = rows.slice(startIdx, endIdx);
+
+      const infoEl = document.getElementById('attPaginationInfo');
+      if (infoEl) {
+        infoEl.textContent = total === 0
+          ? 'Tidak ada data Attacklist untuk filter aktif'
+          : `Menampilkan ${startIdx + 1}–${endIdx} dari ${total.toLocaleString('id-ID')} data (Sheet Baris #3–#${total + 2})`;
+      }
+      const indEl = document.getElementById('attPageIndicator');
+      if (indEl) indEl.textContent = `${window.attacklistPage} / ${totalPages}`;
+      const btnPrev = document.getElementById('attBtnPrev');
+      const btnNext = document.getElementById('attBtnNext');
+      if (btnPrev) btnPrev.disabled = (window.attacklistPage <= 1);
+      if (btnNext) btnNext.disabled = (window.attacklistPage >= totalPages);
+
+      if (pageSlice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="28" class="py-10 text-center text-slate-500 font-semibold">Tidak ada data yang sesuai dengan filter SPV / pencarian.</td></tr>`;
+        return;
+      }
+
+      const htmlRows = pageSlice.map(r => {
+        const tempUp = String(r.q || '').trim().toUpperCase();
+        const tempBadge = tempUp === 'HOT'
+          ? 'bg-rose-100 text-rose-700 border-rose-200'
+          : (tempUp === 'MEDIUM'
+              ? 'bg-amber-100 text-amber-800 border-amber-200'
+              : 'bg-slate-100 text-slate-700 border-slate-200');
+
+        const custBadge = String(r.f || '').trim().toUpperCase() === 'FLEET'
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+        const matchStr = String(r.ak || '-').trim();
+        const matchCls = matchStr.toLowerCase() === 'match'
+          ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+          : (matchStr.toLowerCase() === 'not match'
+              ? 'bg-rose-100 text-rose-700 border-rose-200'
+              : 'text-slate-400');
+
+        const phoneClean = String(r.g || '').replace(/[^0-9]/g, '');
+        const isValidPhone = (phoneClean.length >= 8 && !/^0+$/.test(phoneClean));
+        const waNum = isValidPhone ? (phoneClean.startsWith('0') ? ('62' + phoneClean.slice(1)) : (phoneClean.startsWith('62') ? phoneClean : ('62' + phoneClean))) : '';
+        const phoneCell = phoneClean
+          ? (waNum
+              ? `<div class="flex items-center gap-1.5 font-mono text-slate-700"><span>${escAttHtml(r.g)}</span><a href="https://wa.me/${escAttHtml(waNum)}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold" title="Hubungi via WhatsApp">WA</a></div>`
+              : `<span class="font-mono text-slate-500">${escAttHtml(r.g)}</span>`)
+          : '<span class="text-slate-400">-</span>';
+
+        const rowBg = r.ac
+          ? 'bg-emerald-50/40 hover:bg-emerald-50/80'
+          : (String(r.ae || '').toLowerCase() === 'closed' ? 'bg-slate-50/70 hover:bg-slate-100/70' : 'bg-white hover:bg-rose-50/30');
+        const stickyBg = r.ac ? 'bg-emerald-50' : 'bg-white';
+
+        const mkChk = (colKey, val) =>
+          `<input type="checkbox" data-vin="${escAttHtml(r.c)}" data-row="${r.row}" data-col="${colKey}" ${val ? 'checked' : ''} onchange="toggleAttacklistBool(this.dataset.vin, this.dataset.row, this.dataset.col, this.checked)" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600">`;
+
+        return `<tr data-sheet-row="${r.row}" data-vin="${escAttHtml(r.c)}" class="${rowBg} transition">
+          <td class="py-2 px-3 border-r border-slate-200 font-mono font-bold text-slate-800 sticky left-0 z-10 w-[148px] min-w-[148px] max-w-[148px] ${stickyBg}">${escAttHtml(r.c)}</td>
+          <td class="py-2 px-3 border-r border-slate-200 font-bold text-slate-900 sticky left-[148px] z-10 ${stickyBg} max-w-[220px] truncate" title="${escAttHtml(r.e)}">${escAttHtml(r.e)}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${custBadge}">${escAttHtml(r.f || '-')}</span></td>
+          <td class="py-2 px-3 border-r border-slate-200">${phoneCell}</td>
+          <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${escAttHtml(r.i || '-')}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-center font-medium text-slate-700">${escAttHtml(r.j || '-')}</td>
+          <td class="py-2 px-2 border-r border-slate-200 text-center font-mono text-slate-700">${escAttHtml(r.k || '-')}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-center font-semibold text-slate-700">${escAttHtml(r.l || '-')}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-slate-700">${escAttHtml(r.m || '-')}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-slate-700">${escAttHtml(r.n || '-')}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${tempBadge}">${escAttHtml(r.q || '-')}</span></td>
+          <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.r || '-')}</td>
+          <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.s || '-')}</td>
+          <td class="py-2 px-3 border-r border-slate-200 text-slate-700 font-medium">${escAttHtml(r.t || '-')}</td>
+          <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('Z', r.z)}</td>
+          <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('AA', r.aa)}</td>
+          <td class="py-2 px-2 border-r border-slate-200 text-center bg-blue-50/30">${mkChk('AB', r.ab)}</td>
+          <td class="py-2 px-2 border-r border-slate-200 text-center bg-emerald-50/30">${mkChk('AC', r.ac)}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_REMARKS_OPTIONS, r.ad, r.c, r.row, 'AD', 'min-w-[165px]')}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_STATUS_FU_OPTIONS, r.ae, r.c, r.row, 'AE', 'min-w-[92px]')}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20"><input type="text" value="${escAttHtml(r.af || '')}" placeholder="Isi catatan follow up..." data-vin="${escAttHtml(r.c)}" data-row="${r.row}" data-col="AF" onchange="changeAttacklistField(this.dataset.vin, this.dataset.row, this.dataset.col, this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" class="w-full min-w-[195px] px-2.5 py-1 text-[11px] bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-500"></td>
+          <td class="py-2 px-3 border-r border-slate-200 font-semibold text-slate-800">${escAttHtml(r.aj || '-')}</td>
+          <td class="py-2 px-2.5 border-r border-slate-200 text-center">${matchStr !== '-' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${matchCls}">${escAttHtml(matchStr)}</span>` : '<span class="text-slate-400">-</span>'}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_TYPE_OPTIONS, r.al, r.c, r.row, 'AL', 'min-w-[115px]')}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200 bg-blue-50/20">${buildAttSelectHtml(ATTACKLIST_MIGRATION_OPTIONS, r.am, r.c, r.row, 'AM', 'min-w-[155px]')}</td>
+          <td class="py-2 px-3 border-r border-slate-200 font-medium text-emerald-800">${escAttHtml(r.an || '-')}</td>
+          <td class="py-2 px-3 border-r border-slate-200 font-medium text-blue-800">${escAttHtml(r.ao || '-')}</td>
+          <td class="py-2 px-3 font-bold text-slate-700">${escAttHtml(r.ap || '-')}</td>
+        </tr>`;
+      }).join('');
+
+      tbody.innerHTML = htmlRows;
+    }
+
+
     // --- REAL-TIME GOOGLE SHEETS SYNC ENGINE (HYBRID: GVIZ JSONP + APPS SCRIPT 2-WAY) ---
     async function triggerSync() {
       const customUrl = localStorage.getItem('tunas_sheets_sync_url');
@@ -11057,7 +12003,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           })
           .catch(err => { console.warn('Sync NPS err:', err); return null; });
 
-        const [dashTable, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, npsTable, polregTable] = await Promise.all([
+        const [dashTable, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, npsTable, polregTable, attSynced] = await Promise.all([
           dashPromise,
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
@@ -11068,8 +12014,10 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
           fetchCustomerCardLive().catch(err => { console.warn('Sync Customer Card err:', err); return null; }),
           npsPromise,
-          fetchGvizJsonp('Polreg', '&tq=' + polregQuery).catch(err => { console.warn('Sync Polreg err:', err); return null; })
+          fetchGvizJsonp('Polreg', '&tq=' + polregQuery).catch(err => { console.warn('Sync Polreg err:', err); return null; }),
+          (typeof fetchAttacklistLiveSheet === 'function' ? fetchAttacklistLiveSheet(true).catch(() => false) : Promise.resolve(false))
         ]);
+        if (attSynced) hasAnyUpdate = true;
 
         if (dashTable) {
           const liveKpi = parseGvizToKpi(dashTable);
@@ -11231,31 +12179,53 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
     function loadSavedConfig() {
       const savedUrl = localStorage.getItem('tunas_sheets_sync_url') || '';
+      const savedAttUrl = getAttacklistSyncUrl();
       const savedInterval = localStorage.getItem('tunas_sync_interval') || '30000';
       if (document.getElementById('cfgScriptUrl')) document.getElementById('cfgScriptUrl').value = savedUrl;
       if (document.getElementById('modalScriptUrl')) document.getElementById('modalScriptUrl').value = savedUrl;
+      if (document.getElementById('modalAttacklistScriptUrl')) document.getElementById('modalAttacklistScriptUrl').value = savedAttUrl;
       if (document.getElementById('cfgAutoSyncInterval')) document.getElementById('cfgAutoSyncInterval').value = savedInterval;
       if (document.getElementById('modalAutoInterval')) document.getElementById('modalAutoInterval').value = savedInterval;
 
       if (savedUrl) {
         document.getElementById('syncStatusText').textContent = 'Live Terhubung ke GSheets';
       }
+      if (typeof updateAttacklistSyncBadge === 'function') updateAttacklistSyncBadge('idle');
     }
 
-    function openSyncModal() {
+    function openSyncModal(focusTarget = '') {
       document.getElementById('syncModal').classList.remove('hidden');
+      const attInput = document.getElementById('modalAttacklistScriptUrl');
+      if (attInput) {
+        if (focusTarget === 'attacklist') {
+          attInput.classList.add('ring-2', 'ring-emerald-500');
+          setTimeout(() => { attInput.focus(); attInput.select(); }, 80);
+        } else {
+          attInput.classList.remove('ring-2', 'ring-emerald-500');
+        }
+      }
     }
     function closeSyncModal() {
       document.getElementById('syncModal').classList.add('hidden');
     }
     function saveModalConfig() {
       const url = document.getElementById('modalScriptUrl').value.trim();
+      const attUrlRaw = (document.getElementById('modalAttacklistScriptUrl')?.value || '').trim();
+      const attUrl = attUrlRaw || ATTACKLIST_DEFAULT_WEB_APP_URL;
       const interval = document.getElementById('modalAutoInterval').value;
       localStorage.setItem('tunas_sheets_sync_url', url);
+      localStorage.setItem('tunas_attacklist_sync_url', attUrl);
+      if (document.getElementById('modalAttacklistScriptUrl')) {
+        document.getElementById('modalAttacklistScriptUrl').value = attUrl;
+      }
       localStorage.setItem('tunas_sync_interval', interval);
       closeSyncModal();
       showToast('Pengaturan Google Sheets disimpan!', 'success');
+      if (typeof updateAttacklistSyncBadge === 'function') updateAttacklistSyncBadge('idle');
       setupAutoSync();
+      if (attUrl && typeof fetchAttacklistLiveSheet === 'function') {
+        fetchAttacklistLiveSheet(false);
+      }
       if (url) triggerSync();
     }
 
