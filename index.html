@@ -1754,7 +1754,7 @@
           <div>
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="bar-chart-3" class="w-4 h-4 text-red-500"></i>
-              Pencapaian Volume Unit: RS AFI vs Target (Jan - Nov 2026)
+              Pencapaian Volume Unit: RS AFI vs Target (<span id="chartUnitTitleRange">Jan - Nov 2026</span>)
             </h3>
             <p class="text-xs text-slate-500">Warna batang otomatis mengindikasikan status pencapaian target bulanan</p>
           </div>
@@ -1932,7 +1932,7 @@
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold text-xs uppercase tracking-wider">
+              <tr id="achievementMatrixHeadRow" class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold text-xs uppercase tracking-wider">
                 <th class="py-2.5 px-3 min-w-[200px]">Indikator KPI / Kinerja</th>
                 <th class="py-2.5 px-2 text-center">Jan</th>
                 <th class="py-2.5 px-2 text-center">Feb</th>
@@ -1970,7 +1970,7 @@
               <i data-lucide="target" class="w-4 h-4"></i>
               1. Analisis Pencapaian Target Volume (RS AFI)
             </h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
+            <p id="achInsight1Text" class="text-xs text-slate-300 leading-relaxed">
               Pencapaian penjualan unit menunjukkan performa luar biasa pada semester pertama (Januari - Juni 2026), dengan rata-rata achievement di atas <strong>180%</strong>. Puncak penjualan tertinggi dicapai pada bulan <strong>April (66 Unit / 244.4% Ach)</strong> dan <strong>Mei (47 Unit / 198.6% Ach)</strong>. Memasuki Q3–Q4 (Juli - November), pencapaian target tetap terjaga di angka <strong>100% - 140.3%</strong> (Juli <strong>30 Unit / 111.1%</strong>, Agustus <strong>25 Unit / 100%</strong>, September <strong>34 Unit / 100%</strong>, Oktober <strong>38 Unit / 102.7%</strong>, dan November <strong>54 Unit / 140.3%</strong>).
             </p>
           </div>
@@ -1981,8 +1981,8 @@
               <i data-lucide="credit-card" class="w-4 h-4"></i>
               2. Struktur Pembayaran & Penetrasi Pembiayaan
             </h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Komposisi transaksi didominasi oleh fasilitas kredit sebesar <strong>83%</strong> (363 dari 438 unit YTD Jan–Nov), menandakan ketergantungan pasar pada skema cicilan yang kuat. Dalam portofolio leasing, <strong>Toyota Astra Finance (TVC / TAF)</strong> (157 unit / rata-rata <strong>46.8%</strong>) dan <strong>Mandiri Tunas Finance (MTF)</strong> (189 unit / rata-rata <strong>49.1%</strong>) konsisten menguasai lebih dari <strong>95%</strong> pangsa pembiayaan per bulan.
+            <p id="achInsight2Text" class="text-xs text-slate-300 leading-relaxed">
+              Komposisi transaksi didominasi oleh fasilitas kredit sebesar <strong>76%</strong> (331 dari 438 unit YTD Jan–Nov), menandakan ketergantungan pasar pada skema cicilan yang kuat. Dalam portofolio leasing, <strong>Toyota Astra Finance (TVC / TAF)</strong> (157 unit / rata-rata <strong>48.6%</strong>) dan <strong>Mandiri Tunas Finance (MTF)</strong> (166 unit / rata-rata <strong>50.8%</strong>) konsisten menguasai lebih dari <strong>99%</strong> pangsa pembiayaan per bulan.
             </p>
           </div>
 
@@ -1992,7 +1992,7 @@
               <i data-lucide="trending-up" class="w-4 h-4"></i>
               3. Profitabilitas & Kinerja Finansial (Revenue & GP)
             </h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
+            <p id="achInsight3Text" class="text-xs text-slate-300 leading-relaxed">
               Realisasi Revenue dan Gross Profit (GP) menunjukkan korelasi positif dengan volume unit bernilai tinggi. Pada bulan-bulan performa tinggi (Jan, Feb, Apr, Mei, Jun, Ags, Sep), pencapaian Revenue mencapai <strong>103% - 166%</strong> dan Gross Profit mencapai <strong>135% - 207%</strong> terhadap target. Gross Profit Margin terjaga stabil di kisaran <strong>4.1% - 5.1%</strong> terhadap Revenue, didukung oleh marjin penjualan unit lini hybrid dan SUV.
             </p>
           </div>
@@ -4093,7 +4093,7 @@
           const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
           const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
           const hasNovData = Boolean(cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio.November > 0);
-          const isFreshVer = cached && cached.sync_ver === '2026-12-05-kpi2';
+          const isFreshVer = cached && cached.sync_ver === '2026-12-06-kpi3';
           
           if (!isKpiValid || !isRsValid || !hasNovData || !isFreshVer) {
             console.warn('Terdeteksi cache lama sebelum update terbaru Spreadsheet, memulihkan dataset terbaru...');
@@ -4178,6 +4178,15 @@
           triggerSync();
         }
       });
+      let _lastFocusAchSyncAt = 0;
+      window.addEventListener('focus', () => {
+        const achPane = document.getElementById('tabAchievement');
+        const now = Date.now();
+        if (achPane && !achPane.classList.contains('hidden') && now - _lastFocusAchSyncAt > 4000) {
+          _lastFocusAchSyncAt = now;
+          if (typeof fetchAchievementLiveFast === 'function') fetchAchievementLiveFast(true);
+        }
+      });
     });
 
     // --- TAB SWITCHING ---
@@ -4212,6 +4221,7 @@
           if (chartLeasing) chartLeasing.resize();
           if (chartRev) chartRev.resize();
           if (chartGP) chartGP.resize();
+          if (typeof fetchAchievementLiveFast === 'function') fetchAchievementLiveFast(true);
         }
         if (tabId === 'tabServiceRetention') {
           if (typeof renderServiceRetentionTab === 'function') renderServiceRetentionTab();
@@ -4403,6 +4413,162 @@
       try { if (typeof renderKecModalAttacklistIfOpen === 'function') renderKecModalAttacklistIfOpen(false); } catch (e) { console.error('renderKecModalAttacklistIfOpen error:', e); }
     }
 
+    // --- HELPERS FOR DYNAMIC ACHIEVEMENT MONTHS & CONSISTENT PAYMENT RATIO ---
+    function getAchievementMonthCount() {
+      const kpiCabang = appData.dashboard_kpi?.kpi_cabang || {};
+      const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
+      const finCabang = appData.dashboard_kpi?.financial_cabang || {};
+      const finSatrio = appData.dashboard_kpi?.financial_satrio || {};
+      const hasDecActual =
+        (kpiCabang.rs_afi_bekasi?.December || 0) > 0 ||
+        (kpiSatrio.rs_afi_satrio?.December || 0) > 0 ||
+        (kpiSatrio.cash_satrio?.December || 0) > 0 ||
+        (kpiSatrio.credit_satrio?.December || 0) > 0 ||
+        (kpiSatrio.tvc_unit?.December || 0) > 0 ||
+        (kpiSatrio.mtf_unit?.December || 0) > 0 ||
+        (kpiSatrio.others_unit?.December || 0) > 0 ||
+        (finCabang.rev_actual?.December || 0) > 0 ||
+        (finSatrio.rev_actual?.December || 0) > 0;
+      return hasDecActual ? 12 : 11;
+    }
+
+    function getAchievementPaymentForMonth(m, isSatrio) {
+      const kpiCabang = appData.dashboard_kpi?.kpi_cabang || {};
+      const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
+      const satCash = kpiSatrio.cash_satrio?.[m] || 0;
+      const satCredit = kpiSatrio.credit_satrio?.[m] || 0;
+      if (isSatrio) {
+        return { cash: satCash, credit: satCredit };
+      }
+      const satAct = kpiSatrio.rs_afi_satrio?.[m] || 0;
+      const cabAct = kpiCabang.rs_afi_bekasi?.[m] || 0;
+      const ratio = satAct > 0 ? (cabAct / satAct) : 2.2;
+      return {
+        cash: Math.round(satCash * ratio),
+        credit: Math.round(satCredit * ratio)
+      };
+    }
+
+    function renderAchievementInsights(isSatrio, mCount) {
+      const kpiCabang = appData.dashboard_kpi?.kpi_cabang || {};
+      const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
+      const finCabang = appData.dashboard_kpi?.financial_cabang || {};
+      const finSatrio = appData.dashboard_kpi?.financial_satrio || {};
+      const mIdMap = {
+        January: 'Januari', February: 'Februari', March: 'Maret', April: 'April',
+        May: 'Mei', June: 'Juni', July: 'Juli', August: 'Agustus',
+        September: 'September', October: 'Oktober', November: 'November', December: 'Desember'
+      };
+      const months = MONTHS.slice(0, mCount);
+      const actArr = months.map(m => isSatrio ? (kpiSatrio.rs_afi_satrio?.[m] || 0) : (kpiCabang.rs_afi_bekasi?.[m] || 0));
+      const tgtArr = months.map(m => isSatrio ? (kpiSatrio.target_satrio?.[m] || 0) : (kpiCabang.target_bekasi?.[m] || 0));
+      const achArr = tgtArr.map((t, i) => t > 0 ? (actArr[i] / t * 100) : 0);
+
+      // 1. Insight 1: Volume RS AFI
+      const el1 = document.getElementById('achInsight1Text');
+      if (el1) {
+        const h1Act = actArr.slice(0, 6).reduce((a, b) => a + b, 0);
+        const h1Tgt = tgtArr.slice(0, 6).reduce((a, b) => a + b, 0);
+        const h1Ach = h1Tgt > 0 ? (h1Act / h1Tgt * 100) : 0;
+        const activeIdxs = actArr.map((v, i) => v > 0 ? i : -1).filter(i => i !== -1);
+        const peakSorted = activeIdxs.slice().sort((a, b) => actArr[b] - actArr[a]);
+        const p1 = peakSorted[0];
+        const p2 = peakSorted[1];
+        const peakHtml = (p1 !== undefined && p2 !== undefined)
+          ? `Puncak penjualan tertinggi dicapai pada bulan <strong>${mIdMap[months[p1]]} (${Math.round(actArr[p1])} Unit / ${achArr[p1].toFixed(1)}% Ach)</strong> dan <strong>${mIdMap[months[p2]]} (${Math.round(actArr[p2])} Unit / ${achArr[p2].toFixed(1)}% Ach)</strong>.`
+          : '';
+        const h2Idxs = activeIdxs.filter(i => i >= 6);
+        let h2Html = '';
+        if (h2Idxs.length > 0) {
+          const h2Achs = h2Idxs.map(i => achArr[i]);
+          const minA = Math.min(...h2Achs).toFixed(1);
+          const maxA = Math.max(...h2Achs).toFixed(1);
+          const firstLate = mIdMap[months[h2Idxs[0]]];
+          const lastLate = mIdMap[months[h2Idxs[h2Idxs.length - 1]]];
+          const breakdown = h2Idxs.map((i, pos) => {
+            const prefix = pos === h2Idxs.length - 1 && h2Idxs.length > 1 ? 'dan ' : '';
+            const pctStr = achArr[i] % 1 === 0 ? achArr[i].toFixed(0) : achArr[i].toFixed(1);
+            return `${prefix}${mIdMap[months[i]]} <strong>${Math.round(actArr[i])} Unit / ${pctStr}%</strong>`;
+          }).join(', ');
+          h2Html = ` Memasuki Q3–Q4 (${firstLate} - ${lastLate}), pencapaian target berada di kisaran <strong>${minA}% - ${maxA}%</strong> (${breakdown}).`;
+        }
+        el1.innerHTML = `Pencapaian penjualan unit ${isSatrio ? 'SPV Satriyo' : 'Cabang Bekasi'} pada semester pertama (Januari - Juni 2026) mencapai total <strong>${Math.round(h1Act)} Unit</strong> (rata-rata achievement <strong>${h1Ach.toFixed(1)}%</strong>). ${peakHtml}${h2Html}`;
+      }
+
+      // 2. Insight 2: Payment & Leasing
+      const el2 = document.getElementById('achInsight2Text');
+      if (el2) {
+        let totCash = 0, totCredit = 0;
+        const payActiveIdxs = [];
+        months.forEach((m, i) => {
+          const p = getAchievementPaymentForMonth(m, isSatrio);
+          if (p.cash + p.credit > 0) {
+            totCash += p.cash;
+            totCredit += p.credit;
+            payActiveIdxs.push(i);
+          }
+        });
+        const totPay = totCash + totCredit;
+        const creditPct = totPay > 0 ? (totCredit / totPay * 100) : 0;
+        const ytdRange = payActiveIdxs.length > 0
+          ? `${MONTHS_SHORT[payActiveIdxs[0]]}–${MONTHS_SHORT[payActiveIdxs[payActiveIdxs.length - 1]]}`
+          : 'Jan–Nov';
+
+        const tvcArr = months.map(m => Math.round(kpiSatrio.tvc_unit?.[m] || 0));
+        const mtfArr = months.map(m => Math.round(kpiSatrio.mtf_unit?.[m] || 0));
+        const othArr = months.map(m => Math.round(kpiSatrio.others_unit?.[m] || 0));
+        const totLeaseArr = months.map((_, i) => tvcArr[i] + mtfArr[i] + othArr[i]);
+        const lIdxs = totLeaseArr.map((v, i) => v > 0 ? i : -1).filter(i => i !== -1);
+        const nL = lIdxs.length || 1;
+        const sumTvc = lIdxs.reduce((a, i) => a + tvcArr[i], 0);
+        const sumMtf = lIdxs.reduce((a, i) => a + mtfArr[i], 0);
+        const avgTvcPct = lIdxs.reduce((a, i) => a + (tvcArr[i] / totLeaseArr[i] * 100), 0) / nL;
+        const avgMtfPct = lIdxs.reduce((a, i) => a + (mtfArr[i] / totLeaseArr[i] * 100), 0) / nL;
+        const combPct = avgTvcPct + avgMtfPct;
+
+        el2.innerHTML = `Komposisi transaksi didominasi oleh fasilitas kredit sebesar <strong>${creditPct.toFixed(1)}%</strong> (${totCredit.toLocaleString('id-ID')} dari ${totPay.toLocaleString('id-ID')} unit YTD ${ytdRange}), menandakan ketergantungan pasar pada skema cicilan yang kuat. Dalam portofolio leasing, <strong>Toyota Astra Finance (TVC / TAF)</strong> (${sumTvc.toLocaleString('id-ID')} unit / rata-rata <strong>${avgTvcPct.toFixed(1)}%</strong>) dan <strong>Mandiri Tunas Finance (MTF)</strong> (${sumMtf.toLocaleString('id-ID')} unit / rata-rata <strong>${avgMtfPct.toFixed(1)}%</strong>) secara gabungan menguasai <strong>${combPct.toFixed(1)}%</strong> pangsa pembiayaan per bulan.`;
+      }
+
+      // 3. Insight 3: Profitability & Financial
+      const el3 = document.getElementById('achInsight3Text');
+      if (el3) {
+        const revAchs = [], gpAchs = [], gpMargins = [], greenRevMonths = [];
+        months.forEach((m, i) => {
+          const rt = isSatrio ? (finSatrio.rev_target?.[m] || 0) : (finCabang.rev_target?.[m] || 0);
+          const ra = isSatrio ? (finSatrio.rev_actual?.[m] || 0) : (finCabang.rev_actual?.[m] || 0);
+          const gt = isSatrio ? (finSatrio.gp_target?.[m] || 0) : (finCabang.gp_target?.[m] || 0);
+          const ga = isSatrio ? (finSatrio.gp_actual?.[m] || 0) : (finCabang.gp_actual?.[m] || 0);
+          if (ra > 0) {
+            const rAch = rt > 0 ? (ra / rt * 100) : 0;
+            const gAch = gt > 0 ? (ga / gt * 100) : 0;
+            const gMar = ra > 0 ? (ga / ra * 100) : 0;
+            revAchs.push(rAch);
+            gpAchs.push(gAch);
+            gpMargins.push(gMar);
+            if (rAch >= 100) greenRevMonths.push(MONTHS_SHORT[i]);
+          }
+        });
+        if (revAchs.length > 0) {
+          const achievedStr = greenRevMonths.length > 0 ? greenRevMonths.join(', ') : '-';
+          const greenRevAchs = [];
+          const greenGpAchs = [];
+          months.forEach((m) => {
+            const rt = isSatrio ? (finSatrio.rev_target?.[m] || 0) : (finCabang.rev_target?.[m] || 0);
+            const ra = isSatrio ? (finSatrio.rev_actual?.[m] || 0) : (finCabang.rev_actual?.[m] || 0);
+            const gt = isSatrio ? (finSatrio.gp_target?.[m] || 0) : (finCabang.gp_target?.[m] || 0);
+            const ga = isSatrio ? (finSatrio.gp_actual?.[m] || 0) : (finCabang.gp_actual?.[m] || 0);
+            if (ra > 0 && rt > 0 && (ra / rt * 100) >= 100) {
+              greenRevAchs.push(ra / rt * 100);
+              if (gt > 0) greenGpAchs.push(ga / gt * 100);
+            }
+          });
+          const rSrc = greenRevAchs.length > 0 ? greenRevAchs : revAchs;
+          const gSrc = greenGpAchs.length > 0 ? greenGpAchs : gpAchs;
+          el3.innerHTML = `Realisasi Revenue dan Gross Profit (GP) menunjukkan korelasi positif dengan volume unit bernilai tinggi. Pada bulan-bulan performa di atas target (${achievedStr}), pencapaian Revenue mencapai <strong>${Math.min(...rSrc).toFixed(0)}% - ${Math.max(...rSrc).toFixed(0)}%</strong> dan Gross Profit mencapai <strong>${Math.min(...gSrc).toFixed(0)}% - ${Math.max(...gSrc).toFixed(0)}%</strong> terhadap target. Gross Profit Margin terjaga stabil di kisaran <strong>${Math.min(...gpMargins).toFixed(1)}% - ${Math.max(...gpMargins).toFixed(1)}%</strong> terhadap Revenue, didukung oleh marjin penjualan unit lini hybrid dan SUV.`;
+        }
+      }
+    }
+
     // --- TAB 1: DASHBOARD ACHIEVEMENT (KONSOLIDASI KPI, PEMBAYARAN & FINANSIAL) ---
     function renderDashboardAchievement() {
       const kpiCabang = appData.dashboard_kpi?.kpi_cabang || {};
@@ -4446,11 +4612,9 @@
         } else {
           target += kpiCabang.target_bekasi?.[m] || 0;
           actual += kpiCabang.rs_afi_bekasi?.[m] || 0;
-          const satAct = kpiSatrio.rs_afi_satrio?.[m] || 1;
-          const cabAct = kpiCabang.rs_afi_bekasi?.[m] || 1;
-          const ratio = satAct > 0 ? (cabAct / satAct) : 2.2;
-          cash += Math.round((kpiSatrio.cash_satrio?.[m] || 0) * ratio);
-          credit += Math.round((kpiSatrio.credit_satrio?.[m] || 0) * ratio);
+          const payCab = getAchievementPaymentForMonth(m, false);
+          cash += payCab.cash;
+          credit += payCab.credit;
           revenue += finCabang.rev_actual?.[m] || 0;
           gp += finCabang.gp_actual?.[m] || 0;
         }
@@ -4489,23 +4653,28 @@
       updateNpsCard();
 
       // Sub-renderers
+      const achMCount = getAchievementMonthCount();
+      const chartRangeEl = document.getElementById('chartUnitTitleRange');
+      if (chartRangeEl) chartRangeEl.textContent = achMCount === 12 ? 'Jan - Dec 2026' : 'Jan - Nov 2026';
       renderUnitAchievementChart(isSatrio);
       renderPaymentAchievementCharts(isSatrio);
       renderFinancialAchievementCharts(isSatrio);
       renderAchievementMatrixTable(isSatrio);
+      renderAchievementInsights(isSatrio, achMCount);
     }
 
     // --- 1. UNIT ACHIEVEMENT CHART (RS AFI VS TARGET WITH GREEN/RED CONDITIONAL BARS) ---
     function renderUnitAchievementChart(isSatrio) {
       const kpiCabang = appData.dashboard_kpi?.kpi_cabang || {};
       const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
+      const mCount = getAchievementMonthCount();
 
-      const labels = MONTHS_SHORT.slice(0, 11);
+      const labels = MONTHS_SHORT.slice(0, mCount);
       const actuals = [];
       const targets = [];
       const momRates = [];
 
-      for (let i = 0; i < 11; i++) {
+      for (let i = 0; i < mCount; i++) {
         const m = MONTHS[i];
         const act = isSatrio ? (kpiSatrio.rs_afi_satrio?.[m] || 0) : (kpiCabang.rs_afi_bekasi?.[m] || 0);
         const tgt = isSatrio ? (kpiSatrio.target_satrio?.[m] || 0) : (kpiCabang.target_bekasi?.[m] || 0);
@@ -4648,10 +4817,11 @@
     // --- 2. PAYMENT & LEASING CHARTS ---
     function renderPaymentAchievementCharts(isSatrio) {
       const kpiSatrio = appData.dashboard_kpi?.kpi_satrio || {};
-      const labels = MONTHS_SHORT.slice(0, 11);
+      const mCount = getAchievementMonthCount();
+      const labels = MONTHS_SHORT.slice(0, mCount);
 
-      const cashVals = labels.map((_, i) => isSatrio ? (kpiSatrio.cash_satrio?.[MONTHS[i]] || 0) : Math.round((kpiSatrio.cash_satrio?.[MONTHS[i]] || 0) * 2.2));
-      const creditVals = labels.map((_, i) => isSatrio ? (kpiSatrio.credit_satrio?.[MONTHS[i]] || 0) : Math.round((kpiSatrio.credit_satrio?.[MONTHS[i]] || 0) * 2.2));
+      const cashVals = labels.map((_, i) => getAchievementPaymentForMonth(MONTHS[i], isSatrio).cash);
+      const creditVals = labels.map((_, i) => getAchievementPaymentForMonth(MONTHS[i], isSatrio).credit);
       const totalVals = labels.map((_, i) => cashVals[i] + creditVals[i]);
       const maxTotal = Math.max(...totalVals, 1);
 
@@ -4803,7 +4973,7 @@
 
       // --- Chart 2: Leasing Share (Line Chart + Dynamic Averages Above Graph) ---
       const hasDecLease = (kpiSatrio.tvc_unit?.December || 0) + (kpiSatrio.mtf_unit?.December || 0) + (kpiSatrio.others_unit?.December || 0) > 0;
-      const leaseLabels = MONTHS_SHORT.slice(0, hasDecLease ? 12 : 11);
+      const leaseLabels = MONTHS_SHORT.slice(0, hasDecLease ? 12 : getAchievementMonthCount());
       const tvc = leaseLabels.map((_, i) => Math.round(kpiSatrio.tvc_unit?.[MONTHS[i]] || 0));
       const mtf = leaseLabels.map((_, i) => Math.round(kpiSatrio.mtf_unit?.[MONTHS[i]] || 0));
       const others = leaseLabels.map((_, i) => Math.round(kpiSatrio.others_unit?.[MONTHS[i]] || 0));
@@ -4982,7 +5152,7 @@
     function renderFinancialAchievementCharts(isSatrio) {
       const finCabang = appData.dashboard_kpi?.financial_cabang || {};
       const finSatrio = appData.dashboard_kpi?.financial_satrio || {};
-      const labels = MONTHS_SHORT.slice(0, 11);
+      const labels = MONTHS_SHORT.slice(0, getAchievementMonthCount());
 
       const revTarget = labels.map((_, i) => (isSatrio ? (finSatrio.rev_target?.[MONTHS[i]] || 0) : (finCabang.rev_target?.[MONTHS[i]] || 0)) / 1000000000);
       const revActual = labels.map((_, i) => (isSatrio ? (finSatrio.rev_actual?.[MONTHS[i]] || 0) : (finCabang.rev_actual?.[MONTHS[i]] || 0)) / 1000000000);
@@ -5203,15 +5373,21 @@
       const finCabang = appData.dashboard_kpi?.financial_cabang || {};
       const finSatrio = appData.dashboard_kpi?.financial_satrio || {};
 
-      const months = MONTHS.slice(0, 11);
+      const mCount = getAchievementMonthCount();
+      const months = MONTHS.slice(0, mCount);
+      const headRow = document.getElementById('achievementMatrixHeadRow');
+      if (headRow) {
+        const monthHeaders = months.map((_, i) => `<th class="py-2.5 px-2 text-center">${MONTHS_SHORT[i]}</th>`).join('');
+        headRow.innerHTML = `<th class="py-2.5 px-3 min-w-[200px]">Indikator KPI / Kinerja</th>${monthHeaders}<th class="py-2.5 px-3 text-right bg-slate-100 text-slate-900 font-black border-l border-slate-200 min-w-[100px]">Total / YTD</th>`;
+      }
 
       // Data extraction arrays
       const tgtUnit = months.map(m => isSatrio ? (kpiSatrio.target_satrio?.[m] || 0) : (kpiCabang.target_bekasi?.[m] || 0));
       const actUnit = months.map(m => isSatrio ? (kpiSatrio.rs_afi_satrio?.[m] || 0) : (kpiCabang.rs_afi_bekasi?.[m] || 0));
       const achUnit = tgtUnit.map((tgt, i) => tgt > 0 ? (actUnit[i] / tgt * 100) : 0);
 
-      const cashUnit = months.map(m => isSatrio ? (kpiSatrio.cash_satrio?.[m] || 0) : Math.round((kpiSatrio.cash_satrio?.[m] || 0) * 2.2));
-      const creditUnit = months.map(m => isSatrio ? (kpiSatrio.credit_satrio?.[m] || 0) : Math.round((kpiSatrio.credit_satrio?.[m] || 0) * 2.2));
+      const cashUnit = months.map(m => getAchievementPaymentForMonth(m, isSatrio).cash);
+      const creditUnit = months.map(m => getAchievementPaymentForMonth(m, isSatrio).credit);
 
       const tvcUnit = months.map(m => kpiSatrio.tvc_unit?.[m] || 0);
       const mtfUnit = months.map(m => kpiSatrio.mtf_unit?.[m] || 0);
@@ -5247,7 +5423,7 @@
         if (isHeader) {
           return `
             <tr class="bg-slate-100 text-slate-900 font-black border-y border-slate-200">
-              <td colspan="13" class="py-2.5 px-3 tracking-wide text-xs uppercase font-black text-slate-900">${label}</td>
+              <td colspan="${months.length + 2}" class="py-2.5 px-3 tracking-wide text-xs uppercase font-black text-slate-900">${label}</td>
             </tr>
           `;
         }
@@ -8943,7 +9119,32 @@
 
     // Helper parse GViz table to Dashboard Achievement KPI
     function parseGvizToKpi(table) {
+      if (!table || !table.rows) return null;
       const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const parseKpiNum = (raw) => {
+        if (raw === null || raw === undefined || raw === '') return 0.0;
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0.0;
+        let s = String(raw).trim();
+        if (!s || s === '-') return 0.0;
+        s = s.replace(/[^0-9.,\-]/g, '');
+        if (!s || s === '-') return 0.0;
+        if (s.includes(',') && s.includes('.')) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(/,/g, '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (s.includes(',')) {
+          const parts = s.split(',');
+          if (parts.length === 2 && parts[1].length <= 2) {
+            s = s.replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        }
+        const n = parseFloat(s);
+        return Number.isFinite(n) ? n : 0.0;
+      };
       const parseMonths = (cArr) => {
         const res = {};
         months.forEach((m, idx) => {
@@ -8951,13 +9152,8 @@
           let val = 0.0;
           if (cIdx < cArr.length && cArr[cIdx]) {
             const cell = cArr[cIdx];
-            const raw = cell.v !== null && cell.v !== undefined ? cell.v : (cell.f || 0);
-            if (typeof raw === 'number') {
-              val = raw;
-            } else if (typeof raw === 'string') {
-              const cleaned = raw.replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9.-]/g, '');
-              val = parseFloat(cleaned) || 0.0;
-            }
+            const raw = (cell.v !== null && cell.v !== undefined) ? cell.v : (cell.f ?? 0);
+            val = parseKpiNum(raw);
           }
           res[m] = val;
         });
@@ -8975,14 +9171,15 @@
 
       table.rows.forEach(r => {
         if (!r || !r.c) return;
-        const c0 = String(r.c[0] ? (r.c[0].v || r.c[0].f || '') : '').trim().toLowerCase();
-        const c1 = String(r.c[1] ? (r.c[1].v || r.c[1].f || '') : '').trim().toLowerCase();
+        const c0 = String((r.c[0]?.v ?? r.c[0]?.f ?? '')).trim().toLowerCase();
+        const c1 = String((r.c[1]?.v ?? r.c[1]?.f ?? '')).trim().toLowerCase();
 
         if (c0.includes('kpi cabang')) currentSection = 'kpi_cabang';
         else if (c0.includes('kpi satrio')) currentSection = 'kpi_satrio';
         else if (c0.includes('financial cabang')) currentSection = 'financial_cabang';
         else if (c0.includes('financial satrio')) currentSection = 'financial_satrio';
 
+        if (!c1) return;
         const mDict = parseMonths(r.c);
 
         if (currentSection === 'kpi_cabang') {
@@ -11263,22 +11460,26 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       table.rows.forEach(r => {
         if (!r.c || !r.c[0]) return;
         const spv = String(r.c[0].v || '').trim().toUpperCase();
-        if (!spv) return;
+        if (!spv || spv.includes('SUPERVISOR')) return;
         npsObj[spv] = {};
+        const vals = [];
         months.forEach((m, idx) => {
           const cell = r.c[idx + 1];
           let val = (cell && cell.v !== null && cell.v !== undefined) ? cell.v : null;
           if (typeof val === 'number') {
-            if (val <= 1.0) val = Math.round(val * 100);
+            if (val <= 1.5) val = Math.round(val * 100);
             else val = Math.round(val);
+            vals.push(val);
           }
           npsObj[spv][m] = val;
         });
         const totCell = r.c[13];
         let totVal = (totCell && totCell.v !== null && totCell.v !== undefined) ? totCell.v : null;
         if (typeof totVal === 'number') {
-          if (totVal <= 1.0) totVal = Math.round(totVal * 100);
+          if (totVal <= 1.5) totVal = Math.round(totVal * 100);
           else totVal = Math.round(totVal);
+        } else if (vals.length > 0) {
+          totVal = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
         }
         npsObj[spv]['Total'] = totVal;
       });
@@ -12317,6 +12518,95 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
     }
 
 
+    // --- FAST REAL-TIME ACHIEVEMENT + NPS POLL (DIRECT GVIZ, NON-FLICKERING) ---
+    window._achFastSyncPromise = null;
+    window._achInitialSyncCompleted = false;
+    let achFastIntervalId = null;
+
+    function persistCoreSyncCache() {
+      const isKpiSafe = appData.dashboard_kpi && appData.dashboard_kpi.kpi_cabang && Object.keys(appData.dashboard_kpi.kpi_cabang).length > 0;
+      const isRsSafe = Array.isArray(appData.rs_afi) && appData.rs_afi.length > 50 && Boolean(appData.rs_afi[0].spv);
+      if (!isKpiSafe || !isRsSafe) return;
+      try {
+        localStorage.setItem('tunas_live_app_data', JSON.stringify({
+          rs_afi: appData.rs_afi,
+          dashboard_kpi: appData.dashboard_kpi,
+          trade_in: appData.trade_in,
+          polreg_summary: appData.polreg_summary,
+          nco_data: appData.nco_data,
+          nco_live_data: appData.nco_live_data,
+          data_nps: appData.data_nps,
+          sync_ver: '2026-12-06-kpi3',
+          timestamp: Date.now()
+        }));
+      } catch (e) {
+        console.warn('LocalStorage core cache notice:', e);
+      }
+    }
+
+    async function fetchAchievementLiveFast(silent = true) {
+      if (window._achFastSyncPromise) return window._achFastSyncPromise;
+      window._achFastSyncPromise = (async () => {
+        try {
+          const [dashTable, npsTable] = await Promise.all([
+            fetchGvizJsonp('Dashboard Achievement', '&headers=0').catch(err => { console.warn('Fast Dash err:', err); return null; }),
+            fetchGvizJsonp('Data NPS').catch(err => { console.warn('Fast NPS err:', err); return null; })
+          ]);
+
+          let changed = false;
+          let gotFresh = false;
+          const prevSnap = JSON.stringify({
+            kpi: appData.dashboard_kpi || {},
+            nps: appData.data_nps || {}
+          });
+
+          if (dashTable) {
+            const liveKpi = parseGvizToKpi(dashTable);
+            if (liveKpi && liveKpi.kpi_cabang && Object.keys(liveKpi.kpi_cabang).length > 0) {
+              appData.dashboard_kpi = Object.assign({}, appData.dashboard_kpi || {}, liveKpi);
+              gotFresh = true;
+            }
+          }
+
+          if (npsTable) {
+            const liveNps = parseGvizToNps(npsTable);
+            if (liveNps && Object.keys(liveNps).length > 0) {
+              appData.data_nps = liveNps;
+              gotFresh = true;
+            }
+          }
+
+          if (gotFresh) {
+            const nextSnap = JSON.stringify({
+              kpi: appData.dashboard_kpi || {},
+              nps: appData.data_nps || {}
+            });
+            changed = (nextSnap !== prevSnap);
+
+            const timeEl = document.getElementById('syncLastTime');
+            if (timeEl) timeEl.textContent = new Date().toLocaleTimeString('id-ID');
+            const badgeEl = document.getElementById('syncStatusText');
+            if (badgeEl && !badgeEl.textContent.includes('2-Way')) {
+              badgeEl.textContent = 'Live Terhubung ke Google Sheets';
+            }
+
+            if (changed) {
+              persistCoreSyncCache();
+              try { renderDashboardAchievement(); } catch (e) { console.error('Fast Achievement render err:', e); }
+              if (window._achInitialSyncCompleted || !silent) {
+                showToast('Dashboard Achievement otomatis terupdate dari Google Sheets!', 'success');
+              }
+            }
+            window._achInitialSyncCompleted = true;
+          }
+          return { gotFresh, changed };
+        } finally {
+          window._achFastSyncPromise = null;
+        }
+      })();
+      return window._achFastSyncPromise;
+    }
+
     // --- REAL-TIME GOOGLE SHEETS SYNC ENGINE (HYBRID: GVIZ JSONP + APPS SCRIPT 2-WAY) ---
     async function triggerSync() {
       const customUrl = localStorage.getItem('tunas_sheets_sync_url');
@@ -12328,6 +12618,9 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       let hasAppsScript = false;
       let hasAnyUpdate = false;
 
+      // Jalankan fast sync Dashboard Achievement & Data NPS paralel sejak awal (tidak menunggu sync_all/Polreg)
+      const fastAchPromise = fetchAchievementLiveFast(true);
+
       // 1. Cek koneksi Apps Script Web App untuk komunikasi 2-arah dan server-side sync (jika dikonfigurasi)
       if (customUrl) {
         try {
@@ -12336,6 +12629,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           if (pingRes.ok) {
             hasAppsScript = true;
             const liveData = await pingRes.json().catch(() => null);
+            const achRes = await fastAchPromise.catch(() => ({ gotFresh: false }));
             if (liveData && (liveData.status === 'success' || liveData.encompare || liveData.polreg)) {
               if (liveData.encompare) {
                 appData.nco_live_data = liveData.encompare;
@@ -12363,12 +12657,12 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
                 hasAnyUpdate = true;
               }
 
-              if (liveData.kpi && liveData.kpi.kpi_cabang && Object.keys(liveData.kpi.kpi_cabang).length > 0) {
+              if (!achRes.gotFresh && liveData.kpi && liveData.kpi.kpi_cabang && Object.keys(liveData.kpi.kpi_cabang).length > 0) {
                 appData.dashboard_kpi = Object.assign(appData.dashboard_kpi || {}, liveData.kpi);
                 hasAnyUpdate = true;
               }
 
-              if (liveData.nps && Object.keys(liveData.nps).length > 0) {
+              if (!achRes.gotFresh && liveData.nps && Object.keys(liveData.nps).length > 0) {
                 appData.data_nps = liveData.nps;
                 hasAnyUpdate = true;
               }
@@ -12404,36 +12698,8 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         const polregQuery = encodeURIComponent("SELECT J, A, D, C, M, E, F, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C, M, E, F");
         const arQuery = encodeURIComponent("SELECT B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF WHERE B is not null");
         const srQuery = encodeURIComponent("SELECT B,C,E,F,G,H,I,K,L,N,P,Q,R,T,V,X,Z,AB WHERE B is not null");
-        const dashPromise = fetchGvizJsonp('Dashboard Achievement')
-          .then(table => {
-            if (table) {
-              const fastKpi = parseGvizToKpi(table);
-              if (fastKpi && fastKpi.kpi_cabang && Object.keys(fastKpi.kpi_cabang).length > 0) {
-                appData.dashboard_kpi = Object.assign(appData.dashboard_kpi || {}, fastKpi);
-                hasAnyUpdate = true;
-                try { renderDashboardAchievement(); } catch (e) {}
-              }
-            }
-            return table;
-          })
-          .catch(err => { console.warn('Sync Dash err:', err); return null; });
-
-        const npsPromise = fetchGvizJsonp('Data NPS')
-          .then(table => {
-            if (table) {
-              const fastNps = parseGvizToNps(table);
-              if (fastNps && Object.keys(fastNps).length > 0) {
-                appData.data_nps = fastNps;
-                hasAnyUpdate = true;
-                try { renderDashboardAchievement(); } catch (e) {}
-              }
-            }
-            return table;
-          })
-          .catch(err => { console.warn('Sync NPS err:', err); return null; });
-
-        const [dashTable, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, npsTable, polregTable, attSynced] = await Promise.all([
-          dashPromise,
+        const [fastAchRes, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, polregTable, attSynced] = await Promise.all([
+          fastAchPromise.catch(() => ({ gotFresh: false, changed: false })),
           fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR', '&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
@@ -12442,19 +12708,13 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           fetchGvizJsonp('Master', '&headers=0').catch(err => { console.warn('Sync Master err:', err); return null; }),
           fetchGvizJsonp('eNCOmpare', '&gid=2049550297&headers=0').catch(err => { console.warn('Sync eNCOmpare err:', err); return null; }),
           fetchCustomerCardLive().catch(err => { console.warn('Sync Customer Card err:', err); return null; }),
-          npsPromise,
           fetchGvizJsonp('Polreg', '&tq=' + polregQuery).catch(err => { console.warn('Sync Polreg err:', err); return null; }),
           (typeof fetchAttacklistLiveSheet === 'function' ? fetchAttacklistLiveSheet(true).catch(() => false) : Promise.resolve(false))
         ]);
+        if (fastAchRes && fastAchRes.gotFresh) hasAnyUpdate = true;
         if (attSynced) hasAnyUpdate = true;
 
-        if (dashTable) {
-          const liveKpi = parseGvizToKpi(dashTable);
-          if (liveKpi && liveKpi.kpi_cabang && Object.keys(liveKpi.kpi_cabang).length > 0) {
-            appData.dashboard_kpi = Object.assign(appData.dashboard_kpi || {}, liveKpi);
-            hasAnyUpdate = true;
-          }
-        }
+        // Dashboard Achievement & Data NPS sudah ditangani secara real-time oleh fastAchPromise (tidak tertimpa ulang)
 
         if (rsTable) {
           const liveRs = parseGvizToRsAfi(rsTable);
@@ -12511,13 +12771,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           hasAnyUpdate = true;
         }
 
-        if (npsTable) {
-          const liveNps = parseGvizToNps(npsTable);
-          if (liveNps && Object.keys(liveNps).length > 0) {
-            appData.data_nps = liveNps;
-            hasAnyUpdate = true;
-          }
-        }
+        // Data NPS sudah ditangani secara real-time oleh fastAchPromise
 
         if (polregTable) {
           const livePolreg = parseGvizToPolreg(polregTable);
@@ -12532,21 +12786,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           const isRsSafe = Array.isArray(appData.rs_afi) && appData.rs_afi.length > 50 && Boolean(appData.rs_afi[0].spv);
           
           if (isKpiSafe && isRsSafe) {
-            try {
-              localStorage.setItem('tunas_live_app_data', JSON.stringify({
-                rs_afi: appData.rs_afi,
-                dashboard_kpi: appData.dashboard_kpi,
-                trade_in: appData.trade_in,
-                polreg_summary: appData.polreg_summary,
-                nco_data: appData.nco_data,
-                nco_live_data: appData.nco_live_data,
-                data_nps: appData.data_nps,
-                sync_ver: '2026-12-05-kpi2',
-                timestamp: Date.now()
-              }));
-            } catch (e) {
-              console.warn('LocalStorage core cache notice:', e);
-            }
+            persistCoreSyncCache();
             try {
               if (Array.isArray(appData.ar_data) && appData.ar_data.length > 0) {
                 localStorage.setItem('tunas_live_ar_data', JSON.stringify(appData.ar_data));
@@ -12590,9 +12830,16 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
     function setupAutoSync() {
       if (syncIntervalId) clearInterval(syncIntervalId);
+      if (achFastIntervalId) clearInterval(achFastIntervalId);
       const intervalMs = parseInt(localStorage.getItem('tunas_sync_interval') || '30000');
       if (intervalMs > 0) {
         syncIntervalId = setInterval(triggerSync, intervalMs);
+        achFastIntervalId = setInterval(() => {
+          const achPane = document.getElementById('tabAchievement');
+          if (achPane && !achPane.classList.contains('hidden') && document.visibilityState === 'visible') {
+            fetchAchievementLiveFast(true);
+          }
+        }, 10000);
       }
     }
 
