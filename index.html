@@ -4193,7 +4193,7 @@
             if (cached.nco_live_data) {
               appData.nco_live_data = cached.nco_live_data;
               window.encompareLiveData = cached.nco_live_data;
-              if (window.encompareState) {
+              if (!window._ncoUserModified && window.encompareState) {
                 if (cached.nco_live_data.usageYear) window.encompareState.usageYear = cached.nco_live_data.usageYear;
                 if (cached.nco_live_data.mileageDay) window.encompareState.mileageDay = cached.nco_live_data.mileageDay;
                 if (cached.nco_live_data.toyotaModel) window.encompareState.toyotaModel = cached.nco_live_data.toyotaModel;
@@ -9560,12 +9560,24 @@
     // ==============================================================================
     // --- TAB 0: eNCOmpare ENGINE (MODEL AWAL KARTU MODERN + PDF + SINKRONISASI LIVE 2-ARAH) ---
     // ==============================================================================
-    window.encompareState = {
-      usageYear: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.usageYear) || 3,
-      mileageDay: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.mileageDay) || 60,
-      toyotaModel: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.toyotaModel) || 'NEW VELOZ V HYBRID',
-      nonToyotaModel: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.nonToyotaModel) || 'BYD M6'
-    };
+    window._ncoUserModified = false;
+    window._ncoWriteSeq = 0;
+    window.encompareState = (() => {
+      const defaults = {
+        usageYear: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.usageYear) || 3,
+        mileageDay: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.mileageDay) || 60,
+        toyotaModel: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.toyotaModel) || 'NEW VELOZ V HYBRID',
+        nonToyotaModel: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.nonToyotaModel) || 'BYD M6'
+      };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('tunas_nco_user_selection') || 'null');
+        if (saved && (saved.usageYear || saved.mileageDay || saved.toyotaModel || saved.nonToyotaModel)) {
+          window._ncoUserModified = true;
+          return Object.assign(defaults, saved);
+        }
+      } catch (e) {}
+      return defaults;
+    })();
 
     function formatSheetNum(val) {
       if (val === undefined || val === null || isNaN(val)) return '-';
@@ -9574,14 +9586,20 @@
 
     function ensureSelectHasValue(sel, val, suffix = '') {
       if (!sel || val === undefined || val === null || val === '') return;
-      const strVal = String(val);
-      const exists = Array.from(sel.options).some(o => o.value === strVal);
-      if (!exists) {
-        const opt = document.createElement('option');
-        opt.value = strVal;
-        opt.textContent = strVal + suffix;
-        sel.appendChild(opt);
+      const strVal = String(val).trim();
+      const normVal = strVal.toUpperCase();
+      const matched = Array.from(sel.options).find(o => {
+        const ov = String(o.value || '').trim();
+        return ov === strVal || ov.toUpperCase() === normVal || (!isNaN(Number(ov)) && !isNaN(Number(strVal)) && Number(ov) === Number(strVal));
+      });
+      if (matched) {
+        sel.value = matched.value;
+        return;
       }
+      const opt = document.createElement('option');
+      opt.value = strVal;
+      opt.textContent = strVal + suffix;
+      sel.appendChild(opt);
       sel.value = strVal;
     }
 
@@ -9720,30 +9738,38 @@
 
       if (selToyota && ncoData && ncoData.toyota_models) {
         const curT = window.encompareState.toyotaModel;
-        selToyota.innerHTML = '';
-        Object.keys(ncoData.toyota_models).forEach(name => {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.textContent = name;
-          selToyota.appendChild(opt);
-        });
+        const nextTKeys = Object.keys(ncoData.toyota_models);
+        const existingTKeys = Array.from(selToyota.options).map(o => o.value);
+        if (existingTKeys.length !== nextTKeys.length || existingTKeys.some((k, i) => k !== nextTKeys[i])) {
+          selToyota.innerHTML = '';
+          nextTKeys.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            selToyota.appendChild(opt);
+          });
+        }
         ensureSelectHasValue(selToyota, curT);
       }
 
       if (selNonToyota && ncoData && ncoData.non_toyota_models) {
         const curNT = window.encompareState.nonToyotaModel;
-        selNonToyota.innerHTML = '';
-        Object.keys(ncoData.non_toyota_models).forEach(name => {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.textContent = name;
-          selNonToyota.appendChild(opt);
-        });
+        const nextNTKeys = Object.keys(ncoData.non_toyota_models);
+        const existingNTKeys = Array.from(selNonToyota.options).map(o => o.value);
+        if (existingNTKeys.length !== nextNTKeys.length || existingNTKeys.some((k, i) => k !== nextNTKeys[i])) {
+          selNonToyota.innerHTML = '';
+          nextNTKeys.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            selNonToyota.appendChild(opt);
+          });
+        }
         ensureSelectHasValue(selNonToyota, curNT);
       }
 
-      ensureSelectHasValue(selUsage, window.encompareState.usageYear);
-      ensureSelectHasValue(selMileage, window.encompareState.mileageDay);
+      ensureSelectHasValue(selUsage, window.encompareState.usageYear, ' Tahun');
+      ensureSelectHasValue(selMileage, window.encompareState.mileageDay, ' KM / Hari');
 
       recalculateEncompare();
       if (window.lucide) lucide.createIcons();
@@ -9755,10 +9781,15 @@
       const selUsage = document.getElementById('ncoUsageYear');
       const selMileage = document.getElementById('ncoMileageDay');
 
+      window._ncoUserModified = true;
       if (selUsage) window.encompareState.usageYear = parseInt(selUsage.value) || 3;
       if (selMileage) window.encompareState.mileageDay = parseFloat(selMileage.value) || 60;
       if (selToyota && selToyota.value) window.encompareState.toyotaModel = selToyota.value;
       if (selNonToyota && selNonToyota.value) window.encompareState.nonToyotaModel = selNonToyota.value;
+
+      try {
+        sessionStorage.setItem('tunas_nco_user_selection', JSON.stringify(window.encompareState));
+      } catch (e) {}
 
       recalculateEncompare();
       syncEncompareBackToSheet(
@@ -10313,15 +10344,17 @@
           appData.nco_live_data = live;
           window.encompareLiveData = live;
 
-          if (live.usageYear && [1, 2, 3, 4, 5].includes(live.usageYear)) window.encompareState.usageYear = live.usageYear;
-          if (live.mileageDay && live.mileageDay > 0) window.encompareState.mileageDay = live.mileageDay;
-          if (live.toyotaModel) window.encompareState.toyotaModel = live.toyotaModel;
-          if (live.nonToyotaModel) window.encompareState.nonToyotaModel = live.nonToyotaModel;
+          if (!window._ncoUserModified) {
+            if (live.usageYear && [1, 2, 3, 4, 5].includes(Number(live.usageYear))) window.encompareState.usageYear = Number(live.usageYear);
+            if (live.mileageDay && Number(live.mileageDay) > 0) window.encompareState.mileageDay = Number(live.mileageDay);
+            if (live.toyotaModel) window.encompareState.toyotaModel = live.toyotaModel;
+            if (live.nonToyotaModel) window.encompareState.nonToyotaModel = live.nonToyotaModel;
 
-          ensureSelectHasValue(document.getElementById('ncoUsageYear'), window.encompareState.usageYear);
-          ensureSelectHasValue(document.getElementById('ncoMileageDay'), window.encompareState.mileageDay);
-          ensureSelectHasValue(document.getElementById('ncoToyotaSelect'), window.encompareState.toyotaModel);
-          ensureSelectHasValue(document.getElementById('ncoNonToyotaSelect'), window.encompareState.nonToyotaModel);
+            ensureSelectHasValue(document.getElementById('ncoUsageYear'), window.encompareState.usageYear, ' Tahun');
+            ensureSelectHasValue(document.getElementById('ncoMileageDay'), window.encompareState.mileageDay, ' KM / Hari');
+            ensureSelectHasValue(document.getElementById('ncoToyotaSelect'), window.encompareState.toyotaModel);
+            ensureSelectHasValue(document.getElementById('ncoNonToyotaSelect'), window.encompareState.nonToyotaModel);
+          }
 
           recalculateEncompare();
           return true;
@@ -10369,12 +10402,22 @@
 
     window.__handleEncompareSyncResponse = function(res) {
       if (res && res.status === 'success' && res.data) {
-        appData.nco_live_data = res.data;
-        window.encompareLiveData = res.data;
-        recalculateEncompare();
+        const d = res.data;
+        const st = window.encompareState || {};
+        const matchesActiveSelection = (
+          Number(d.usageYear) === Number(st.usageYear) &&
+          Number(d.mileageDay) === Number(st.mileageDay) &&
+          String(d.toyotaModel || '').trim().toUpperCase() === String(st.toyotaModel || '').trim().toUpperCase() &&
+          String(d.nonToyotaModel || '').trim().toUpperCase() === String(st.nonToyotaModel || '').trim().toUpperCase()
+        );
+        appData.nco_live_data = d;
+        window.encompareLiveData = d;
+        if (matchesActiveSelection) {
+          recalculateEncompare();
+        }
         try {
           const cached = JSON.parse(localStorage.getItem('tunas_live_app_data') || '{}');
-          cached.nco_live_data = res.data;
+          cached.nco_live_data = d;
           localStorage.setItem('tunas_live_app_data', JSON.stringify(cached));
         } catch (e) {}
         const badge = document.getElementById('ncoSyncBadge');
@@ -10399,12 +10442,13 @@
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-bold';
             badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Live 2-Way Sync: Google Sheets ↔ Web</span>';
           }
-        }, 1200);
+        }, 600);
         return;
       }
 
+      window._ncoWriteSeq = (window._ncoWriteSeq || 0) + 1;
       const cleanUrl = customUrl.trim();
-      const params = `action=update_encompare&usage=${encodeURIComponent(usage)}&mileage=${encodeURIComponent(mileage)}&toyota=${encodeURIComponent(toyota)}&non_toyota=${encodeURIComponent(nonToyota)}&_t=${Date.now()}`;
+      const params = `action=update_encompare&usage=${encodeURIComponent(usage)}&mileage=${encodeURIComponent(mileage)}&toyota=${encodeURIComponent(toyota)}&non_toyota=${encodeURIComponent(nonToyota)}&_seq=${window._ncoWriteSeq}&_t=${Date.now()}`;
       try {
         const scriptId = 'encompare_jsonp_sync';
         const oldScript = document.getElementById(scriptId);
@@ -10416,9 +10460,6 @@
         script.onload = () => { setTimeout(() => script.remove(), 2500); };
         script.onerror = () => { script.remove(); };
         document.head.appendChild(script);
-
-        fetch(`${cleanUrl}?${params}`, { mode: 'no-cors' }).catch(() => {});
-        setTimeout(() => { fetchLiveEncompareSheet(); }, 1500);
       } catch (err) {
         console.warn('Sync back to Google Sheets error:', err);
       }
@@ -12778,19 +12819,17 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
               if (liveData.encompare) {
                 appData.nco_live_data = liveData.encompare;
                 window.encompareLiveData = liveData.encompare;
-                if (liveData.encompare.toyotaModel) window.encompareState.toyotaModel = liveData.encompare.toyotaModel;
-                if (liveData.encompare.nonToyotaModel) window.encompareState.nonToyotaModel = liveData.encompare.nonToyotaModel;
-                if (liveData.encompare.usageYear) window.encompareState.usageYear = liveData.encompare.usageYear;
-                if (liveData.encompare.mileageDay) window.encompareState.mileageDay = liveData.encompare.mileageDay;
+                if (!window._ncoUserModified) {
+                  if (liveData.encompare.toyotaModel) window.encompareState.toyotaModel = liveData.encompare.toyotaModel;
+                  if (liveData.encompare.nonToyotaModel) window.encompareState.nonToyotaModel = liveData.encompare.nonToyotaModel;
+                  if (liveData.encompare.usageYear) window.encompareState.usageYear = liveData.encompare.usageYear;
+                  if (liveData.encompare.mileageDay) window.encompareState.mileageDay = liveData.encompare.mileageDay;
 
-                const selToyota = document.getElementById('ncoToyotaSelect');
-                const selNonToyota = document.getElementById('ncoNonToyotaSelect');
-                const selUsage = document.getElementById('ncoUsageYear');
-                const selMileage = document.getElementById('ncoMileageDay');
-                if (selToyota && liveData.encompare.toyotaModel) selToyota.value = liveData.encompare.toyotaModel;
-                if (selNonToyota && liveData.encompare.nonToyotaModel) selNonToyota.value = liveData.encompare.nonToyotaModel;
-                if (selUsage && liveData.encompare.usageYear) selUsage.value = String(liveData.encompare.usageYear);
-                if (selMileage && liveData.encompare.mileageDay) selMileage.value = String(liveData.encompare.mileageDay);
+                  ensureSelectHasValue(document.getElementById('ncoToyotaSelect'), window.encompareState.toyotaModel);
+                  ensureSelectHasValue(document.getElementById('ncoNonToyotaSelect'), window.encompareState.nonToyotaModel);
+                  ensureSelectHasValue(document.getElementById('ncoUsageYear'), window.encompareState.usageYear, ' Tahun');
+                  ensureSelectHasValue(document.getElementById('ncoMileageDay'), window.encompareState.mileageDay, ' KM / Hari');
+                }
 
                 recalculateEncompare();
                 hasAnyUpdate = true;
