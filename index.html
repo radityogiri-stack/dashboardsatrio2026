@@ -146,7 +146,7 @@
   </style>
 
   <!-- Preloaded Data from Excel / GDrive -->
-  <script src="dataset.js?v=20261203_sr_ar_enc"></script>
+  <script src="dataset.js?v=20261207_rs5"></script>
   <style>
     .nco-sheet-wrap {
       background-color: #CCFFFF;
@@ -4171,7 +4171,7 @@
           const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
           const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
           const hasNovData = Boolean(cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio.November > 0);
-          const isFreshVer = cached && cached.sync_ver === '2026-12-07-nco4';
+          const isFreshVer = cached && cached.sync_ver === '2026-12-07-rs5';
           
           if (!isKpiValid || !isRsValid || !hasNovData || !isFreshVer) {
             console.warn('Terdeteksi cache lama sebelum update terbaru Spreadsheet, memulihkan dataset terbaru...');
@@ -4251,12 +4251,18 @@
         }
       });
       let _lastFocusAchSyncAt = 0;
+      let _lastFocusRsSyncAt = 0;
       window.addEventListener('focus', () => {
-        const achPane = document.getElementById('tabAchievement');
         const now = Date.now();
+        const achPane = document.getElementById('tabAchievement');
         if (achPane && !achPane.classList.contains('hidden') && now - _lastFocusAchSyncAt > 4000) {
           _lastFocusAchSyncAt = now;
           if (typeof fetchAchievementLiveFast === 'function') fetchAchievementLiveFast(true);
+        }
+        const vehPane = document.getElementById('tabVehicles');
+        if (vehPane && !vehPane.classList.contains('hidden') && now - _lastFocusRsSyncAt > 4000) {
+          _lastFocusRsSyncAt = now;
+          if (typeof fetchRsAfiLiveFast === 'function') fetchRsAfiLiveFast(true);
         }
       });
     });
@@ -4306,6 +4312,7 @@
           renderVehicleTab();
           if (chartVehBar) chartVehBar.resize();
           if (chartVehPie) chartVehPie.resize();
+          if (typeof fetchRsAfiLiveFast === 'function') fetchRsAfiLiveFast(true);
         }
         if (tabId === 'tabTradeIn') {
           renderTradeInTab();
@@ -9178,13 +9185,29 @@
 
     // Helper parse GViz table to RS AFI records
     function parseGvizToRsAfi(table) {
-      const cols = table.cols.map(c => c.label || c.id);
+      if (!table || !table.cols || !table.rows) return [];
+      const colIdx = {};
+      table.cols.forEach((c, idx) => {
+        const key = String((c && (c.label || c.id)) || '').trim().toUpperCase();
+        if (key && colIdx[key] === undefined) colIdx[key] = idx;
+      });
+      const getCellVal = (cells, colName) => {
+        const idx = colIdx[colName.toUpperCase()];
+        if (idx === undefined || idx >= cells.length || !cells[idx]) return null;
+        return cells[idx].v;
+      };
+
       const records = [];
+      const monthsList = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
       const monthMap = {
-        'Jan': 'January', 'Feb': 'February', 'Mar': 'March',
-        'Apr': 'April', 'May': 'May', 'Jun': 'June',
-        'Jul': 'July', 'Aug': 'August', 'Sep': 'September',
-        'Oct': 'October', 'Nov': 'November', 'Dec': 'December'
+        'jan': 'January', 'feb': 'February', 'mar': 'March',
+        'apr': 'April', 'may': 'May', 'mei': 'May', 'jun': 'June',
+        'jul': 'July', 'aug': 'August', 'agu': 'August', 'sep': 'September',
+        'oct': 'October', 'okt': 'October', 'nov': 'November',
+        'dec': 'December', 'des': 'December'
       };
       const quarterMap = {
         'January': 'Q1', 'February': 'Q1', 'March': 'Q1',
@@ -9192,42 +9215,57 @@
         'July': 'Q3', 'August': 'Q3', 'September': 'Q3',
         'October': 'Q4', 'November': 'Q4', 'December': 'Q4'
       };
+      const satrioSalesmenOct = [
+        'ALEX IWANI', 'RHISNA EKA KURNIAWATY', 'RIKI', 'DESVIANA', 'DEFIE',
+        'RAFNIE ARIZTIANI', 'RATRIE FERIANIE', 'DASUKI ADNAN', 'ADITYO FIRMANSYAH',
+        'SUHENDRO IRWANSYAH', 'WACHYUDIN', 'SHERLY MUHARI', 'WIDO PRASETYO',
+        'FRANS MUHAMMAD SYAHRIAL'
+      ];
+      const yamesSalesmenOct = [
+        'LUKAS MICHAEL', 'MALVIN OSMOND', 'EDHY SUHARDIMAN HERMAWAN',
+        'LINGGA IMAN DAYA WAHYU WIJAYA', 'LINGGA IMAN DAYA', 'YAYAN KURNIAWAN',
+        'ASIH FITRIANA', 'AGENG PRAMONO', 'MUADAM', 'ARIF HIDAYAT', 'ARI UTOMO'
+      ];
 
       table.rows.forEach(row => {
-        const item = {};
-        row.c.forEach((c, idx) => {
-          if (idx < cols.length) {
-            item[cols[idx]] = c ? c.v : null;
-          }
-        });
+        if (!row || !Array.isArray(row.c)) return;
+        const cells = row.c;
 
-        const bShort = String(item['Bulan'] || '').trim().substring(0, 3);
-        const mFull = monthMap[bShort] || 'November';
+        const spkStr = String(getCellVal(cells, 'SPK NO') || '').trim();
+        const modelStr = String(getCellVal(cells, 'MODEL') || '').trim();
+        const typeStr = String(getCellVal(cells, 'TYPE') || '').trim();
+        const rawGrpVal = getCellVal(cells, 'TYPE GRP');
+        const smRaw = String(getCellVal(cells, 'SALESMAN') || getCellVal(cells, 'PAYMENT CODE') || '').trim();
+        const rawSpvOrig = String(getCellVal(cells, 'SPV') || '').trim();
+        const bVal = getCellVal(cells, 'BULAN');
+
+        // Abaikan baris kosong / pemisah di sheet
+        if (!spkStr && !modelStr && !typeStr && !rawGrpVal && !smRaw && !rawSpvOrig && (bVal === null || bVal === undefined || String(bVal).trim() === '')) {
+          return;
+        }
+
+        let mFull = 'November';
+        const bStr = String(bVal || '').trim();
+        const dateMatch = bStr.match(/^Date\(\s*\d+\s*,\s*(\d+)\s*,\s*\d+\s*\)$/i);
+        if (dateMatch) {
+          const mIdx = parseInt(dateMatch[1], 10);
+          if (mIdx >= 0 && mIdx < 12) mFull = monthsList[mIdx];
+        } else if (bStr) {
+          const bShort = bStr.substring(0, 3).toLowerCase();
+          if (monthMap[bShort]) mFull = monthMap[bShort];
+        }
         const qVal = quarterMap[mFull] || 'Q4';
 
-        const smRaw = String(item['Salesman'] || item['Payment Code'] || '').trim();
         const smUpper = smRaw.toUpperCase();
-        const satrioSalesmenOct = [
-          'ALEX IWANI', 'RHISNA EKA KURNIAWATY', 'RIKI', 'DESVIANA', 'DEFIE',
-          'RAFNIE ARIZTIANI', 'RATRIE FERIANIE', 'DASUKI ADNAN', 'ADITYO FIRMANSYAH',
-          'SUHENDRO IRWANSYAH', 'WACHYUDIN', 'SHERLY MUHARI', 'WIDO PRASETYO',
-          'FRANS MUHAMMAD SYAHRIAL'
-        ];
-        const yamesSalesmenOct = [
-          'LUKAS MICHAEL', 'MALVIN OSMOND', 'EDHY SUHARDIMAN HERMAWAN',
-          'LINGGA IMAN DAYA WAHYU WIJAYA', 'LINGGA IMAN DAYA', 'YAYAN KURNIAWAN',
-          'ASIH FITRIANA', 'AGENG PRAMONO', 'MUADAM', 'ARIF HIDAYAT', 'ARI UTOMO'
-        ];
-
         let spvFinal = 'LAINNYA';
-        const rawSpv = String(item['SPV'] || '').trim().toUpperCase();
+        const rawSpv = rawSpvOrig.toUpperCase();
         if (rawSpv.includes('SATRIYO') || rawSpv.includes('SATRIO')) {
           spvFinal = 'SATRIYO KRESNO AJI';
         } else if (rawSpv.includes('YAMES')) {
           spvFinal = 'YAMES';
         } else if (rawSpv) {
-          spvFinal = String(item['SPV']).trim();
-        } else if (mFull === 'October' || mFull === 'November') {
+          spvFinal = rawSpvOrig;
+        } else if (mFull === 'October' || mFull === 'November' || mFull === 'December') {
           if (satrioSalesmenOct.some(s => smUpper.includes(s))) {
             spvFinal = 'SATRIYO KRESNO AJI';
           } else if (yamesSalesmenOct.some(s => smUpper.includes(s))) {
@@ -9235,18 +9273,20 @@
           }
         }
 
-        const modelStr = String(item['Model'] || '');
-        const typeStr = String(item['Type'] || '');
-        const typeGrpResolved = deriveRsTypeGrp(modelStr, typeStr, item['TYPE GRP']);
+        const typeGrpResolved = deriveRsTypeGrp(modelStr, typeStr, rawGrpVal);
+        const qtyValRaw = getCellVal(cells, 'QTY');
+        const qtyParsed = (typeof qtyValRaw === 'number')
+          ? Math.round(qtyValRaw)
+          : (qtyValRaw !== null && qtyValRaw !== undefined && String(qtyValRaw).trim() !== '' ? (parseInt(String(qtyValRaw), 10) || 1) : 1);
 
         records.push({
-          spk: String(item['SPK No'] || ''),
+          spk: spkStr,
           spv: spvFinal,
           salesman: smRaw || 'Non-Sales',
           model: modelStr,
           type: typeStr,
           type_grp: typeGrpResolved,
-          qty: parseInt(item['Qty']) || 1,
+          qty: qtyParsed,
           month: mFull,
           quarter: qVal
         });
@@ -12710,7 +12750,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           nco_data: appData.nco_data,
           nco_live_data: appData.nco_live_data,
           data_nps: appData.data_nps,
-          sync_ver: '2026-12-07-nco4',
+          sync_ver: '2026-12-07-rs5',
           timestamp: Date.now()
         }));
       } catch (e) {
@@ -12781,6 +12821,54 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       return window._achFastSyncPromise;
     }
 
+    // --- FAST REAL-TIME RS AFI & TIPE KENDARAAN POLL (DIRECT GVIZ 'RS Bekasi', NON-FLICKERING) ---
+    window._rsFastSyncPromise = null;
+    window._rsInitialSyncCompleted = false;
+    let rsFastIntervalId = null;
+
+    async function fetchRsAfiLiveFast(silent = true) {
+      if (window._rsFastSyncPromise) return window._rsFastSyncPromise;
+      window._rsFastSyncPromise = (async () => {
+        try {
+          const rsTable = await fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Fast RS err:', err); return null; });
+          let gotFresh = false;
+          let changed = false;
+
+          if (rsTable) {
+            const liveRs = parseGvizToRsAfi(rsTable);
+            if (liveRs && liveRs.length > 0 && liveRs[0].spv) {
+              gotFresh = true;
+              const prevSnap = JSON.stringify(appData.rs_afi || []);
+              const nextSnap = JSON.stringify(liveRs);
+              changed = (nextSnap !== prevSnap);
+
+              const timeEl = document.getElementById('syncLastTime');
+              if (timeEl) timeEl.textContent = new Date().toLocaleTimeString('id-ID');
+              const badgeEl = document.getElementById('syncStatusText');
+              if (badgeEl && !badgeEl.textContent.includes('2-Way')) {
+                badgeEl.textContent = 'Live Terhubung ke Google Sheets';
+              }
+
+              if (changed) {
+                appData.rs_afi = liveRs;
+                persistCoreSyncCache();
+                try { renderVehicleTab(); } catch (e) { console.error('Fast RS renderVehicleTab err:', e); }
+                try { if (typeof renderPolregTab === 'function') renderPolregTab(); } catch (e) {}
+                if (window._rsInitialSyncCompleted || !silent) {
+                  showToast('RS AFI & Tipe Kendaraan otomatis terupdate dari Google Sheets!', 'success');
+                }
+              }
+              window._rsInitialSyncCompleted = true;
+            }
+          }
+          return { gotFresh, changed };
+        } finally {
+          window._rsFastSyncPromise = null;
+        }
+      })();
+      return window._rsFastSyncPromise;
+    }
+
     // --- REAL-TIME GOOGLE SHEETS SYNC ENGINE (HYBRID: GVIZ JSONP + APPS SCRIPT 2-WAY) ---
     async function triggerSync() {
       const customUrl = localStorage.getItem('tunas_sheets_sync_url');
@@ -12792,8 +12880,9 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
       let hasAppsScript = false;
       let hasAnyUpdate = false;
 
-      // Jalankan fast sync Dashboard Achievement & Data NPS paralel sejak awal (tidak menunggu sync_all/Polreg)
+      // Jalankan fast sync Dashboard Achievement & RS Bekasi paralel sejak awal (tidak menunggu sync_all/Polreg)
       const fastAchPromise = fetchAchievementLiveFast(true);
+      const fastRsPromise = fetchRsAfiLiveFast(true);
 
       // 1. Cek koneksi Apps Script Web App untuk komunikasi 2-arah dan server-side sync (jika dikonfigurasi)
       if (customUrl) {
@@ -12804,6 +12893,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
             hasAppsScript = true;
             const liveData = await pingRes.json().catch(() => null);
             const achRes = await fastAchPromise.catch(() => ({ gotFresh: false }));
+            const rsRes = await fastRsPromise.catch(() => ({ gotFresh: false }));
             if (liveData && (liveData.status === 'success' || liveData.encompare || liveData.polreg)) {
               if (liveData.encompare) {
                 appData.nco_live_data = liveData.encompare;
@@ -12828,7 +12918,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
                 hasAnyUpdate = true;
               }
 
-              if (Array.isArray(liveData.rs_afi) && liveData.rs_afi.length > 50) {
+              if (!rsRes.gotFresh && Array.isArray(liveData.rs_afi) && liveData.rs_afi.length > 50) {
                 appData.rs_afi = liveData.rs_afi;
                 hasAnyUpdate = true;
               }
@@ -12859,9 +12949,9 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         const polregQuery = encodeURIComponent("SELECT J, A, D, C, M, E, F, sum(L) WHERE lower(K) contains 'bekasi' GROUP BY J, A, D, C, M, E, F");
         const arQuery = encodeURIComponent("SELECT B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF WHERE B is not null");
         const srQuery = encodeURIComponent("SELECT B,C,E,F,G,H,I,K,L,N,P,Q,R,T,V,X,Z,AB WHERE B is not null");
-        const [fastAchRes, rsTable, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, polregTable, attSynced] = await Promise.all([
+        const [fastAchRes, fastRsRes, tradeInTable, arTable, srTable, compTable, masterTable, encTable, ccTable, polregTable, attSynced] = await Promise.all([
           fastAchPromise.catch(() => ({ gotFresh: false, changed: false })),
-          fetchGvizJsonp('RS Bekasi').catch(err => { console.warn('Sync RS err:', err); return null; }),
+          fastRsPromise.catch(() => ({ gotFresh: false, changed: false })),
           fetchGvizJsonp('Trade In').catch(err => { console.warn('Sync Trade In err:', err); return null; }),
           fetchGvizJsonp('AR', '&headers=1&tq=' + arQuery).catch(err => { console.warn('Sync AR err:', err); return null; }),
           fetchGvizJsonp('Service Retention', '&headers=1&tq=' + srQuery).catch(err => { console.warn('Sync Service Retention err:', err); return null; }),
@@ -12873,17 +12963,10 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           (typeof fetchAttacklistLiveSheet === 'function' ? fetchAttacklistLiveSheet(true).catch(() => false) : Promise.resolve(false))
         ]);
         if (fastAchRes && fastAchRes.gotFresh) hasAnyUpdate = true;
+        if (fastRsRes && fastRsRes.gotFresh) hasAnyUpdate = true;
         if (attSynced) hasAnyUpdate = true;
 
-        // Dashboard Achievement & Data NPS sudah ditangani secara real-time oleh fastAchPromise (tidak tertimpa ulang)
-
-        if (rsTable) {
-          const liveRs = parseGvizToRsAfi(rsTable);
-          if (liveRs && liveRs.length > 50 && liveRs[0].spv) {
-            appData.rs_afi = liveRs;
-            hasAnyUpdate = true;
-          }
-        }
+        // Dashboard Achievement, Data NPS, & RS Bekasi sudah ditangani secara real-time oleh fastAchPromise & fastRsPromise
 
         if (tradeInTable) {
           const liveTradeIn = parseGvizToTradeIn(tradeInTable);
@@ -12992,6 +13075,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
     function setupAutoSync() {
       if (syncIntervalId) clearInterval(syncIntervalId);
       if (achFastIntervalId) clearInterval(achFastIntervalId);
+      if (rsFastIntervalId) clearInterval(rsFastIntervalId);
       const intervalMs = parseInt(localStorage.getItem('tunas_sync_interval') || '30000');
       if (intervalMs > 0) {
         syncIntervalId = setInterval(triggerSync, intervalMs);
@@ -12999,6 +13083,12 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           const achPane = document.getElementById('tabAchievement');
           if (achPane && !achPane.classList.contains('hidden') && document.visibilityState === 'visible') {
             fetchAchievementLiveFast(true);
+          }
+        }, 10000);
+        rsFastIntervalId = setInterval(() => {
+          const vehPane = document.getElementById('tabVehicles');
+          if (vehPane && !vehPane.classList.contains('hidden') && document.visibilityState === 'visible') {
+            fetchRsAfiLiveFast(true);
           }
         }, 10000);
       }
