@@ -426,7 +426,7 @@
               <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">Tahun</span>
             </div>
             <div class="flex items-center gap-3">
-              <select id="ncoUsageYear" onchange="onNcoParamChange()" class="flex-1 bg-white text-slate-900 font-bold text-base border border-cyan-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none cursor-pointer">
+              <select id="ncoUsageYear" autocomplete="off" oninput="onNcoParamChange()" onchange="onNcoParamChange()" class="flex-1 bg-white text-slate-900 font-bold text-base border border-cyan-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none cursor-pointer">
                 <option value="1">1 Tahun</option>
                 <option value="2">2 Tahun</option>
                 <option value="3" selected>3 Tahun</option>
@@ -447,7 +447,7 @@
               <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">Km / Hari</span>
             </div>
             <div class="flex items-center gap-3">
-              <select id="ncoMileageDay" onchange="onNcoParamChange()" class="flex-1 bg-white text-slate-900 font-bold text-base border border-cyan-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none cursor-pointer">
+              <select id="ncoMileageDay" autocomplete="off" oninput="onNcoParamChange()" onchange="onNcoParamChange()" class="flex-1 bg-white text-slate-900 font-bold text-base border border-cyan-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none cursor-pointer">
                 <option value="40">40 KM / Hari</option>
                 <option value="60" selected>60 KM / Hari</option>
                 <option value="80">80 KM / Hari</option>
@@ -467,7 +467,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-red-700">TOYOTA (HEV)</span>
               <span class="text-[10px] px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold border border-red-200">Kandidat Utama</span>
             </div>
-            <select id="ncoToyotaSelect" onchange="onNcoParamChange()" class="w-full bg-white text-slate-900 font-bold text-sm border border-red-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none cursor-pointer">
+            <select id="ncoToyotaSelect" autocomplete="off" oninput="onNcoParamChange()" onchange="onNcoParamChange()" class="w-full bg-white text-slate-900 font-bold text-sm border border-red-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none cursor-pointer">
               <!-- Populated dynamically -->
             </select>
           </div>
@@ -478,7 +478,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-blue-700">NON TOYOTA (BEV)</span>
               <span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold border border-blue-200">Kompetitor</span>
             </div>
-            <select id="ncoNonToyotaSelect" onchange="onNcoParamChange()" class="w-full bg-white text-slate-900 font-bold text-sm border border-blue-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+            <select id="ncoNonToyotaSelect" autocomplete="off" oninput="onNcoParamChange()" onchange="onNcoParamChange()" class="w-full bg-white text-slate-900 font-bold text-sm border border-blue-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
               <!-- Populated dynamically -->
             </select>
           </div>
@@ -4171,7 +4171,7 @@
           const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
           const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
           const hasNovData = Boolean(cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio.November > 0);
-          const isFreshVer = cached && cached.sync_ver === '2026-12-06-kpi3';
+          const isFreshVer = cached && cached.sync_ver === '2026-12-07-nco4';
           
           if (!isKpiValid || !isRsValid || !hasNovData || !isFreshVer) {
             console.warn('Terdeteksi cache lama sebelum update terbaru Spreadsheet, memulihkan dataset terbaru...');
@@ -4193,12 +4193,6 @@
             if (cached.nco_live_data) {
               appData.nco_live_data = cached.nco_live_data;
               window.encompareLiveData = cached.nco_live_data;
-              if (!window._ncoUserModified && window.encompareState) {
-                if (cached.nco_live_data.usageYear) window.encompareState.usageYear = cached.nco_live_data.usageYear;
-                if (cached.nco_live_data.mileageDay) window.encompareState.mileageDay = cached.nco_live_data.mileageDay;
-                if (cached.nco_live_data.toyotaModel) window.encompareState.toyotaModel = cached.nco_live_data.toyotaModel;
-                if (cached.nco_live_data.nonToyotaModel) window.encompareState.nonToyotaModel = cached.nco_live_data.nonToyotaModel;
-              }
             }
             if (cached.data_nps && (cached.data_nps['SATRIYO KRESNO AJI'] || cached.data_nps.nps_branch)) appData.data_nps = cached.data_nps;
           }
@@ -9562,6 +9556,7 @@
     // ==============================================================================
     window._ncoUserModified = false;
     window._ncoWriteSeq = 0;
+    window._ncoLastCommittedKey = '';
     window.encompareState = (() => {
       const defaults = {
         usageYear: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.usageYear) || 3,
@@ -9570,7 +9565,8 @@
         nonToyotaModel: (window.PRELOADED_DASHBOARD_DATA && window.PRELOADED_DASHBOARD_DATA.nco_live_data && window.PRELOADED_DASHBOARD_DATA.nco_live_data.nonToyotaModel) || 'BYD M6'
       };
       try {
-        const saved = JSON.parse(sessionStorage.getItem('tunas_nco_user_selection') || 'null');
+        const rawSaved = sessionStorage.getItem('tunas_nco_user_selection') || localStorage.getItem('tunas_nco_user_selection') || 'null';
+        const saved = JSON.parse(rawSaved);
         if (saved && (saved.usageYear || saved.mileageDay || saved.toyotaModel || saved.nonToyotaModel)) {
           window._ncoUserModified = true;
           return Object.assign(defaults, saved);
@@ -9740,7 +9736,7 @@
         const curT = window.encompareState.toyotaModel;
         const nextTKeys = Object.keys(ncoData.toyota_models);
         const existingTKeys = Array.from(selToyota.options).map(o => o.value);
-        if (existingTKeys.length !== nextTKeys.length || existingTKeys.some((k, i) => k !== nextTKeys[i])) {
+        if (document.activeElement !== selToyota && (existingTKeys.length !== nextTKeys.length || existingTKeys.some((k, i) => k !== nextTKeys[i]))) {
           selToyota.innerHTML = '';
           nextTKeys.forEach(name => {
             const opt = document.createElement('option');
@@ -9749,14 +9745,14 @@
             selToyota.appendChild(opt);
           });
         }
-        ensureSelectHasValue(selToyota, curT);
+        if (document.activeElement !== selToyota) ensureSelectHasValue(selToyota, curT);
       }
 
       if (selNonToyota && ncoData && ncoData.non_toyota_models) {
         const curNT = window.encompareState.nonToyotaModel;
         const nextNTKeys = Object.keys(ncoData.non_toyota_models);
         const existingNTKeys = Array.from(selNonToyota.options).map(o => o.value);
-        if (existingNTKeys.length !== nextNTKeys.length || existingNTKeys.some((k, i) => k !== nextNTKeys[i])) {
+        if (document.activeElement !== selNonToyota && (existingNTKeys.length !== nextNTKeys.length || existingNTKeys.some((k, i) => k !== nextNTKeys[i]))) {
           selNonToyota.innerHTML = '';
           nextNTKeys.forEach(name => {
             const opt = document.createElement('option');
@@ -9765,11 +9761,11 @@
             selNonToyota.appendChild(opt);
           });
         }
-        ensureSelectHasValue(selNonToyota, curNT);
+        if (document.activeElement !== selNonToyota) ensureSelectHasValue(selNonToyota, curNT);
       }
 
-      ensureSelectHasValue(selUsage, window.encompareState.usageYear, ' Tahun');
-      ensureSelectHasValue(selMileage, window.encompareState.mileageDay, ' KM / Hari');
+      if (document.activeElement !== selUsage) ensureSelectHasValue(selUsage, window.encompareState.usageYear, ' Tahun');
+      if (document.activeElement !== selMileage) ensureSelectHasValue(selMileage, window.encompareState.mileageDay, ' KM / Hari');
 
       recalculateEncompare();
       if (window.lucide) lucide.createIcons();
@@ -9787,9 +9783,13 @@
       if (selToyota && selToyota.value) window.encompareState.toyotaModel = selToyota.value;
       if (selNonToyota && selNonToyota.value) window.encompareState.nonToyotaModel = selNonToyota.value;
 
-      try {
-        sessionStorage.setItem('tunas_nco_user_selection', JSON.stringify(window.encompareState));
-      } catch (e) {}
+      const stateKey = `${window.encompareState.usageYear}|${window.encompareState.mileageDay}|${window.encompareState.toyotaModel}|${window.encompareState.nonToyotaModel}`;
+      if (window._ncoLastCommittedKey === stateKey) return;
+      window._ncoLastCommittedKey = stateKey;
+
+      const serialized = JSON.stringify(window.encompareState);
+      try { sessionStorage.setItem('tunas_nco_user_selection', serialized); } catch (e) {}
+      try { localStorage.setItem('tunas_nco_user_selection', serialized); } catch (e) {}
 
       recalculateEncompare();
       syncEncompareBackToSheet(
@@ -10341,20 +10341,9 @@
         }
 
         if (live.otrToyota !== null || live.ncoToyota !== null || live.usageYear !== null) {
+          // Hanya perbarui snapshot perhitungan live spreadsheet; JANGAN pernah menimpa pilihan dropdown user
           appData.nco_live_data = live;
           window.encompareLiveData = live;
-
-          if (!window._ncoUserModified) {
-            if (live.usageYear && [1, 2, 3, 4, 5].includes(Number(live.usageYear))) window.encompareState.usageYear = Number(live.usageYear);
-            if (live.mileageDay && Number(live.mileageDay) > 0) window.encompareState.mileageDay = Number(live.mileageDay);
-            if (live.toyotaModel) window.encompareState.toyotaModel = live.toyotaModel;
-            if (live.nonToyotaModel) window.encompareState.nonToyotaModel = live.nonToyotaModel;
-
-            ensureSelectHasValue(document.getElementById('ncoUsageYear'), window.encompareState.usageYear, ' Tahun');
-            ensureSelectHasValue(document.getElementById('ncoMileageDay'), window.encompareState.mileageDay, ' KM / Hari');
-            ensureSelectHasValue(document.getElementById('ncoToyotaSelect'), window.encompareState.toyotaModel);
-            ensureSelectHasValue(document.getElementById('ncoNonToyotaSelect'), window.encompareState.nonToyotaModel);
-          }
 
           recalculateEncompare();
           return true;
@@ -12721,7 +12710,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           nco_data: appData.nco_data,
           nco_live_data: appData.nco_live_data,
           data_nps: appData.data_nps,
-          sync_ver: '2026-12-06-kpi3',
+          sync_ver: '2026-12-07-nco4',
           timestamp: Date.now()
         }));
       } catch (e) {
@@ -12819,17 +12808,6 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
               if (liveData.encompare) {
                 appData.nco_live_data = liveData.encompare;
                 window.encompareLiveData = liveData.encompare;
-                if (!window._ncoUserModified) {
-                  if (liveData.encompare.toyotaModel) window.encompareState.toyotaModel = liveData.encompare.toyotaModel;
-                  if (liveData.encompare.nonToyotaModel) window.encompareState.nonToyotaModel = liveData.encompare.nonToyotaModel;
-                  if (liveData.encompare.usageYear) window.encompareState.usageYear = liveData.encompare.usageYear;
-                  if (liveData.encompare.mileageDay) window.encompareState.mileageDay = liveData.encompare.mileageDay;
-
-                  ensureSelectHasValue(document.getElementById('ncoToyotaSelect'), window.encompareState.toyotaModel);
-                  ensureSelectHasValue(document.getElementById('ncoNonToyotaSelect'), window.encompareState.nonToyotaModel);
-                  ensureSelectHasValue(document.getElementById('ncoUsageYear'), window.encompareState.usageYear, ' Tahun');
-                  ensureSelectHasValue(document.getElementById('ncoMileageDay'), window.encompareState.mileageDay, ' KM / Hari');
-                }
 
                 recalculateEncompare();
                 hasAnyUpdate = true;
