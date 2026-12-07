@@ -146,7 +146,7 @@
   </style>
 
   <!-- Preloaded Data from Excel / GDrive -->
-  <script src="dataset.js?v=20261207_rs5"></script>
+  <script src="dataset.js?v=20261207_rs6"></script>
   <style>
     .nco-sheet-wrap {
       background-color: #CCFFFF;
@@ -2512,8 +2512,8 @@
         </div>
       </div>
 
-      <!-- KPI RINGKASAN TIPE KENDARAAN (4 CARDS) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI RINGKASAN TIPE KENDARAAN (3 CARDS) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="glass-card rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
             <span class="font-bold text-slate-700">Total Volume Unit</span>
@@ -2556,20 +2556,6 @@
             <span class="text-xs font-bold text-slate-500">MODEL</span>
           </div>
           <p class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 font-medium">Tipe kendaraan terjual (TYPE GRP)</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-            <span class="font-bold text-slate-700">Konsentrasi Top 3 Model</span>
-            <div class="p-1.5 rounded-lg bg-purple-50 text-purple-600 border border-purple-100">
-              <i data-lucide="pie-chart" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span id="vehKpiTop3Pct" class="text-3xl font-black text-slate-950">0%</span>
-            <span class="text-xs font-bold text-slate-500">SHARE</span>
-          </div>
-          <p id="vehKpiTop3Sub" class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 font-medium truncate">0 dari 0 Unit</p>
         </div>
       </div>
 
@@ -4171,7 +4157,7 @@
           const isKpiValid = cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_cabang && Object.keys(cached.dashboard_kpi.kpi_cabang).length > 0;
           const isRsValid = cached && Array.isArray(cached.rs_afi) && cached.rs_afi.length > 50 && Boolean(cached.rs_afi[0].spv);
           const hasNovData = Boolean(cached && cached.dashboard_kpi && cached.dashboard_kpi.kpi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio && cached.dashboard_kpi.kpi_satrio.rs_afi_satrio.November > 0);
-          const isFreshVer = cached && cached.sync_ver === '2026-12-07-rs5';
+          const isFreshVer = cached && cached.sync_ver === '2026-12-07-rs6';
           
           if (!isKpiValid || !isRsValid || !hasNovData || !isFreshVer) {
             console.warn('Terdeteksi cache lama sebelum update terbaru Spreadsheet, memulihkan dataset terbaru...');
@@ -5634,18 +5620,14 @@
       const topValues = sortedTypes.map(x => x[1]);
       const totalFilteredUnits = topValues.reduce((a, b) => a + b, 0);
 
-      // Update Top 4 KPI Cards
+      // Update Top 3 KPI Cards
       const top1Pct = totalFilteredUnits > 0 ? (((topValues[0] || 0) / totalFilteredUnits) * 100).toFixed(1) : '0';
-      const top3Sum = (topValues[0] || 0) + (topValues[1] || 0) + (topValues[2] || 0);
-      const top3Pct = totalFilteredUnits > 0 ? ((top3Sum / totalFilteredUnits) * 100).toFixed(1) : '0';
       const setVehTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setVehTxt('vehKpiTotalUnit', totalFilteredUnits.toLocaleString('id-ID'));
       setVehTxt('vehKpiPeriodNote', `${periodLabel} • ${activeMonths.length} Bulan`);
       setVehTxt('vehKpiTopModel', topLabels[0] || '-');
       setVehTxt('vehKpiTopShare', `${(topValues[0] || 0).toLocaleString('id-ID')} Unit (${top1Pct}%)`);
       setVehTxt('vehKpiActiveModels', sortedTypes.length);
-      setVehTxt('vehKpiTop3Pct', `${top3Pct}%`);
-      setVehTxt('vehKpiTop3Sub', `${top3Sum.toLocaleString('id-ID')} dari ${totalFilteredUnits.toLocaleString('id-ID')} Total Unit`);
       setVehTxt('vehBarTotalBadge', `Total: ${totalFilteredUnits.toLocaleString('id-ID')} Unit`);
 
       const subEl = document.getElementById('vehicleBarSubtitle');
@@ -9256,7 +9238,6 @@
         }
         const qVal = quarterMap[mFull] || 'Q4';
 
-        const smUpper = smRaw.toUpperCase();
         let spvFinal = 'LAINNYA';
         const rawSpv = rawSpvOrig.toUpperCase();
         if (rawSpv.includes('SATRIYO') || rawSpv.includes('SATRIO')) {
@@ -9265,12 +9246,6 @@
           spvFinal = 'YAMES';
         } else if (rawSpv) {
           spvFinal = rawSpvOrig;
-        } else if (mFull === 'October' || mFull === 'November' || mFull === 'December') {
-          if (satrioSalesmenOct.some(s => smUpper.includes(s))) {
-            spvFinal = 'SATRIYO KRESNO AJI';
-          } else if (yamesSalesmenOct.some(s => smUpper.includes(s))) {
-            spvFinal = 'YAMES';
-          }
         }
 
         const typeGrpResolved = deriveRsTypeGrp(modelStr, typeStr, rawGrpVal);
@@ -12750,7 +12725,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
           nco_data: appData.nco_data,
           nco_live_data: appData.nco_live_data,
           data_nps: appData.data_nps,
-          sync_ver: '2026-12-07-rs5',
+          sync_ver: '2026-12-07-rs6',
           timestamp: Date.now()
         }));
       } catch (e) {
