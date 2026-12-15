@@ -22,22 +22,61 @@
   // 1. Setup tombol tautan Document Control (tersembunyi kecuali terverifikasi radityogiri@gmail.com)
   const OWNER_EMAIL = 'radityogiri@gmail.com';
   const docLink = document.getElementById('btnDocControlLink');
-  const hideDocControlBtn = () => {
-    if (!docLink) return;
-    docLink.classList.add('hidden');
-    docLink.href = '#';
-    docLink.onclick = (e) => { e.preventDefault(); };
+  const ccOrigLink = document.getElementById('ccOpenOriginalSheetBtn');
+  const DASHBOARD_CHUNK_KEYS = [
+    'dashboard_kpi', 'data_nps', 'nco_live_data', 'nco_data',
+    'trade_in', 'rs_afi', 'attacklist_bekasi', 'customer_card',
+    'polreg_summary', 'ar_data', 'service_retention',
+  ];
+  window.__TUNAS_AUTH_READY = false;
+  window.__TUNAS_API_BASE = (cfg.documentControlUrl || '').trim().replace(/\/+$/, '');
+  let loadedForUid = null;
+
+  const clearSensitiveDashboardCache = () => {
+    window.__TUNAS_AUTH_READY = false;
+    loadedForUid = null;
+    window.PRELOADED_DASHBOARD_DATA = {};
+    if (typeof window.__TUNAS_STOP_SYNC === 'function') {
+      try { window.__TUNAS_STOP_SYNC(); } catch (_) {}
+    }
+    try {
+      localStorage.removeItem('tunas_live_app_data');
+      localStorage.removeItem('tunas_live_ar_data');
+      localStorage.removeItem('tunas_live_sr_data');
+      localStorage.removeItem('tunas_sheets_sync_url');
+    } catch (_) {}
   };
-  const showDocControlBtn = () => {
-    if (!docLink) return;
-    if (cfg.documentControlUrl && cfg.documentControlUrl.trim()) {
-      docLink.href = cfg.documentControlUrl.trim();
-      docLink.target = '_blank';
-      docLink.rel = 'noopener';
-      docLink.onclick = null;
-      docLink.classList.remove('hidden');
-    } else {
-      hideDocControlBtn();
+
+  const hideDocControlBtn = () => {
+    if (docLink) {
+      docLink.classList.add('hidden');
+      docLink.href = '#';
+      docLink.onclick = (e) => { e.preventDefault(); };
+    }
+    if (ccOrigLink) {
+      ccOrigLink.classList.add('hidden');
+      ccOrigLink.href = '#';
+    }
+  };
+  const showDocControlBtn = (profile) => {
+    if (docLink) {
+      if (cfg.documentControlUrl && cfg.documentControlUrl.trim()) {
+        docLink.href = cfg.documentControlUrl.trim();
+        docLink.target = '_blank';
+        docLink.rel = 'noopener';
+        docLink.onclick = null;
+        docLink.classList.remove('hidden');
+      } else {
+        docLink.classList.add('hidden');
+      }
+    }
+    const ccUrl = profile && profile.owner_sheet_urls && profile.owner_sheet_urls.customer_card;
+    if (ccOrigLink && ccUrl && /^https:\/\/docs\.google\.com\/spreadsheets\//.test(ccUrl)) {
+      ccOrigLink.href = ccUrl;
+      ccOrigLink.classList.remove('hidden');
+    } else if (ccOrigLink) {
+      ccOrigLink.classList.add('hidden');
+      ccOrigLink.href = '#';
     }
   };
   hideDocControlBtn();
@@ -175,6 +214,34 @@
     const authMod = await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js');
     const fbApp = appMod.initializeApp(fb);
     const auth = authMod.getAuth(fbApp);
+    window.__TUNAS_GET_ID_TOKEN = async () => (auth.currentUser ? await auth.currentUser.getIdToken() : null);
+
+    const loadProtectedDashboardChunks = async (token) => {
+      let done = 0;
+      const total = DASHBOARD_CHUNK_KEYS.length;
+      const loaded = {};
+      await Promise.allSettled(
+        DASHBOARD_CHUNK_KEYS.map(async (key) => {
+          try {
+            const resp = await fetch(`${docApiBase}/api/dashboard/data/${encodeURIComponent(key)}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (resp.ok) {
+              loaded[key] = await resp.json();
+            }
+          } catch (_) {
+            // Chunk may not be seeded yet; live proxy sync will populate available tabs
+          } finally {
+            done += 1;
+            showStatus(`Memuat data dashboard terproteksi (${done}/${total})...`);
+          }
+        })
+      );
+      if (Object.keys(loaded).length > 0) {
+        window.PRELOADED_DASHBOARD_DATA = Object.assign({}, window.PRELOADED_DASHBOARD_DATA || {}, loaded);
+      }
+      return Object.keys(loaded).length;
+    };
 
     // Use local persistence so iOS Safari keeps session reliably across tabs/visits
     try {
@@ -191,6 +258,7 @@
 
     authMod.onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        clearSensitiveDashboardCache();
         hideDocControlBtn();
         hideStatus();
         lockGate();
@@ -228,21 +296,33 @@
         const profile = await res.json();
         lastRejectionState = null;
         lastRejectionStateMsg = '';
-        hideStatus();
-        // Only reveal Document Control button to verified owner email (server enforces 403 too)
+        // Only reveal Document Control & direct sheet buttons to verified owner email (server enforces 403 too)
         const verifiedEmail = String(profile.email || '').trim().toLowerCase();
         if (profile.can_access_doc_control === true && verifiedEmail === OWNER_EMAIL) {
-          showDocControlBtn();
+          showDocControlBtn(profile);
         } else {
           hideDocControlBtn();
         }
+        window.__TUNAS_AUTH_READY = true;
+        if (loadedForUid !== user.uid) {
+          showStatus('Memuat data dashboard terproteksi...');
+          await loadProtectedDashboardChunks(token);
+          loadedForUid = user.uid;
+        }
+        hideStatus();
         unlockGate();
+        if (typeof window.__TUNAS_INIT_DASHBOARD_DATA === 'function') {
+          setTimeout(() => {
+            try { window.__TUNAS_INIT_DASHBOARD_DATA(); } catch (initErr) { console.error('Dashboard init error:', initErr); }
+          }, 0);
+        }
         if (logoutBtn) {
           logoutBtn.classList.remove('hidden');
           logoutBtn.title = `Keluar (${profile.email || user.email || 'User'})`;
           logoutBtn.onclick = () => {
             lastRejectionState = null;
-        lastRejectionStateMsg = '';
+            lastRejectionStateMsg = '';
+            clearSensitiveDashboardCache();
             hideDocControlBtn();
             lockGate();
             authMod.signOut(auth);
