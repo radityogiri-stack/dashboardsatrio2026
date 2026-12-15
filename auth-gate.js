@@ -19,25 +19,28 @@
     document.body.style.overflow = 'hidden';
   };
 
-  // 1. Setup tombol tautan Document Control
+  // 1. Setup tombol tautan Document Control (tersembunyi kecuali terverifikasi radityogiri@gmail.com)
+  const OWNER_EMAIL = 'radityogiri@gmail.com';
   const docLink = document.getElementById('btnDocControlLink');
-  if (docLink) {
+  const hideDocControlBtn = () => {
+    if (!docLink) return;
+    docLink.classList.add('hidden');
+    docLink.href = '#';
+    docLink.onclick = (e) => { e.preventDefault(); };
+  };
+  const showDocControlBtn = () => {
+    if (!docLink) return;
     if (cfg.documentControlUrl && cfg.documentControlUrl.trim()) {
       docLink.href = cfg.documentControlUrl.trim();
       docLink.target = '_blank';
       docLink.rel = 'noopener';
+      docLink.onclick = null;
+      docLink.classList.remove('hidden');
     } else {
-      docLink.href = '#';
-      docLink.onclick = (e) => {
-        e.preventDefault();
-        if (typeof showToast === 'function') {
-          showToast('Isi documentControlUrl di firebase-auth-config.js setelah deploy Document Control.', 'info');
-        } else {
-          alert('Isi documentControlUrl di firebase-auth-config.js setelah deploy aplikasi Document Control.');
-        }
-      };
+      hideDocControlBtn();
     }
-  }
+  };
+  hideDocControlBtn();
 
   // 2. Hanya kunci seluruh dashboard jika authGateEnabled === true & config lengkap
   const fb = cfg.firebase || {};
@@ -114,6 +117,7 @@
 
     authMod.onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        hideDocControlBtn();
         hideStatus();
         lockGate();
         if (logoutBtn) logoutBtn.classList.add('hidden');
@@ -121,7 +125,8 @@
         return;
       }
 
-      // Fail-closed: keep dashboard locked until backend confirms email is allowlisted
+      // Fail-closed: keep dashboard locked & Document Control button hidden until backend confirms
+      hideDocControlBtn();
       lockGate();
       hideErr();
       showStatus('Memverifikasi izin akses email...');
@@ -146,12 +151,20 @@
         const profile = await res.json();
         lastRejectionMsg = '';
         hideStatus();
+        // Only reveal Document Control button to verified owner email (server enforces 403 too)
+        const verifiedEmail = String(profile.email || '').trim().toLowerCase();
+        if (profile.can_access_doc_control === true && verifiedEmail === OWNER_EMAIL) {
+          showDocControlBtn();
+        } else {
+          hideDocControlBtn();
+        }
         unlockGate();
         if (logoutBtn) {
           logoutBtn.classList.remove('hidden');
           logoutBtn.title = `Keluar (${profile.email || user.email || 'User'})`;
           logoutBtn.onclick = () => {
             lastRejectionMsg = '';
+            hideDocControlBtn();
             lockGate();
             authMod.signOut(auth);
           };
