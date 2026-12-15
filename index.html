@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="tunas-gate-locked">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,191 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>Dashboard Monitoring Sales Supervisor - Tunas Toyota Bekasi</title>
+
+  <!-- Critical zero-flash Login Wall CSS (locks dashboard before CDN/dataset loads) -->
+  <style id="tunasGateCriticalStyle">
+    html.tunas-gate-locked,
+    html.tunas-gate-locked body {
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      height: 100vh !important;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #020617 100%) !important;
+    }
+    html.tunas-gate-locked body > *:not(#tunasAuthGateOverlay) {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html:not(.tunas-gate-locked) #tunasAuthGateOverlay {
+      display: none !important;
+    }
+    #tunasAuthGateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #020617 100%);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      box-sizing: border-box;
+    }
+    #tunasAuthGateOverlay *,
+    #tunasAuthGateOverlay *::before,
+    #tunasAuthGateOverlay *::after {
+      box-sizing: border-box;
+    }
+    .tgate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+    .tgate-header {
+      background: #0f172a;
+      padding: 24px;
+      color: #ffffff;
+    }
+    .tgate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(220, 38, 38, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fee2e2;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .tgate-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .tgate-sub {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+    .tgate-body {
+      padding: 24px;
+    }
+    .tgate-err {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .tgate-status {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tgate-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: #0f172a;
+      border-radius: 9999px;
+      animation: tgate-spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes tgate-spin { to { transform: rotate(360deg); } }
+    .tgate-field { margin-bottom: 12px; }
+    .tgate-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .tgate-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+    .tgate-input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.2);
+    }
+    .tgate-btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .tgate-btn-primary:hover { background: #1e293b; }
+    .tgate-divider {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .tgate-divider::before,
+    .tgate-divider::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid #e2e8f0;
+    }
+    .tgate-divider span { padding: 0 12px; }
+    .tgate-btn-google {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .tgate-btn-google:hover { background: #f8fafc; }
+    .tgate-hidden { display: none !important; }
+  </style>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -214,6 +399,37 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col custom-scrollbar">
+
+  <!-- IMMEDIATE LOGIN WALL (zero-flash barrier before dashboard loads) -->
+  <div id="tunasAuthGateOverlay" role="dialog" aria-modal="true" aria-label="Login Tunas Toyota Bekasi Dashboard">
+    <div class="tgate-card">
+      <div class="tgate-header">
+        <div class="tgate-badge">Akses Terproteksi &bull; Khusus Undangan</div>
+        <h2 class="tgate-title">Tunas Toyota Bekasi Dashboard</h2>
+        <p class="tgate-sub">Hanya email yang sudah didaftarkan oleh Administrator yang dapat masuk.</p>
+      </div>
+      <div class="tgate-body">
+        <div id="gateErr" class="tgate-err tgate-hidden"></div>
+        <div id="gateStatus" class="tgate-status tgate-hidden"><span class="tgate-spinner"></span><span id="gateStatusText">Memverifikasi izin akses email...</span></div>
+        <form id="gateForm">
+          <div class="tgate-field">
+            <label class="tgate-label" for="gateEmail">Email</label>
+            <input id="gateEmail" class="tgate-input" type="email" required autocomplete="email" placeholder="nama@perusahaan.com" />
+          </div>
+          <div class="tgate-field">
+            <label class="tgate-label" for="gatePw">Password</label>
+            <input id="gatePw" class="tgate-input" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" />
+          </div>
+          <button type="submit" class="tgate-btn-primary">Masuk</button>
+        </form>
+        <div class="tgate-divider"><span>atau</span></div>
+        <button id="gateGoogleBtn" type="button" class="tgate-btn-google">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Masuk dengan Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 py-3 shadow-sm">
