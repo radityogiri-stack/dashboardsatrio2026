@@ -9,7 +9,8 @@ window.TUNAS_AUTH_CONFIG = {
 
   firebase: {
     apiKey: "AIzaSyAoYcxMhMBXTS1_XE-ACjwyhgkqAWOT7vA",
-    authDomain: "tunas-bekasi-doccontrol.firebaseapp.com",
+    // First-party authDomain via vercel.json /__/auth/* proxy -> fixes iPhone Safari "missing initial state"
+    authDomain: "dashboardsatrio2026.vercel.app",
     projectId: "tunas-bekasi-doccontrol",
     storageBucket: "tunas-bekasi-doccontrol.firebasestorage.app",
     messagingSenderId: "616241525874",

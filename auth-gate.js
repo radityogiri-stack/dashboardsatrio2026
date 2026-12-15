@@ -109,11 +109,45 @@
     if (statusEl) statusEl.classList.add('tgate-hidden');
   };
 
+  const formatAuthError = (err) => {
+    const code = (err && err.code) || '';
+    const msg = (err && err.message) || '';
+    if (code === 'auth/popup-closed-by-user') {
+      return 'Jendela login Google ditutup sebelum selesai. Silakan coba klik lagi.';
+    }
+    if (code === 'auth/unauthorized-domain') {
+      return 'Domain website belum diizinkan di Firebase Auth.';
+    }
+    if (code === 'auth/network-request-failed') {
+      return 'Koneksi terputus saat menghubungi Google Login. Silakan coba lagi.';
+    }
+    if (
+      code === 'auth/operation-not-supported-in-this-environment' ||
+      /missing initial state|sessionStorage/i.test(msg)
+    ) {
+      return 'Browser membatasi sesi login. Silakan buka tautan ini langsung di Safari atau Chrome utama (bukan browser di dalam aplikasi WhatsApp).';
+    }
+    return msg || 'Login gagal. Silakan coba lagi.';
+  };
+
   try {
     const appMod = await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js');
     const authMod = await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js');
     const fbApp = appMod.initializeApp(fb);
     const auth = authMod.getAuth(fbApp);
+
+    // Use local persistence so iOS Safari keeps session reliably across tabs/visits
+    try {
+      await authMod.setPersistence(auth, authMod.browserLocalPersistence);
+    } catch (_) {}
+
+    // Complete redirect sign-in gracefully when Safari falls back to signInWithRedirect
+    try {
+      await authMod.getRedirectResult(auth);
+    } catch (redirErr) {
+      hideStatus();
+      showErr(formatAuthError(redirErr));
+    }
 
     authMod.onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -193,7 +227,7 @@
         );
       } catch (err) {
         hideStatus();
-        showErr(err.message);
+        showErr(formatAuthError(err));
       }
     };
 
@@ -201,11 +235,25 @@
       lastRejectionMsg = '';
       hideErr();
       showStatus('Membuka login Google...');
+      const provider = new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       try {
-        await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
+        await authMod.signInWithPopup(auth, provider);
       } catch (err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          showStatus('Mengalihkan ke halaman login Google...');
+          try {
+            await authMod.signInWithRedirect(auth, provider);
+            return;
+          } catch (rErr) {
+            hideStatus();
+            showErr(formatAuthError(rErr));
+            return;
+          }
+        }
         hideStatus();
-        showErr(err.message);
+        showErr(formatAuthError(err));
       }
     };
   } catch (err) {
