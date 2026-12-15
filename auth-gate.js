@@ -283,6 +283,20 @@
       showStatus('Membuka login Google...');
       const provider = new authMod.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
+      // On iPhone/iPad Safari, stay in the same single tab via first-party redirect (avoids jumping to old tabs)
+      const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIos) {
+        showStatus('Mengalihkan ke halaman login Google...');
+        try {
+          await authMod.signInWithRedirect(auth, provider);
+          return;
+        } catch (rErr) {
+          hideStatus();
+          showFriendlyAuthError(rErr);
+          return;
+        }
+      }
       try {
         await authMod.signInWithPopup(auth, provider);
       } catch (err) {
