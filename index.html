@@ -9210,49 +9210,74 @@
         financial_cabang: {},
         financial_satrio: {}
       };
+      const seenSections = [];
+
+      const normLabel = (raw) => String(raw ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      const hasAnyNonZero = (obj) => obj && typeof obj === 'object' && Object.values(obj).some(v => Number(v) > 0);
+      const setMetricSafe = (section, key, mDict) => {
+        if (!hasAnyNonZero(mDict) && hasAnyNonZero(kpi[section][key])) return;
+        kpi[section][key] = mDict;
+      };
 
       let currentSection = 'kpi_cabang';
 
       table.rows.forEach(r => {
         if (!r || !r.c) return;
-        const c0 = String((r.c[0]?.v ?? r.c[0]?.f ?? '')).trim().toLowerCase();
-        const c1 = String((r.c[1]?.v ?? r.c[1]?.f ?? '')).trim().toLowerCase();
+        const c0 = normLabel(r.c[0]?.v ?? r.c[0]?.f ?? '');
+        const c1 = normLabel(r.c[1]?.v ?? r.c[1]?.f ?? '');
 
-        if (c0.includes('kpi cabang')) currentSection = 'kpi_cabang';
-        else if (c0.includes('kpi satrio')) currentSection = 'kpi_satrio';
-        else if (c0.includes('financial cabang')) currentSection = 'financial_cabang';
-        else if (c0.includes('financial satrio')) currentSection = 'financial_satrio';
+        const detectSection = (txt) => {
+          if (!txt) return null;
+          if (txt.includes('kpi cabang')) return 'kpi_cabang';
+          if (txt.includes('kpi satrio') || txt.includes('kpi satriyo')) return 'kpi_satrio';
+          if (txt.includes('financial cabang')) return 'financial_cabang';
+          if (txt.includes('financial satrio') || txt.includes('financial satriyo')) return 'financial_satrio';
+          return null;
+        };
+
+        const sec0 = detectSection(c0);
+        if (sec0) {
+          currentSection = sec0;
+          if (!seenSections.includes(sec0)) seenSections.push(sec0);
+        } else if (!c0 && c1) {
+          const sec1 = detectSection(c1);
+          if (sec1) {
+            currentSection = sec1;
+            if (!seenSections.includes(sec1)) seenSections.push(sec1);
+            return;
+          }
+        }
 
         if (!c1) return;
         const mDict = parseMonths(r.c);
 
         if (currentSection === 'kpi_cabang') {
-          if (c1.includes('target')) kpi.kpi_cabang.target_bekasi = mDict;
-          else if (c1.includes('rs afi')) kpi.kpi_cabang.rs_afi_bekasi = mDict;
-          else if (c1.includes('ach')) kpi.kpi_cabang.ach_bekasi = mDict;
+          if (c1.includes('target')) setMetricSafe('kpi_cabang', 'target_bekasi', mDict);
+          else if (c1.includes('rs afi')) setMetricSafe('kpi_cabang', 'rs_afi_bekasi', mDict);
+          else if (c1.includes('ach')) setMetricSafe('kpi_cabang', 'ach_bekasi', mDict);
         } else if (currentSection === 'kpi_satrio') {
-          if (c1.includes('target')) kpi.kpi_satrio.target_satrio = mDict;
-          else if (c1.includes('rs afi')) kpi.kpi_satrio.rs_afi_satrio = mDict;
-          else if (c1.includes('ach')) kpi.kpi_satrio.ach_satrio = mDict;
-          else if (c1.includes('cash satrio')) kpi.kpi_satrio.cash_satrio = mDict;
-          else if (c1.includes('credit satrio')) kpi.kpi_satrio.credit_satrio = mDict;
-          else if (c1.includes('tvc') && (c1.includes('unit') || !c1.includes('comp'))) kpi.kpi_satrio.tvc_unit = mDict;
-          else if (c1.includes('mtf') && (c1.includes('unit') || !c1.includes('comp'))) kpi.kpi_satrio.mtf_unit = mDict;
-          else if (c1.includes('others') && (c1.includes('unit') || !c1.includes('comp'))) kpi.kpi_satrio.others_unit = mDict;
+          if (c1.includes('target')) setMetricSafe('kpi_satrio', 'target_satrio', mDict);
+          else if (c1.includes('rs afi')) setMetricSafe('kpi_satrio', 'rs_afi_satrio', mDict);
+          else if (c1.includes('ach')) setMetricSafe('kpi_satrio', 'ach_satrio', mDict);
+          else if (c1.includes('cash satrio') || c1.includes('cash satriyo')) setMetricSafe('kpi_satrio', 'cash_satrio', mDict);
+          else if (c1.includes('credit satrio') || c1.includes('credit satriyo')) setMetricSafe('kpi_satrio', 'credit_satrio', mDict);
+          else if (c1.includes('tvc') && (c1.includes('unit') || !c1.includes('comp'))) setMetricSafe('kpi_satrio', 'tvc_unit', mDict);
+          else if (c1.includes('mtf') && (c1.includes('unit') || !c1.includes('comp'))) setMetricSafe('kpi_satrio', 'mtf_unit', mDict);
+          else if (c1.includes('others') && (c1.includes('unit') || !c1.includes('comp'))) setMetricSafe('kpi_satrio', 'others_unit', mDict);
         } else if (currentSection === 'financial_cabang') {
-          if (c1.includes('revenue') && c1.includes('target')) kpi.financial_cabang.rev_target = mDict;
-          else if (c1.includes('revenue') && c1.includes('actual')) kpi.financial_cabang.rev_actual = mDict;
-          else if (c1.includes('gp') && c1.includes('target')) kpi.financial_cabang.gp_target = mDict;
-          else if (c1.includes('gp') && c1.includes('actual')) kpi.financial_cabang.gp_actual = mDict;
-          else if (c1.includes('opex') && c1.includes('target')) kpi.financial_cabang.opex_target = mDict;
-          else if (c1.includes('opex') && c1.includes('actual')) kpi.financial_cabang.opex_actual = mDict;
-          else if (c1.includes('pbt') && c1.includes('target')) kpi.financial_cabang.pbt_target = mDict;
-          else if (c1.includes('pbt') && c1.includes('actual')) kpi.financial_cabang.pbt_actual = mDict;
+          if (c1.includes('revenue') && c1.includes('target')) setMetricSafe('financial_cabang', 'rev_target', mDict);
+          else if (c1.includes('revenue') && c1.includes('actual')) setMetricSafe('financial_cabang', 'rev_actual', mDict);
+          else if (c1.includes('gp') && c1.includes('target')) setMetricSafe('financial_cabang', 'gp_target', mDict);
+          else if (c1.includes('gp') && c1.includes('actual')) setMetricSafe('financial_cabang', 'gp_actual', mDict);
+          else if (c1.includes('opex') && c1.includes('target')) setMetricSafe('financial_cabang', 'opex_target', mDict);
+          else if (c1.includes('opex') && c1.includes('actual')) setMetricSafe('financial_cabang', 'opex_actual', mDict);
+          else if (c1.includes('pbt') && c1.includes('target')) setMetricSafe('financial_cabang', 'pbt_target', mDict);
+          else if (c1.includes('pbt') && c1.includes('actual')) setMetricSafe('financial_cabang', 'pbt_actual', mDict);
         } else if (currentSection === 'financial_satrio') {
-          if (c1.includes('revenue') && c1.includes('target')) kpi.financial_satrio.rev_target = mDict;
-          else if (c1.includes('revenue') && c1.includes('actual')) kpi.financial_satrio.rev_actual = mDict;
-          else if (c1.includes('gp') && c1.includes('target')) kpi.financial_satrio.gp_target = mDict;
-          else if (c1.includes('gp') && c1.includes('actual')) kpi.financial_satrio.gp_actual = mDict;
+          if (c1.includes('revenue') && c1.includes('target')) setMetricSafe('financial_satrio', 'rev_target', mDict);
+          else if (c1.includes('revenue') && c1.includes('actual')) setMetricSafe('financial_satrio', 'rev_actual', mDict);
+          else if (c1.includes('gp') && c1.includes('target')) setMetricSafe('financial_satrio', 'gp_target', mDict);
+          else if (c1.includes('gp') && c1.includes('actual')) setMetricSafe('financial_satrio', 'gp_actual', mDict);
         }
       });
 
@@ -11595,8 +11620,50 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
     window._achInitialSyncCompleted = false;
     let achFastIntervalId = null;
 
+    function kpiSeriesHasPositive(series) {
+      return Boolean(series && typeof series === 'object' && Object.values(series).some(v => Number(v) > 0));
+    }
+
+    function isDashboardKpiHealthy(kpi) {
+      if (!kpi || typeof kpi !== 'object') return false;
+      const cabOk = kpi.kpi_cabang && (kpiSeriesHasPositive(kpi.kpi_cabang.target_bekasi) || kpiSeriesHasPositive(kpi.kpi_cabang.rs_afi_bekasi));
+      const satOk = kpi.kpi_satrio && (kpiSeriesHasPositive(kpi.kpi_satrio.target_satrio) || kpiSeriesHasPositive(kpi.kpi_satrio.rs_afi_satrio));
+      return Boolean(cabOk && satOk);
+    }
+
+    function mergeDashboardKpiSafely(prevKpi, liveKpi) {
+      const sections = ['kpi_cabang', 'kpi_satrio', 'financial_cabang', 'financial_satrio'];
+      const merged = Object.assign({}, prevKpi || {});
+      let acceptedKeys = 0;
+      const missingSections = [];
+
+      sections.forEach(sec => {
+        const prevSec = (prevKpi && prevKpi[sec] && typeof prevKpi[sec] === 'object') ? prevKpi[sec] : {};
+        const liveSec = (liveKpi && liveKpi[sec] && typeof liveKpi[sec] === 'object') ? liveKpi[sec] : {};
+        const nextSec = Object.assign({}, prevSec);
+        const liveKeys = Object.keys(liveSec);
+        let secAccepted = 0;
+
+        liveKeys.forEach(k => {
+          const liveSeries = liveSec[k];
+          const prevSeries = prevSec[k];
+          if (kpiSeriesHasPositive(liveSeries) || !kpiSeriesHasPositive(prevSeries)) {
+            if (liveSeries && typeof liveSeries === 'object' && Object.keys(liveSeries).length > 0) {
+              nextSec[k] = liveSeries;
+              secAccepted += 1;
+              acceptedKeys += 1;
+            }
+          }
+        });
+        if (secAccepted === 0 && liveKeys.length === 0) missingSections.push(sec);
+        merged[sec] = nextSec;
+      });
+
+      return { merged, acceptedKeys, missingSections };
+    }
+
     function persistCoreSyncCache() {
-      const isKpiSafe = appData.dashboard_kpi && appData.dashboard_kpi.kpi_cabang && Object.keys(appData.dashboard_kpi.kpi_cabang).length > 0;
+      const isKpiSafe = isDashboardKpiHealthy(appData.dashboard_kpi);
       const isRsSafe = Array.isArray(appData.rs_afi) && appData.rs_afi.length > 50 && Boolean(appData.rs_afi[0].spv);
       if (!isKpiSafe || !isRsSafe) return;
       try {
@@ -11634,9 +11701,17 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
 
           if (dashTable) {
             const liveKpi = parseGvizToKpi(dashTable);
-            if (liveKpi && liveKpi.kpi_cabang && Object.keys(liveKpi.kpi_cabang).length > 0) {
-              appData.dashboard_kpi = Object.assign({}, appData.dashboard_kpi || {}, liveKpi);
-              gotFresh = true;
+            if (liveKpi) {
+              const { merged, acceptedKeys, missingSections } = mergeDashboardKpiSafely(appData.dashboard_kpi, liveKpi);
+              if (missingSections.length > 0) {
+                console.warn('[Dashboard Achievement] Bagian kosong dari live sheet (data sebelumnya dipertahankan):', missingSections, 'total baris:', (dashTable.rows || []).length);
+              }
+              if (acceptedKeys > 0 && isDashboardKpiHealthy(merged)) {
+                appData.dashboard_kpi = merged;
+                gotFresh = true;
+              } else if (acceptedKeys > 0 && !appData.dashboard_kpi) {
+                appData.dashboard_kpi = merged;
+              }
             }
           }
 
@@ -11821,7 +11896,7 @@ Kira-kira layanan mana yang ingin Bapak/Ibu ambil hari ini untuk kenyamanan berk
         }
 
         if (hasAnyUpdate) {
-          const isKpiSafe = appData.dashboard_kpi && appData.dashboard_kpi.kpi_cabang && Object.keys(appData.dashboard_kpi.kpi_cabang).length > 0;
+          const isKpiSafe = isDashboardKpiHealthy(appData.dashboard_kpi);
           const isRsSafe = Array.isArray(appData.rs_afi) && appData.rs_afi.length > 50 && Boolean(appData.rs_afi[0].spv);
           
           if (isKpiSafe && isRsSafe) {

@@ -228,9 +228,11 @@
             });
             if (resp.ok) {
               loaded[key] = await resp.json();
+            } else {
+              console.warn(`[Dashboard Data] Gagal memuat chunk privat '${key}': HTTP ${resp.status}`);
             }
-          } catch (_) {
-            // Chunk may not be seeded yet; live proxy sync will populate available tabs
+          } catch (chunkErr) {
+            console.warn(`[Dashboard Data] Error jaringan memuat chunk '${key}':`, chunkErr);
           } finally {
             done += 1;
             showStatus(`Memuat data dashboard terproteksi (${done}/${total})...`);
