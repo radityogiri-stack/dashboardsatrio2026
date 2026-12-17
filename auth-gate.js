@@ -18,7 +18,10 @@
     if (wel) wel.classList.add('tgate-hidden');
     if (auroraCtrl) auroraCtrl.stop();
     document.body.style.overflow = '';
-    try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+    try {
+      window.dispatchEvent(new Event('resize'));
+      setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (_) {} }, 180);
+    } catch (_) {}
   };
 
   const lockGate = () => {
@@ -557,6 +560,14 @@
     window.__TUNAS_AUTH_READY = false;
     loadedForUid = null;
     window.PRELOADED_DASHBOARD_DATA = {};
+    const av = document.getElementById('tsbUserAvatar');
+    const nm = document.getElementById('tsbUserName');
+    const em = document.getElementById('tsbUserEmail');
+    const avw = document.getElementById('tsbUserAvatarWrap');
+    if (av) av.textContent = 'T';
+    if (nm) nm.textContent = 'Pengguna';
+    if (em) em.textContent = 'Terverifikasi';
+    if (avw) avw.dataset.tooltip = 'Akun Aktif';
     if (typeof window.__TUNAS_STOP_SYNC === 'function') {
       try { window.__TUNAS_STOP_SYNC(); } catch (_) {}
     }
@@ -905,6 +916,14 @@
         const rawName = String(profile.display_name || user.displayName || '').trim();
         const emailPrefix = verifiedEmail ? verifiedEmail.split('@')[0] : 'Team';
         const firstName = rawName ? rawName.split(/\s+/)[0] : emailPrefix;
+        const av = document.getElementById('tsbUserAvatar');
+        const nm = document.getElementById('tsbUserName');
+        const em = document.getElementById('tsbUserEmail');
+        const avw = document.getElementById('tsbUserAvatarWrap');
+        if (av) av.textContent = (firstName.charAt(0) || 'T').toUpperCase();
+        if (nm) nm.textContent = firstName;
+        if (em) em.textContent = verifiedEmail || 'Terverifikasi';
+        if (avw) avw.dataset.tooltip = `${firstName} (${verifiedEmail || 'Aktif'})`;
         if (welcomeNameEl) welcomeNameEl.textContent = firstName;
         if (cardEl) cardEl.classList.add('tgate-card-exit');
         if (welcomeEl) welcomeEl.classList.remove('tgate-hidden');
