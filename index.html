@@ -8,6 +8,11 @@
   <meta http-equiv="Expires" content="0" />
   <title>Dashboard Monitoring Sales Supervisor - Tunas Toyota Bekasi</title>
 
+  <!-- Webfonts loaded properly in <head> (fixes ignored @import inside <style>) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Anti-flash Theme Init (default: Aurora Dark Mode matching Login Wall & 1.mp4/2.mp4) -->
   <script>
     (function () {
@@ -550,8 +555,6 @@
       pointer-events: auto;
     }
 
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
-    
     :root {
       --bg-main: #F8FAFC;
       --card-bg: #FFFFFF;
@@ -562,7 +565,7 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
       background-color: var(--bg-main) !important;
       color: var(--text-main) !important;
     }
@@ -1837,6 +1840,309 @@
       }
     }
   </style>
+
+  <!-- ================================================================== -->
+  <!-- SWISS-EDITORIAL DESIGN SYSTEM (Cures AI-template rigidity, 8 tabs) -->
+  <!-- Strictly excludes #tunasAuthGateOverlay, .nco-sheet-wrap & Leaflet -->
+  <!-- ================================================================== -->
+  <style id="tunasEditorialCraftStyle">
+    /* 1. Crisp Human-Grade Typography & Tabular Numerals */
+    :is(main, header) :is(h1, h2, h3, h4):not(.nco-sheet-wrap *):not(.leaflet-popup-content-wrapper *) {
+      font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: -0.022em;
+      font-weight: 700 !important;
+    }
+    :is(main, header) :is(
+      .font-black, .text-2xl, .text-3xl, .text-xl,
+      #quickTarget, #quickActual, #quickAch,
+      [id^="sc"], [id^="statPolreg"], [id^="statTunas"], [id^="vehKpi"], [id^="ccTodayDate"]
+    ):not(.nco-sheet-wrap *):not(.leaflet-popup-content-wrapper *) {
+      font-variant-numeric: tabular-nums lining-nums;
+      letter-spacing: -0.03em;
+    }
+    main .font-black:not(.nco-sheet-wrap *):not(.leaflet-popup-content-wrapper *) {
+      font-weight: 700 !important;
+    }
+    main .font-extrabold:not(.nco-sheet-wrap *):not(.leaflet-popup-content-wrapper *) {
+      font-weight: 600 !important;
+    }
+    main .text-3xl:not(.nco-sheet-wrap *) {
+      font-size: 1.85rem !important;
+      line-height: 1.12 !important;
+      font-weight: 700 !important;
+    }
+    main .text-2xl:not(.nco-sheet-wrap *) {
+      font-size: 1.48rem !important;
+      line-height: 1.18 !important;
+      font-weight: 700 !important;
+    }
+    main :is(h2, h3):not(.nco-sheet-wrap *) {
+      line-height: 1.28;
+    }
+
+    /* 2. Remove cheesy AI-template blur blobs & static blinking dots inside tabs */
+    main .glass-card > div[class*="blur-xl"] {
+      display: none !important;
+    }
+    main .animate-pulse {
+      animation: none !important;
+    }
+
+    /* 3. Concentric Refined Geometry & Calm Matte-Glass Elevation */
+    .tunas-shell {
+      padding: 16px 22px 36px 0;
+    }
+    .tunas-shell > main {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 2px 16px 2px !important;
+    }
+    .tab-pane > * + * {
+      margin-top: 20px;
+    }
+    .tunas-topbar {
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 16px !important;
+      padding: 13px 20px !important;
+    }
+    html:not(.tunas-dark) .tunas-topbar {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -12px rgba(15, 23, 42, 0.08) !important;
+    }
+    html.tunas-dark .tunas-topbar {
+      background: rgba(11, 19, 29, 0.84) !important;
+      border: 1px solid rgba(255, 255, 255, 0.085) !important;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+    }
+
+    /* Refined analytical card surfaces (replaces puffy 20px rounded box-soup) */
+    .glass-card,
+    #tabCustomerCard div.bg-white.rounded-2xl,
+    #tabPolreg div.rounded-xl[id^="cardPolreg"] {
+      border-radius: 16px !important;
+    }
+    html:not(.tunas-dark) .glass-card,
+    html:not(.tunas-dark) #tabCustomerCard div.bg-white.rounded-2xl,
+    html:not(.tunas-dark) #tabPolreg div.rounded-xl[id^="cardPolreg"] {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid rgba(15, 23, 42, 0.075) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -16px rgba(15, 23, 42, 0.09) !important;
+    }
+    html.tunas-dark .glass-card,
+    html.tunas-dark #tabCustomerCard div.bg-white.rounded-2xl,
+    html.tunas-dark #tabPolreg div.rounded-xl[id^="cardPolreg"] {
+      background: rgba(12, 22, 33, 0.78) !important;
+      border: 1px solid rgba(255, 255, 255, 0.075) !important;
+      box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    html:not(.tunas-dark) .glass-card:hover {
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    html.tunas-dark .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      transform: translate3d(0, -1px, 0);
+    }
+
+    /* Editorial hairline accent on hero KPI card instead of loud gradient */
+    #cardPolregTunasShare {
+      background-image: none !important;
+      border-left: 2.5px solid #e11d48 !important;
+    }
+    html.tunas-dark #cardPolregTunasShare {
+      border-left-color: #fb7185 !important;
+    }
+
+    /* 4. Open-Canvas Editorial Section Headers (NO plastic card box around titles!) */
+    .tunas-section-head {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 6px 2px 16px 2px !important;
+    }
+    html.tunas-dark .tunas-section-head {
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .tunas-section-head:hover {
+      transform: none !important;
+      border-color: transparent !important;
+      border-bottom-color: rgba(15, 23, 42, 0.09) !important;
+    }
+    html.tunas-dark .tunas-section-head:hover {
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .tunas-eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 4px;
+      display: block;
+    }
+    html.tunas-dark .tunas-eyebrow {
+      color: #94a3b8;
+    }
+    .tunas-section-title {
+      font-size: 1.32rem !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.025em !important;
+      line-height: 1.2 !important;
+      color: #0f172a;
+    }
+    html.tunas-dark .tunas-section-title {
+      color: #f4f7fb !important;
+    }
+    .tunas-section-sub {
+      font-size: 12.5px !important;
+      line-height: 1.48 !important;
+      color: #64748b !important;
+      margin-top: 4px;
+      max-width: 72ch;
+    }
+    html.tunas-dark .tunas-section-sub {
+      color: #94a3b8 !important;
+    }
+
+    /* De-box nested KPI icon chips so icons feel refined, not cartoonish */
+    main .glass-card :is(.p-2, .p-1\.5)[class*="rounded-lg"]:not(button):not(.nco-sheet-wrap *) {
+      background: rgba(15, 23, 42, 0.04) !important;
+      border: 1px solid rgba(15, 23, 42, 0.06) !important;
+      border-radius: 9px !important;
+      padding: 6px !important;
+    }
+    html.tunas-dark main .glass-card :is(.p-2, .p-1\.5)[class*="rounded-lg"]:not(button):not(.nco-sheet-wrap *) {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Restrained micro-badges (calm, high-craft pills instead of neon stickers) */
+    main :is(span, div)[class*="rounded-full"][class*="text-[11px]"]:not(.nco-sheet-wrap *):not(.leaflet-popup-content-wrapper *),
+    main span[class*="rounded"][class*="text-[10px]"]:not(.nco-sheet-wrap *):not(.leaflet-popup-content-wrapper *) {
+      font-weight: 600 !important;
+      letter-spacing: 0.015em;
+      border-width: 1px !important;
+    }
+    main #statTunasShareBadge {
+      background: rgba(225, 29, 72, 0.12) !important;
+      color: #be123c !important;
+      border: 1px solid rgba(225, 29, 72, 0.24) !important;
+      box-shadow: none !important;
+    }
+    html.tunas-dark main #statTunasShareBadge {
+      background: rgba(244, 63, 94, 0.16) !important;
+      color: #fda4af !important;
+      border-color: rgba(244, 63, 94, 0.28) !important;
+    }
+
+    /* Calm Hairline Dividers inside cards */
+    main .glass-card .border-t:not(.nco-sheet-wrap *) {
+      border-top-color: rgba(15, 23, 42, 0.07) !important;
+    }
+    html.tunas-dark main .glass-card .border-t:not(.nco-sheet-wrap *) {
+      border-top-color: rgba(255, 255, 255, 0.07) !important;
+    }
+
+    /* 5. Linear / Stripe Editorial Ledger Tables (excludes .nco-sheet-table!) */
+    main table:not(.nco-sheet-table) {
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    main table:not(.nco-sheet-table) thead th {
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase;
+      padding: 11px 14px !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: none !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+      background: rgba(248, 250, 252, 0.92) !important;
+      color: #64748b !important;
+      white-space: nowrap;
+    }
+    html.tunas-dark main table:not(.nco-sheet-table) thead th {
+      background: rgba(10, 18, 28, 0.92) !important;
+      color: #8ea0b5 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    main table:not(.nco-sheet-table) tbody td {
+      padding: 10px 14px !important;
+      font-size: 12px;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: none !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055) !important;
+      vertical-align: middle;
+    }
+    html.tunas-dark main table:not(.nco-sheet-table) tbody td {
+      border-bottom-color: rgba(255, 255, 255, 0.055) !important;
+    }
+    main table:not(.nco-sheet-table) tbody tr:last-child td {
+      border-bottom: none !important;
+    }
+    html:not(.tunas-dark) main table:not(.nco-sheet-table) tbody tr:hover {
+      background-color: rgba(15, 23, 42, 0.024) !important;
+    }
+    html.tunas-dark main table:not(.nco-sheet-table) tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.032) !important;
+    }
+
+    /* Harmonize Customer Card gradient sub-headers with restrained editorial styling */
+    html.tunas-dark #tabCustomerCard div[class*="bg-gradient-to-r"]:not(.tunas-section-head),
+    html.tunas-dark #tabPolreg div[class*="bg-gradient-to-r"]:not(.tunas-section-head) {
+      background-image: linear-gradient(135deg, rgba(19, 34, 52, 0.94), rgba(12, 23, 36, 0.94)) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    }
+    html.tunas-dark #tabCustomerCard .bg-slate-50,
+    html.tunas-dark #tabCustomerCard .bg-blue-50\/50,
+    html.tunas-dark #tabCustomerCard .bg-indigo-50\/50,
+    html.tunas-dark #tabCustomerCard .bg-emerald-50\/50,
+    html.tunas-dark #tabCustomerCard .bg-amber-50\/50 {
+      background-color: rgba(255, 255, 255, 0.04) !important;
+    }
+
+    /* Clean Form Inputs inside all tabs (consistent concentric 10px radius) */
+    :is(main, header) :is(select, input[type="text"], input[type="search"], input[type="date"]):not(.nco-sheet-select):not(.nco-sheet-input):not(.tsb-search-input) {
+      border-radius: 10px !important;
+      font-weight: 500;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    :is(main, header) :is(select, input[type="text"], input[type="search"]):not(.nco-sheet-select):not(.nco-sheet-input):not(.tsb-search-input):focus {
+      outline: none !important;
+      border-color: rgba(16, 185, 129, 0.55) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
+    }
+
+    /* 6. Refined Responsive Padding on Small Screens */
+    @media (max-width: 767px) {
+      .tunas-shell { padding: 10px 10px 28px 10px !important; }
+      .tunas-section-title { font-size: 1.15rem !important; }
+      main table:not(.nco-sheet-table) thead th,
+      main table:not(.nco-sheet-table) tbody td {
+        padding: 9px 10px !important;
+      }
+    }
+
+    /* 7. Preserve crisp bright header in PDF/Print export for eNCOmpare */
+    @media print {
+      .tunas-section-head {
+        border-bottom: 1.5px solid #0f172a !important;
+        color: #000000 !important;
+      }
+      .tunas-section-title, .tunas-section-sub, .tunas-eyebrow {
+        color: #000000 !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col custom-scrollbar">
 
@@ -2162,18 +2468,16 @@
       <!-- Area Lengkap eNCOmpare Model Awal (Bisa Diekspor ke PDF untuk Customer) -->
       <div id="encomparePrintableArea" class="space-y-6">
 
-        <!-- TOP BANNER TITLE -->
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-700 p-6 shadow-md text-center text-white">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold uppercase tracking-wider mb-2 backdrop-blur-sm">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
-            <span>Simulasi Komparasi Biaya Kepemilikan (Total Cost of Ownership)</span>
+        <!-- TOP BANNER TITLE (Editorial Open Header — printable & crisp) -->
+        <div class="tunas-section-head text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="tunas-eyebrow">Total Cost of Ownership · Google Sheets Live</span>
+            <h1 class="tunas-section-title">Komparasi NCO — HEV Toyota vs BEV</h1>
+            <p class="tunas-section-sub">
+              Perbandingan Nett Cost of Ownership kendaraan Hybrid Toyota (HEV) melawan mobil listrik murni Non-Toyota (BEV).
+            </p>
           </div>
-          <h1 class="text-xl md:text-3xl font-black text-white tracking-wide uppercase drop-shadow-sm">
-            DASHBOARD NCO HEV TOYOTA &amp; BEV NON TOYOTA
-          </h1>
-          <p class="text-xs md:text-sm text-cyan-100 mt-1 max-w-3xl mx-auto font-medium">
-            Perbandingan komprehensif Nett Cost of Ownership (NCO) antara kendaraan Hybrid Toyota (HEV) melawan mobil listrik murni Non-Toyota (BEV) tersinkronisasi otomatis dengan Google Sheets.
-          </p>
+          <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Simulasi Penawaran Resmi</span>
         </div>
 
         <!-- PARAMETER CONTROLS (4 CARDS) -->
@@ -2356,26 +2660,23 @@
     <!-- ============================================================ -->
     <div id="tabCustomerCard" class="tab-pane hidden space-y-6">
 
-      <!-- TOP BANNER TITLE & SOURCE SPREADSHEET LINK -->
-      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 p-6 shadow-lg text-white">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <!-- TOP BANNER TITLE & SOURCE SPREADSHEET LINK (Editorial Open Header) -->
+      <div class="tunas-section-head">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 relative z-10">
           <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold uppercase tracking-wider mb-2 backdrop-blur-sm">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>tunasTOYOTA Bekasi — Template Customer Card</span>
-            </div>
-            <h2 class="text-2xl md:text-3xl font-black tracking-tight">DASHBOARD CUSTOMER CARD</h2>
-            <p class="text-xs md:text-sm text-blue-100 mt-1 max-w-2xl leading-relaxed">
-              Monitoring 360° profil kepemilikan unit, riwayat servis, kebiasaan berkendara, analisis potensi upselling, serta rekomendasi AI interaktif (MRA & SA) tersinkronisasi spreadsheet.
+            <span class="tunas-eyebrow">Customer Intelligence · Bekasi</span>
+            <h2 class="tunas-section-title">Customer Card</h2>
+            <p class="tunas-section-sub">
+              Profil kepemilikan unit 360°, riwayat servis, kebiasaan berkendara, potensi upselling, dan rekomendasi MRA &amp; SA.
             </p>
           </div>
-          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div class="px-4 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-right">
-              <span class="text-[10px] text-blue-200 block font-semibold uppercase tracking-wider">Tanggal Data (TODAY)</span>
-              <strong id="ccTodayDate" class="text-sm font-extrabold text-white">22 Nov 2026</strong>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-right">
+              <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">Tanggal Data</span>
+              <strong id="ccTodayDate" class="text-xs font-bold text-slate-900">22 Nov 2026</strong>
             </div>
-            <a id="ccOpenOriginalSheetBtn" href="#" target="_blank" rel="noopener" class="hidden px-4 py-2.5 rounded-xl bg-white text-blue-900 font-extrabold text-xs shadow-md hover:bg-blue-50 transition flex items-center gap-1.5 flex-shrink-0">
-              <i data-lucide="external-link" class="w-4 h-4 text-blue-600"></i>
+            <a id="ccOpenOriginalSheetBtn" href="#" target="_blank" rel="noopener" class="hidden px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:opacity-90 transition flex items-center gap-1.5 flex-shrink-0">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               <span>Buka Spreadsheet Asli</span>
             </a>
           </div>
@@ -3380,21 +3681,19 @@
 
     <div id="tabAchievement" class="tab-pane space-y-6">
       
-      <!-- HEADER BANNER & HIGHLIGHT -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <!-- HEADER BANNER & HIGHLIGHT (Editorial Open Header) -->
+      <div class="tunas-section-head flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
-            Dashboard Achievement — Konsolidasi Kinerja & Pencapaian
-          </h2>
-          <p class="text-xs text-slate-600 mt-0.5 font-medium">Monitoring komprehensif pencapaian RS AFI vs Target Unit, Komposisi Cash/Kredit & Leasing, serta Realisasi Finansial (Revenue & Gross Profit).</p>
+          <span class="tunas-eyebrow">Ringkasan Kinerja · Tunas Toyota Bekasi</span>
+          <h2 class="tunas-section-title">Dashboard Achievement</h2>
+          <p class="tunas-section-sub">Pencapaian RS AFI vs Target Unit, komposisi Cash/Kredit &amp; Leasing, serta realisasi Revenue &amp; Gross Profit.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap text-xs">
           <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1.5 font-semibold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Data Aktif: <strong id="chipActiveSpv" class="text-slate-900">SATRIYO KRESNO AJI</strong>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <strong id="chipActiveSpv" class="text-slate-900">SATRIYO KRESNO AJI</strong>
           </span>
-          <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold" id="chipActivePeriod">
+          <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-semibold" id="chipActivePeriod">
             November 2026
           </span>
         </div>
@@ -3777,27 +4076,20 @@
     <!-- ============================================================ -->
     <div id="tabServiceRetention" class="tab-pane hidden space-y-6">
 
-      <!-- Header & Filter Control Panel -->
-      <div class="glass-card rounded-2xl p-5 border border-slate-200 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <span class="p-2.5 rounded-xl bg-red-600/10 text-red-600 border border-red-200 flex items-center justify-center shrink-0">
-              <i data-lucide="wrench" class="w-5 h-5"></i>
-            </span>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-black text-slate-900">Service Retention — Monitoring Purna Jual</h2>
-                <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Live Sync Google Sheets
-                </span>
-                <span id="srActiveSpvPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-red-50 text-red-700 border border-red-200">
-                  SPV: SATRIYO KRESNO AJI
-                </span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">
-                Pemantauan pencapaian <span class="font-bold text-red-700">Service 1st (Tanggung Jawab Utama SPV)</span>, retensi Service 2nd–7th, akuntabilitas Salesman, serta pencapaian valid Kecamatan khusus <span class="font-bold text-slate-900">Kota Bekasi</span>.
-              </p>
+      <!-- Header & Filter Control Panel (Editorial Open Header) -->
+      <div class="tunas-section-head space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span class="tunas-eyebrow">Purna Jual · Live Sync Google Sheets</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="tunas-section-title">Service Retention</h2>
+              <span id="srActiveSpvPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200">
+                SPV: SATRIYO KRESNO AJI
+              </span>
             </div>
+            <p class="tunas-section-sub">
+              Pemantauan <span class="font-semibold text-red-700">Service 1st (Tanggung Jawab Utama SPV)</span>, retensi Service 2nd–7th, akuntabilitas Salesman, serta pencapaian valid Kecamatan khusus <span class="font-semibold text-slate-900">Kota Bekasi</span>.
+            </p>
           </div>
 
           <button onclick="resetSrFilters()" id="srResetFiltersBtn" class="self-start lg:self-auto px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition flex items-center gap-1.5 shrink-0">
@@ -4252,21 +4544,19 @@
     <!-- ============================================================ -->
     <div id="tabVehicles" class="tab-pane hidden space-y-6">
 
-      <!-- HEADER BANNER TAB 2 (ALIGNED WITH DASHBOARD THEME) -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <!-- HEADER BANNER TAB 2 (Editorial Open Header) -->
+      <div class="tunas-section-head flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="car" class="w-5 h-5 text-red-600"></i>
-            RS AFI Berdasarkan Tipe Kendaraan &amp; Model
-          </h2>
-          <p class="text-xs text-slate-600 mt-0.5 font-medium">Sebaran kuantitas unit (Qty) terjual per model / tipe kendaraan sesuai filter Supervisor &amp; Periode aktif.</p>
+          <span class="tunas-eyebrow">Distribusi Model · RS AFI</span>
+          <h2 class="tunas-section-title">Tipe Kendaraan &amp; Model</h2>
+          <p class="tunas-section-sub">Sebaran kuantitas unit (Qty) terjual per model sesuai filter Supervisor dan periode aktif.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap text-xs">
           <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1.5 font-semibold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Data Aktif: <strong id="chipVehSpv" class="text-slate-900">SATRIYO KRESNO AJI</strong>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <strong id="chipVehSpv" class="text-slate-900">SATRIYO KRESNO AJI</strong>
           </span>
-          <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold" id="chipVehPeriod">
+          <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-semibold" id="chipVehPeriod">
             YTM 2026
           </span>
         </div>
@@ -4415,19 +4705,17 @@
     <!-- ============================================================ -->
     <div id="tabTradeIn" class="tab-pane hidden space-y-6">
       
-      <!-- HEADER & SUB-MENU CONTROLS -->
-      <div class="glass-card rounded-2xl p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- HEADER & SUB-MENU CONTROLS (Editorial Open Header) -->
+      <div class="tunas-section-head flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="repeat" class="w-5 h-5 text-red-500"></i>
-              Monitoring Performa Trade In (Tukar Tambah)
-            </h2>
-            <span id="tradeInSpvBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">
+          <span class="tunas-eyebrow">Tukar Tambah · Trade In 2026</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="tunas-section-title">Performa Trade In</h2>
+            <span id="tradeInSpvBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/20 text-red-400 border border-red-500/30">
               SATRIYO KRESNO AJI
             </span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">
+          <p class="tunas-section-sub">
             Monitoring funnel dan realisasi tukar tambah kendaraan berdasarkan data sheet <strong>Trade In 2026</strong>.
           </p>
         </div>
@@ -4542,29 +4830,22 @@
     <!-- TAB 5: AR & AGING PIUTANG (CURRENT VS OVERDUE MONITOR) -->
     <!-- ============================================================ -->
     <div id="tabAR" class="tab-pane hidden space-y-6">
-      <!-- AR Header & Condition Filters -->
-      <div class="glass-card rounded-2xl p-5 border border-slate-200 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <span class="p-2.5 rounded-xl bg-red-600/10 text-red-600 border border-red-200 flex items-center justify-center shrink-0">
-              <i data-lucide="file-text" class="w-5 h-5"></i>
-            </span>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-black text-slate-900">AR Invoice — Monitoring Overdue &amp; Aging Piutang</h2>
-                <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Live Sync Sheet AR
-                </span>
-                <span id="arActiveSpvPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-red-50 text-red-700 border border-red-200">
-                  SPV: SATRIYO KRESNO AJI
-                </span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">
-                Pembacaan dimulai dari <span class="font-bold text-slate-900">INV. DATE</span> untuk memantau kondisi piutang:
-                <span class="font-bold text-emerald-700">Current</span> (sehat / terbayar sebelum jatuh tempo) vs
-                <span class="font-bold text-rose-700">Overdue</span> (bahaya / melewati batas waktu jatuh tempo), beserta umur piutang (<span class="font-semibold">Aging AR From Inv</span> &amp; <span class="font-semibold">Aging OD</span>), Salesman, dan SPV.
-              </p>
+      <!-- AR Header & Condition Filters (Editorial Open Header) -->
+      <div class="tunas-section-head space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span class="tunas-eyebrow">Aging Piutang · Live Sync Sheet AR</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="tunas-section-title">AR Invoice</h2>
+              <span id="arActiveSpvPill" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200">
+                SPV: SATRIYO KRESNO AJI
+              </span>
             </div>
+            <p class="tunas-section-sub">
+              Pembacaan dimulai dari <span class="font-semibold text-slate-900">INV. DATE</span> untuk memantau kondisi piutang:
+              <span class="font-semibold text-emerald-700">Current</span> (sehat / terbayar sebelum jatuh tempo) vs
+              <span class="font-semibold text-rose-700">Overdue</span> (bahaya / melewati batas waktu jatuh tempo), beserta umur piutang (<span class="font-semibold">Aging AR From Inv</span> &amp; <span class="font-semibold">Aging OD</span>), Salesman, dan SPV.
+            </p>
           </div>
 
           <!-- Condition Pills: ALL, Overdue, Current -->
@@ -4845,21 +5126,19 @@
     <!-- ============================================================ -->
     <div id="tabPolreg" class="tab-pane hidden space-y-6">
       
-      <!-- HEADER & SUB-MENU CONTROLS -->
-      <div class="glass-card rounded-2xl p-5 border border-slate-200">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- HEADER & SUB-MENU CONTROLS (Editorial Open Header) -->
+      <div class="tunas-section-head">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="map-pin" class="w-5 h-5 text-red-500"></i>
-                Market Share & Polreg 2026 - Peta Wilayah & Kecamatan Kota Bekasi
-              </h2>
-              <span id="polregBadgeMode" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">
-                Semua Model (ICE, EV & HEV)
+            <span class="tunas-eyebrow">Data Registrasi Samsat · Kota Bekasi</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="tunas-section-title">Market Share &amp; Polreg 2026</h2>
+              <span id="polregBadgeMode" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/20 text-red-400 border border-red-500/30">
+                Semua Model (ICE, EV &amp; HEV)
               </span>
             </div>
-            <p class="text-xs text-slate-400 mt-1">
-              Data registrasi kendaraan Samsat berdasarkan sheet <strong>Polreg (gid 1815908456)</strong>. Klik kecamatan pada peta untuk melihat rincian merk dan tipe group.
+            <p class="tunas-section-sub">
+              Peta wilayah &amp; kecamatan Kota Bekasi. Klik kecamatan pada peta untuk melihat rincian merk dan tipe group.
             </p>
           </div>
 
@@ -4893,7 +5172,7 @@
               </button>
               <button id="btnPwEvHev" onclick="setPolregPowertrain('EV_HEV')" class="px-3 py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-white flex items-center gap-1.5">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i>
-                <span>⚡ EV & HEV</span>
+                <span>EV &amp; HEV</span>
               </button>
               <button id="btnPwBev" onclick="setPolregPowertrain('BEV')" class="px-3 py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-white hidden sm:inline-flex">
                 BEV (Listrik)
@@ -5710,6 +5989,15 @@
       const p = tunasChartPalette();
       Chart.defaults.color = p.tick;
       Chart.defaults.borderColor = p.grid;
+      if (Chart.defaults.font) {
+        Chart.defaults.font.family = "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif";
+        Chart.defaults.font.size = 11;
+      }
+      if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.tooltip.boxPadding = 5;
+      }
     }
     function applyThemeToChartInstance(ch) {
       if (!ch || !ch.options) return;
