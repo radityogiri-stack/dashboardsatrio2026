@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <title>Dashboard Monitoring Sales Supervisor - Tunas Toyota Bekasi</title>
 
-  <!-- Critical zero-flash Login Wall CSS (locks dashboard before CDN/dataset loads) -->
+  <!-- Critical zero-flash Aurora Login Wall CSS (locks dashboard before CDN/dataset loads) -->
   <style id="tunasGateCriticalStyle">
     html.tunas-gate-locked,
     html.tunas-gate-locked body {
@@ -16,7 +16,8 @@
       padding: 0 !important;
       overflow: hidden !important;
       height: 100vh !important;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #020617 100%) !important;
+      height: 100dvh !important;
+      background: #040816 !important;
     }
     html.tunas-gate-locked body > *:not(#tunasAuthGateOverlay) {
       visibility: hidden !important;
@@ -33,72 +34,220 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #020617 100%);
+      padding: 20px 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 90% 55% at 22% 18%, rgba(45, 212, 191, 0.20), transparent 62%),
+        radial-gradient(ellipse 75% 50% at 78% 16%, rgba(129, 140, 248, 0.22), transparent 60%),
+        radial-gradient(ellipse 80% 45% at 52% 44%, rgba(6, 182, 212, 0.14), transparent 66%),
+        linear-gradient(180deg, #030611 0%, #071226 42%, #0c1f3c 72%, #050b18 100%);
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       box-sizing: border-box;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #tunasAuthGateOverlay.tgate-fade-out {
+      opacity: 0 !important;
+      transform: scale(1.03);
+      pointer-events: none !important;
     }
     #tunasAuthGateOverlay *,
     #tunasAuthGateOverlay *::before,
     #tunasAuthGateOverlay *::after {
       box-sizing: border-box;
     }
-    .tgate-card {
+    #tgateAuroraCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border-radius: 24px;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .tgate-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 32%, rgba(2, 6, 18, 0.52) 100%),
+        linear-gradient(180deg, rgba(3, 6, 17, 0.35) 0%, transparent 25%, transparent 72%, rgba(2, 6, 18, 0.45) 100%);
+    }
+    .tgate-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: min(416px, 100%);
+      min-width: 0;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+    .tgate-card {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 28px 26px 24px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(16, 33, 58, 0.56) 0%, rgba(10, 22, 42, 0.48) 55%, rgba(7, 16, 33, 0.62) 100%);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      box-shadow:
+        0 28px 70px -14px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(45, 212, 191, 0.10),
+        0 0 55px -16px rgba(45, 212, 191, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(125, 211, 252, 0.08);
+      color: #f8fafc;
       overflow: hidden;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      animation: tgateCardForm 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .tgate-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 5%, rgba(165, 243, 252, 0.75) 35%, rgba(196, 181, 253, 0.75) 65%, transparent 95%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .tgate-card::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      width: 240px;
+      height: 120px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.24), transparent 72%);
+      pointer-events: none;
+      transition: background 0.4s ease;
+    }
+    .tgate-card.tgate-mood-error {
+      border-color: rgba(251, 113, 133, 0.52);
+      box-shadow:
+        0 28px 70px -14px rgba(0, 0, 0, 0.72),
+        0 0 60px -12px rgba(244, 63, 94, 0.45),
+        inset 0 1px 0 rgba(254, 205, 211, 0.35);
+    }
+    .tgate-card.tgate-mood-error::after {
+      background: radial-gradient(ellipse at center, rgba(244, 63, 94, 0.28), transparent 72%);
+    }
+    .tgate-card.tgate-pulse {
+      box-shadow:
+        0 28px 70px -14px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(103, 232, 249, 0.34),
+        0 0 68px -10px rgba(45, 212, 191, 0.48),
+        inset 0 1px 0 rgba(224, 242, 254, 0.46);
+    }
+    .tgate-card.tgate-shake {
+      animation: tgateShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    .tgate-card.tgate-card-exit {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      opacity: 0 !important;
+      transform: translate(-50%, -62%) scale(0.84) !important;
+      filter: blur(12px) !important;
+      pointer-events: none !important;
+    }
+    @keyframes tgateCardForm {
+      0% { opacity: 0; transform: translateY(28px) scale(0.92); filter: blur(10px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes tgateShake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-7px); }
+      40%, 60% { transform: translateX(7px); }
     }
     .tgate-header {
-      background: #0f172a;
-      padding: 24px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 0 18px;
       color: #ffffff;
+    }
+    .tgate-emblem {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.28), rgba(99, 102, 241, 0.24));
+      border: 1px solid rgba(186, 230, 253, 0.36);
+      box-shadow: 0 8px 24px -6px rgba(45, 212, 191, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
     }
     .tgate-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 9999px;
-      background: rgba(220, 38, 38, 0.25);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fee2e2;
-      font-size: 10px;
+      background: rgba(15, 118, 110, 0.28);
+      border: 1px solid rgba(94, 234, 212, 0.34);
+      color: #99f6e4;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       margin-bottom: 10px;
     }
+    .tgate-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #5eead4;
+      box-shadow: 0 0 8px #5eead4;
+      animation: tgateDotPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes tgateDotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
     .tgate-title {
       margin: 0;
-      font-size: 20px;
-      font-weight: 900;
-      line-height: 1.25;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
       color: #ffffff;
+      text-shadow: 0 2px 18px rgba(45, 212, 191, 0.28);
     }
     .tgate-sub {
       margin: 6px 0 0;
-      font-size: 12px;
+      font-size: 12.5px;
       line-height: 1.45;
-      color: #cbd5e1;
+      color: rgba(203, 213, 225, 0.88);
     }
     .tgate-body {
-      padding: 24px;
+      position: relative;
+      z-index: 1;
+      padding: 0;
     }
     .tgate-err {
       margin-bottom: 14px;
-      padding: 12px 14px;
+      padding: 12px 13px;
       border-radius: 16px;
-      background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 60%, #fff7ed 100%);
-      border: 1.5px solid #fca5a5;
-      color: #991b1b;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.72) 0%, rgba(136, 19, 55, 0.64) 100%);
+      border: 1px solid rgba(251, 113, 133, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffe4e6;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.4;
-      box-shadow: 0 6px 18px -6px rgba(185, 28, 28, 0.22);
+      box-shadow: 0 10px 24px -8px rgba(225, 29, 72, 0.45);
     }
     .tgate-spy-row {
       display: flex;
@@ -106,118 +255,235 @@
       gap: 12px;
     }
     .tgate-spy-img {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       object-fit: contain;
       flex-shrink: 0;
-      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.16));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
     .tgate-spy-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 900;
-      color: #991b1b;
+      color: #fff1f2;
       line-height: 1.15;
       letter-spacing: -0.015em;
+      text-shadow: 0 1px 10px rgba(244, 63, 94, 0.45);
     }
     .tgate-spy-sub {
       margin-top: 3px;
       font-size: 11.5px;
-      font-weight: 600;
-      color: #7f1d1d;
+      font-weight: 500;
+      color: rgba(255, 228, 230, 0.92);
       line-height: 1.35;
     }
     .tgate-status {
       margin-bottom: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      color: #334155;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: rgba(14, 116, 144, 0.28);
+      border: 1px solid rgba(103, 232, 249, 0.34);
+      color: #cffafe;
       font-size: 12px;
       font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
     .tgate-spinner {
       width: 14px;
       height: 14px;
-      border: 2px solid #cbd5e1;
-      border-top-color: #0f172a;
+      border: 2px solid rgba(165, 243, 252, 0.25);
+      border-top-color: #67e8f9;
       border-radius: 9999px;
-      animation: tgate-spin 0.7s linear infinite;
+      animation: tgate-spin 0.75s linear infinite;
       flex-shrink: 0;
     }
     @keyframes tgate-spin { to { transform: rotate(360deg); } }
     .tgate-field { margin-bottom: 12px; }
     .tgate-label {
       display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(226, 232, 240, 0.92);
+      margin-bottom: 5px;
     }
+    .tgate-pw-wrap { position: relative; }
     .tgate-input {
       width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.22);
       font-size: 14px;
-      color: #0f172a;
-      background: #ffffff;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.075);
       outline: none;
+      transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
     }
+    .tgate-pw-wrap .tgate-input { padding-right: 42px; }
+    .tgate-input::placeholder { color: rgba(148, 163, 184, 0.72); }
     .tgate-input:focus {
-      border-color: #0f172a;
-      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.2);
+      border-color: rgba(94, 234, 212, 0.78);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18), 0 0 22px -4px rgba(34, 211, 238, 0.35);
     }
-    .tgate-btn-primary {
-      width: 100%;
-      padding: 11px 16px;
+    .tgate-input:-webkit-autofill,
+    .tgate-input:-webkit-autofill:hover,
+    .tgate-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #f8fafc;
+      -webkit-box-shadow: 0 0 0 1000px rgba(14, 30, 54, 0.92) inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    .tgate-pw-toggle {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
       border: none;
-      border-radius: 12px;
-      background: #0f172a;
+      border-radius: 10px;
+      background: transparent;
+      color: rgba(203, 213, 225, 0.78);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tgate-pw-toggle:hover { background: rgba(255, 255, 255, 0.10); color: #f8fafc; }
+    .tgate-btn-primary {
+      position: relative;
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px 16px;
+      border: 1px solid rgba(165, 243, 252, 0.38);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.88) 0%, rgba(14, 165, 233, 0.85) 52%, rgba(99, 102, 241, 0.86) 100%);
+      background-size: 180% 180%;
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      transition: background 0.15s ease;
+      overflow: hidden;
+      box-shadow: 0 10px 26px -8px rgba(6, 182, 212, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background-position 0.45s ease;
     }
-    .tgate-btn-primary:hover { background: #1e293b; }
+    .tgate-btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+    .tgate-btn-primary:hover {
+      transform: translateY(-1px);
+      background-position: 100% 50%;
+      box-shadow: 0 14px 32px -6px rgba(45, 212, 191, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.46);
+    }
+    .tgate-btn-primary:hover::after { left: 150%; }
+    .tgate-btn-primary:active { transform: translateY(0) scale(0.99); }
     .tgate-divider {
       display: flex;
       align-items: center;
-      margin: 16px 0;
-      color: #94a3b8;
-      font-size: 11px;
+      margin: 15px 0;
+      color: rgba(148, 163, 184, 0.78);
+      font-size: 10.5px;
       font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
     .tgate-divider::before,
     .tgate-divider::after {
       content: "";
       flex: 1;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid rgba(186, 230, 253, 0.18);
     }
     .tgate-divider span { padding: 0 12px; }
     .tgate-btn-google {
       width: 100%;
       padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #1e293b;
-      font-size: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: background 0.15s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
     }
-    .tgate-btn-google:hover { background: #f8fafc; }
+    .tgate-btn-google:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(186, 230, 253, 0.45);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.42);
+    }
+    .tgate-footnote {
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: 10.5px;
+      color: rgba(148, 163, 184, 0.80);
+    }
+    .tgate-welcome {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      text-align: center;
+      padding: 20px 12px;
+      color: #ffffff;
+      animation: tgateWelcomeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes tgateWelcomeIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.92); filter: blur(8px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .tgate-welcome-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      color: #ffffff;
+      text-shadow: 0 4px 28px rgba(45, 212, 191, 0.55), 0 0 60px rgba(129, 140, 248, 0.4);
+    }
+    .tgate-welcome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.46);
+      border: 1px solid rgba(165, 243, 252, 0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #cffafe;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px -8px rgba(45, 212, 191, 0.42);
+    }
     .tgate-hidden { display: none !important; }
+    @media (max-width: 480px) {
+      .tgate-card { padding: 24px 20px 20px; border-radius: 24px; }
+      .tgate-title { font-size: 22px; }
+      .tgate-welcome-title { font-size: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tgate-card, .tgate-welcome, .tgate-badge-dot, .tgate-spinner { animation: none !important; }
+      #tunasAuthGateOverlay, .tgate-card, .tgate-btn-primary, .tgate-btn-google { transition: none !important; }
+    }
   </style>
   
   <!-- Tailwind CSS -->
@@ -427,33 +693,53 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col custom-scrollbar">
 
-  <!-- IMMEDIATE LOGIN WALL (zero-flash barrier before dashboard loads) -->
+  <!-- IMMEDIATE AURORA LOGIN WALL (zero-flash barrier before dashboard loads) -->
   <div id="tunasAuthGateOverlay" role="dialog" aria-modal="true" aria-label="Login Tunas Toyota Bekasi Dashboard">
-    <div class="tgate-card">
-      <div class="tgate-header">
-        <div class="tgate-badge">Akses Terproteksi &bull; Khusus Undangan</div>
-        <h2 class="tgate-title">Tunas Toyota Bekasi Dashboard</h2>
-        <p class="tgate-sub">Hanya email yang sudah didaftarkan oleh Administrator yang dapat masuk.</p>
+    <canvas id="tgateAuroraCanvas" aria-hidden="true"></canvas>
+    <div class="tgate-vignette" aria-hidden="true"></div>
+    <div class="tgate-stage">
+      <div id="tgateCard" class="tgate-card">
+        <div class="tgate-header">
+          <div class="tgate-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4" stroke="#5eead4" stroke-width="2.1"/>
+            </svg>
+          </div>
+          <div class="tgate-badge"><span class="tgate-badge-dot"></span><span>Akses Terproteksi &bull; Khusus Undangan</span></div>
+          <h2 class="tgate-title">Welcome back</h2>
+          <p class="tgate-sub">Tunas Toyota Bekasi Dashboard</p>
+        </div>
+        <div class="tgate-body">
+          <div id="gateErr" class="tgate-err tgate-hidden"></div>
+          <div id="gateStatus" class="tgate-status tgate-hidden"><span class="tgate-spinner"></span><span id="gateStatusText">Memverifikasi izin akses email...</span></div>
+          <form id="gateForm">
+            <div class="tgate-field">
+              <label class="tgate-label" for="gateEmail">Email</label>
+              <input id="gateEmail" class="tgate-input" type="email" required autocomplete="email" placeholder="nama@perusahaan.com" />
+            </div>
+            <div class="tgate-field">
+              <label class="tgate-label" for="gatePw">Password</label>
+              <div class="tgate-pw-wrap">
+                <input id="gatePw" class="tgate-input" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" />
+                <button id="gatePwToggle" type="button" class="tgate-pw-toggle" aria-label="Tampilkan atau sembunyikan password" tabindex="-1">
+                  <svg id="gatePwEyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="tgate-btn-primary">Masuk</button>
+          </form>
+          <div class="tgate-divider"><span>atau</span></div>
+          <button id="gateGoogleBtn" type="button" class="tgate-btn-google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            <span>Masuk dengan Google</span>
+          </button>
+          <p class="tgate-footnote">Hanya email yang sudah didaftarkan Administrator yang dapat masuk.</p>
+        </div>
       </div>
-      <div class="tgate-body">
-        <div id="gateErr" class="tgate-err tgate-hidden"></div>
-        <div id="gateStatus" class="tgate-status tgate-hidden"><span class="tgate-spinner"></span><span id="gateStatusText">Memverifikasi izin akses email...</span></div>
-        <form id="gateForm">
-          <div class="tgate-field">
-            <label class="tgate-label" for="gateEmail">Email</label>
-            <input id="gateEmail" class="tgate-input" type="email" required autocomplete="email" placeholder="nama@perusahaan.com" />
-          </div>
-          <div class="tgate-field">
-            <label class="tgate-label" for="gatePw">Password</label>
-            <input id="gatePw" class="tgate-input" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" />
-          </div>
-          <button type="submit" class="tgate-btn-primary">Masuk</button>
-        </form>
-        <div class="tgate-divider"><span>atau</span></div>
-        <button id="gateGoogleBtn" type="button" class="tgate-btn-google">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span>Masuk dengan Google</span>
-        </button>
+      <div id="tgateWelcome" class="tgate-welcome tgate-hidden" aria-live="polite">
+        <h2 class="tgate-welcome-title">Welcome, <span id="tgateWelcomeName">Team</span></h2>
+        <div class="tgate-welcome-pill"><span class="tgate-spinner"></span><span id="tgateWelcomeSub">Menyiapkan data dashboard terproteksi...</span></div>
       </div>
     </div>
   </div>
